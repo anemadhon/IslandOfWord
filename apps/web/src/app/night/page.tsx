@@ -6,6 +6,7 @@ import { sound } from '@/lib/audio';
 import { useAppState } from '@/context/AppStateContext';
 import { TutuMascot } from '@/components/mascot/TutuMascot';
 import { ParentalGateModal } from '@/components/parent/ParentalGateModal';
+import { HomeButton } from '@/components/ui/HomeButton';
 
 export default function NightExitPage() {
   const router = useRouter();
@@ -20,7 +21,11 @@ export default function NightExitPage() {
   }, []);
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-slate-950 via-indigo-950 to-slate-900 p-6 text-center text-white">
+    <main className="relative flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-slate-950 via-indigo-950 to-slate-900 p-6 text-center text-white">
+      <div className="absolute top-5 left-5">
+        <HomeButton variant="dark" />
+      </div>
+
       <div className="pop-in flex max-w-lg flex-col items-center gap-5">
         <div className="text-4xl tracking-[16px]">✨🌙✨</div>
         <TutuMascot size={150} expression="sleepy" />

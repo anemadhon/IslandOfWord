@@ -6,14 +6,15 @@ import { ALL_LESSONS, ISLANDS, Lesson } from '@/lib/curriculum';
 import { sound } from '@/lib/audio';
 import { useAppState } from '@/context/AppStateContext';
 import { TutuMascot } from '../mascot/TutuMascot';
-import { OnboardingView } from '../onboarding/OnboardingView';
+import { ProfileSetupModal } from '../onboarding/ProfileSetupModal';
 import { ParentalGateModal } from '../parent/ParentalGateModal';
 
 export function IslandMap({ initialApiStatus }: { initialApiStatus?: string }) {
   const router = useRouter();
   const { state, hydrated, apiOnline, toggleSound, setActiveIsland, getAvatar } = useAppState();
 
-  const [editingProfile, setEditingProfile] = useState(false);
+  const [profileModalOpen, setProfileModalOpen] = useState(false);
+  const [pendingRoute, setPendingRoute] = useState<string | null>(null);
   const [gateOpen, setGateOpen] = useState(false);
 
   const totalStars = useMemo(
@@ -43,14 +44,24 @@ export function IslandMap({ initialApiStatus }: { initialApiStatus?: string }) {
 
   const focusedLesson: Lesson = ALL_LESSONS[focusedIndex] || ALL_LESSONS[0];
 
-  const startLesson = (lesson: Lesson) => {
+  const requireProfileThen = (route: string) => {
+    if (!state.profileSet) {
+      sound.playTap();
+      setPendingRoute(route);
+      setProfileModalOpen(true);
+      return;
+    }
     sound.playPop();
-    router.push(`/play/${lesson.id}`);
+    router.push(route);
+  };
+
+  const startLesson = (lesson: Lesson) => {
+    requireProfileThen(`/play/${lesson.id}`);
   };
 
   // Android TV & Desktop D-Pad Spatial Keyboard Navigation
   useEffect(() => {
-    if (!hydrated || !state.onboarded || editingProfile || gateOpen) return;
+    if (!hydrated || profileModalOpen || gateOpen) return;
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
@@ -79,7 +90,7 @@ export function IslandMap({ initialApiStatus }: { initialApiStatus?: string }) {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hydrated, state.onboarded, editingProfile, gateOpen, focusedIndex]);
+  }, [hydrated, profileModalOpen, gateOpen, focusedIndex, state.profileSet]);
 
   if (!hydrated) {
     return (
@@ -89,15 +100,6 @@ export function IslandMap({ initialApiStatus }: { initialApiStatus?: string }) {
           Menyiapkan Pulau Kata...
         </p>
       </main>
-    );
-  }
-
-  if (!state.onboarded || editingProfile) {
-    return (
-      <OnboardingView
-        initialStep={editingProfile ? 'setup' : 'welcome'}
-        onDone={() => setEditingProfile(false)}
-      />
     );
   }
 
@@ -126,23 +128,30 @@ export function IslandMap({ initialApiStatus }: { initialApiStatus?: string }) {
             type="button"
             onClick={() => {
               sound.playTap();
-              setEditingProfile(true);
+              setPendingRoute(null);
+              setProfileModalOpen(true);
             }}
-            title="Ubah Profil Anak"
-            className="flex items-center gap-2.5 rounded-full border-2 border-sky-100 bg-white/95 py-1.5 pr-4 pl-2 shadow-md transition hover:scale-[1.02]"
+            title={state.profileSet ? 'Ubah Profil Anak' : 'Buat Profil Anak'}
+            className={`flex items-center gap-2.5 rounded-full border-2 py-1.5 pr-4 pl-2 shadow-md transition hover:scale-[1.02] ${
+              state.profileSet
+                ? 'border-sky-100 bg-white/95'
+                : 'border-amber-300 bg-amber-50/95'
+            }`}
           >
             <span
               className="flex h-10 w-10 items-center justify-center rounded-full text-xl shadow-inner"
-              style={{ backgroundColor: avatar.bg }}
+              style={{ backgroundColor: state.profileSet ? avatar.bg : '#FEF3C7' }}
             >
-              {avatar.emoji}
+              {state.profileSet ? avatar.emoji : '👤'}
             </span>
             <div className="text-left">
               <div className="text-sm font-extrabold leading-tight text-slate-800 md:text-base">
-                {state.profile.name || 'Penjelajah'}
+                {state.profileSet ? state.profile.name : 'Buat Profil Anak'}
               </div>
               <div className="text-xs font-bold text-amber-600">
-                ⭐ {totalStars} Bintang • {state.profile.ageRange} Thn
+                {state.profileSet
+                  ? `⭐ ${totalStars} Bintang • ${state.profile.ageRange} Thn`
+                  : 'Belum diatur • Ketuk di sini'}
               </div>
             </div>
           </button>
@@ -355,10 +364,7 @@ export function IslandMap({ initialApiStatus }: { initialApiStatus?: string }) {
       <footer className="relative z-10 mt-2 flex flex-col items-center justify-between gap-3 md:flex-row">
         <button
           type="button"
-          onClick={() => {
-            sound.playTap();
-            router.push('/pulauku');
-          }}
+          onClick={() => requireProfileThen('/pulauku')}
           className="flex w-full items-center justify-center gap-2 rounded-full border-3 border-white bg-emerald-500 px-6 py-3 text-base font-extrabold text-white shadow-[0_5px_0_#15803d] transition hover:brightness-105 active:translate-y-0.5 md:w-auto"
         >
           <span>🏝️ Pulauku</span>
@@ -373,15 +379,30 @@ export function IslandMap({ initialApiStatus }: { initialApiStatus?: string }) {
 
         <button
           type="button"
-          onClick={() => {
-            sound.playTap();
-            router.push('/story');
-          }}
+          onClick={() => requireProfileThen('/story')}
           className="flex w-full items-center justify-center gap-2 rounded-full border-3 border-white bg-violet-500 px-6 py-3 text-base font-extrabold text-white shadow-[0_5px_0_#6d28d9] transition hover:brightness-105 active:translate-y-0.5 md:w-auto"
         >
           <span>📖 Buku Cerita</span>
         </button>
       </footer>
+
+      <ProfileSetupModal
+        open={profileModalOpen}
+        title={state.profileSet ? 'Ubah Profil Anak' : 'Kenalan Dulu Yuk Sebelum Main!'}
+        submitLabel={pendingRoute ? 'Simpan & Langsung Main ▶' : 'Simpan Profil ✓'}
+        onClose={() => {
+          setProfileModalOpen(false);
+          setPendingRoute(null);
+        }}
+        onSaved={() => {
+          const target = pendingRoute;
+          setProfileModalOpen(false);
+          setPendingRoute(null);
+          if (target) {
+            router.push(target);
+          }
+        }}
+      />
 
       <ParentalGateModal
         open={gateOpen}

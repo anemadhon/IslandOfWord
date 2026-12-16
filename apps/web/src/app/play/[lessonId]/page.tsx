@@ -26,9 +26,9 @@ export default async function PlayLessonPage({
           </p>
           <Link
             href="/"
-            className="mt-5 inline-block rounded-full bg-orange-500 px-6 py-3 text-base font-extrabold text-white shadow-[0_5px_0_#c2410c]"
+            className="mt-5 inline-flex items-center gap-2 rounded-full bg-orange-500 px-6 py-3 text-base font-extrabold text-white shadow-[0_5px_0_#c2410c]"
           >
-            🗺️ Kembali ke Peta Pulau
+            🏠 Kembali ke Home
           </Link>
         </div>
       </main>

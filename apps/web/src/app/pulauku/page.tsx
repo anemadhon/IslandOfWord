@@ -1,14 +1,13 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { STICKER_CATALOG } from '@/lib/curriculum';
 import { sound } from '@/lib/audio';
 import { useAppState } from '@/context/AppStateContext';
 import { TutuMascot } from '@/components/mascot/TutuMascot';
+import { HomeButton } from '@/components/ui/HomeButton';
 
 export default function PulaukuPage() {
-  const router = useRouter();
   const {
     state,
     placeSticker,
@@ -71,16 +70,7 @@ export default function PulaukuPage() {
       <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 rounded-[36px] border-4 border-white/90 bg-white/95 p-4 shadow-2xl md:p-6">
         {/* Header */}
         <header className="flex flex-wrap items-center justify-between gap-3">
-          <button
-            type="button"
-            onClick={() => {
-              sound.playTap();
-              router.push('/');
-            }}
-            className="rounded-full border-2 border-slate-200 bg-white px-5 py-2.5 text-sm font-extrabold text-slate-700 shadow-sm hover:bg-slate-50"
-          >
-            ← Kembali ke Peta
-          </button>
+          <HomeButton />
 
           <div className="flex items-center gap-2">
             <h1 className="font-display text-2xl font-bold text-slate-800 md:text-3xl">

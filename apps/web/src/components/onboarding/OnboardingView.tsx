@@ -6,6 +6,7 @@ import { sound } from '@/lib/audio';
 import { ChildProfile } from '@/lib/storage';
 import { useAppState } from '@/context/AppStateContext';
 import { TutuMascot, TutuExpression } from '../mascot/TutuMascot';
+import { HomeButton } from '../ui/HomeButton';
 
 interface OnboardingViewProps {
   initialStep?: 'welcome' | 'setup';
@@ -99,6 +100,21 @@ export function OnboardingView({ initialStep = 'welcome', onDone }: OnboardingVi
     return (
       <main className="tv-safe-area flex min-h-screen flex-col items-center justify-center p-4 md:p-6">
         <div className="pop-in w-full max-w-xl rounded-[34px] border-4 border-white/90 bg-white/95 p-6 shadow-2xl md:p-8">
+          <div className="mb-4 flex items-center justify-between">
+            <HomeButton
+              onClick={() => {
+                if (state.onboarded && onDone) {
+                  onDone();
+                } else {
+                  finishWithIsland(
+                    ageRange === '3-4' ? 'pulau-1' : 'pulau-2',
+                    'Halo {name}! Selamat datang di Pulau Kata bersama Tutu!'
+                  );
+                }
+              }}
+            />
+            <span className="text-xs font-extrabold text-slate-400">Profil Penjelajah</span>
+          </div>
           <div className="flex items-center gap-4">
             <TutuMascot size={78} expression="happy" />
             <div>
@@ -228,6 +244,19 @@ export function OnboardingView({ initialStep = 'welcome', onDone }: OnboardingVi
   return (
     <main className="tv-safe-area flex min-h-screen flex-col items-center justify-center p-5">
       <div className="pop-in flex w-full max-w-2xl flex-col items-center rounded-[34px] border-4 border-white/90 bg-white/95 p-6 text-center shadow-2xl md:p-9">
+        <div className="mb-4 flex w-full items-center justify-between">
+          <HomeButton
+            onClick={() =>
+              finishWithIsland(
+                ageRange === '3-4' ? 'pulau-1' : 'pulau-2',
+                'Halo {name}! Selamat datang di Pulau Kata bersama Tutu!'
+              )
+            }
+          />
+          <span className="text-xs font-extrabold text-slate-400">
+            Tebak Cepat {placementIdx + 1} / {PLACEMENT_QUESTIONS.length}
+          </span>
+        </div>
         <div className="flex items-center gap-4">
           <TutuMascot size={92} expression={tutuMood} />
           <div className="rounded-3xl border-2 border-sky-200 bg-sky-50 px-5 py-3 text-left text-lg font-extrabold text-slate-800 md:text-xl">

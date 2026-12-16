@@ -109,6 +109,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       updateState((prev) => ({
         ...prev,
         onboarded: true,
+        profileSet: true,
         profile: cleanProfile,
         activeIslandId,
       }));

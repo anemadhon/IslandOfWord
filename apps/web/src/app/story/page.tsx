@@ -6,6 +6,7 @@ import { STORY_BOOK } from '@/lib/curriculum';
 import { sound } from '@/lib/audio';
 import { useAppState } from '@/context/AppStateContext';
 import { TutuExpression, TutuMascot } from '@/components/mascot/TutuMascot';
+import { HomeButton } from '@/components/ui/HomeButton';
 
 export default function StoryPage() {
   const router = useRouter();
@@ -66,17 +67,7 @@ export default function StoryPage() {
       <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col rounded-[36px] border-4 border-white/90 bg-amber-50/95 p-4 shadow-2xl md:p-6">
         {/* Top Bar */}
         <header className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-amber-200/70 pb-3">
-          <button
-            type="button"
-            onClick={() => {
-              sound.stopSpeech();
-              sound.playTap();
-              router.push('/');
-            }}
-            className="rounded-full border-2 border-slate-200 bg-white px-4 py-2 text-sm font-extrabold text-slate-700 hover:bg-slate-50"
-          >
-            ← Peta
-          </button>
+          <HomeButton />
 
           <h1 className="font-display text-lg font-bold text-slate-800 md:text-2xl">
             📖 {STORY_BOOK.title}

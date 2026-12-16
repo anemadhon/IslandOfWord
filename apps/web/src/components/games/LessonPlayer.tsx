@@ -7,7 +7,8 @@ import { sound } from '@/lib/audio';
 import { SymbolAttemptLog } from '@/lib/storage';
 import { useAppState } from '@/context/AppStateContext';
 import { TutuExpression, TutuMascot } from '../mascot/TutuMascot';
-import { HoldBackButton } from '../ui/HoldBackButton';
+import { HomeButton } from '../ui/HomeButton';
+import { ProfileSetupModal } from '../onboarding/ProfileSetupModal';
 import { LetterTracerCanvas } from './LetterTracerCanvas';
 
 type LessonPhase =
@@ -31,10 +32,10 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
   const router = useRouter();
   const {
     state,
+    hydrated,
     recordMastery,
     unlockSticker,
     completeLesson,
-    showToast,
     burstConfetti,
   } = useAppState();
 
@@ -108,8 +109,9 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
     [lesson]
   );
 
-  // Trigger voice narration when entering each phase/round
+  // Trigger voice narration when entering each phase/round (wait until child profile is set)
   useEffect(() => {
+    if (!hydrated || !state.profileSet) return;
     if (phase === 'intro') {
       setTutuMood('happy');
       speakPrompt(lesson.introText);
@@ -156,7 +158,7 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phase, traceIdx, bubbleIdx, buildIdx, giftOpened]);
+  }, [hydrated, state.profileSet, phase, traceIdx, bubbleIdx, buildIdx, giftOpened]);
 
   const currentStepIdx = steps.indexOf(phase === 'discovery' ? 'build' : phase);
 
@@ -296,13 +298,7 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
       <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col rounded-[36px] border-4 border-white/90 bg-white/95 p-4 shadow-2xl md:p-7">
         {/* Top Session HUD */}
         <header className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-slate-100 pb-4">
-          <HoldBackButton
-            onConfirm={() => {
-              sound.stopSpeech();
-              router.push('/');
-            }}
-            onShortTap={() => showToast('Tahan tombol 1,5 detik untuk kembali ke peta')}
-          />
+          <HomeButton />
 
           {/* Visual Progress Dots */}
           <div className="flex items-center gap-2" aria-label="Progres sesi">
@@ -816,6 +812,13 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
           )}
         </section>
       </div>
+
+      <ProfileSetupModal
+        open={hydrated && !state.profileSet}
+        title="Kenalan Dulu Yuk Sebelum Main!"
+        submitLabel="Simpan & Mulai Main ▶"
+        onClose={() => router.push('/')}
+      />
     </main>
   );
 }

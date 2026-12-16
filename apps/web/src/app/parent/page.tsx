@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { ALL_LESSONS, ISLANDS } from '@/lib/curriculum';
 import { sound } from '@/lib/audio';
 import { useAppState } from '@/context/AppStateContext';
+import { HomeButton } from '@/components/ui/HomeButton';
 
 const TIME_OPTIONS = [10, 15, 20, 30];
 
@@ -31,16 +32,7 @@ export default function ParentZonePage() {
       <div className="mx-auto max-w-5xl space-y-5">
         {/* Top Bar */}
         <header className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-slate-200 bg-white px-5 py-4 shadow-sm">
-          <button
-            type="button"
-            onClick={() => {
-              sound.playTap();
-              router.push('/');
-            }}
-            className="rounded-full border-2 border-slate-200 px-4 py-2 text-sm font-extrabold text-slate-700 hover:bg-slate-50"
-          >
-            ← Kembali ke Mode Anak
-          </button>
+          <HomeButton />
 
           <div className="text-center">
             <h1 className="font-display text-xl font-bold text-slate-800 md:text-2xl">

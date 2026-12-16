@@ -24,6 +24,7 @@ export interface SymbolAttemptLog {
 
 export interface AppState {
   onboarded: boolean;
+  profileSet: boolean;
   profile: ChildProfile;
   activeIslandId: string;
   completedLessons: Record<string, { stars: number }>;
@@ -41,6 +42,7 @@ export interface AppState {
 export function createDefaultState(): AppState {
   return {
     onboarded: false,
+    profileSet: false,
     profile: {
       name: '',
       avatarId: 'turtle',
@@ -67,9 +69,14 @@ export function loadLocalState(): AppState {
     if (!raw) return createDefaultState();
     const parsed = JSON.parse(raw) as Partial<AppState>;
     const base = createDefaultState();
+    const inferredProfileSet =
+      typeof parsed.profileSet === 'boolean'
+        ? parsed.profileSet
+        : Boolean(parsed.profile?.name && parsed.profile.name.trim() && parsed.profile.name !== 'Penjelajah');
     return {
       ...base,
       ...parsed,
+      profileSet: inferredProfileSet,
       profile: { ...base.profile, ...(parsed.profile || {}) },
       mastery: {
         good: parsed.mastery?.good || [],
