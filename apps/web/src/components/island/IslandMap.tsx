@@ -2,7 +2,16 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ALL_LESSONS, ISLANDS, Lesson } from '@/lib/curriculum';
+import {
+  ALL_LESSONS,
+  ISLANDS,
+  Lesson,
+  getCurrentActiveLesson,
+  getLessonIndex,
+  getPrerequisiteLesson,
+  isIslandUnlocked,
+  isLessonUnlocked,
+} from '@/lib/curriculum';
 import { sound } from '@/lib/audio';
 import { useAppState } from '@/context/AppStateContext';
 import { TutuMascot } from '../mascot/TutuMascot';
@@ -11,11 +20,13 @@ import { ParentalGateModal } from '../parent/ParentalGateModal';
 
 export function IslandMap({ initialApiStatus }: { initialApiStatus?: string }) {
   const router = useRouter();
-  const { state, hydrated, apiOnline, toggleSound, setActiveIsland, getAvatar } = useAppState();
+  const { state, hydrated, apiOnline, toggleSound, setActiveIsland, showToast, getAvatar } =
+    useAppState();
 
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [pendingRoute, setPendingRoute] = useState<string | null>(null);
   const [gateOpen, setGateOpen] = useState(false);
+  const [wiggleLessonId, setWiggleLessonId] = useState<string | null>(null);
 
   const totalStars = useMemo(
     () =>
@@ -26,23 +37,41 @@ export function IslandMap({ initialApiStatus }: { initialApiStatus?: string }) {
     [state.completedLessons]
   );
 
-  // Determine first active (next uncompleted) lesson
+  // Determine current step-by-step active lesson
+  const currentActiveLesson = useMemo(
+    () => getCurrentActiveLesson(state.completedLessons),
+    [state.completedLessons]
+  );
+
   const firstActiveIndex = useMemo(() => {
-    const idx = ALL_LESSONS.findIndex(
-      (l) => l.islandId === state.activeIslandId && !state.completedLessons[l.id]
-    );
-    if (idx >= 0) return idx;
-    const islandStart = ALL_LESSONS.findIndex((l) => l.islandId === state.activeIslandId);
-    return islandStart >= 0 ? islandStart : 0;
-  }, [state.activeIslandId, state.completedLessons]);
+    const idx = getLessonIndex(currentActiveLesson.id);
+    return idx >= 0 ? idx : 0;
+  }, [currentActiveLesson.id]);
 
   const [focusedIndex, setFocusedIndex] = useState(0);
 
   useEffect(() => {
     setFocusedIndex(firstActiveIndex);
-  }, [firstActiveIndex]);
+    setActiveIsland(currentActiveLesson.islandId);
+  }, [firstActiveIndex, currentActiveLesson.islandId, setActiveIsland]);
 
   const focusedLesson: Lesson = ALL_LESSONS[focusedIndex] || ALL_LESSONS[0];
+  const focusedUnlocked = isLessonUnlocked(focusedLesson.id, state.completedLessons);
+  const focusedPrereq = getPrerequisiteLesson(focusedLesson.id);
+
+  const notifyLockedLesson = (lesson: Lesson) => {
+    const prereq = getPrerequisiteLesson(lesson.id);
+    sound.playGentleOops();
+    setWiggleLessonId(lesson.id);
+    setTimeout(() => setWiggleLessonId(null), 420);
+    const msg = prereq
+      ? `🔒 Selesaikan Bab ${prereq.id} (${prereq.title}) dulu ya!`
+      : '🔒 Selesaikan bab sebelumnya dulu ya!';
+    showToast(msg);
+    if (prereq) {
+      sound.speak(`Pelan-pelan ya! Selesaikan Bab ${prereq.id} dulu supaya Bab ${lesson.id} terbuka!`);
+    }
+  };
 
   const requireProfileThen = (route: string) => {
     if (!state.profileSet) {
@@ -56,6 +85,10 @@ export function IslandMap({ initialApiStatus }: { initialApiStatus?: string }) {
   };
 
   const startLesson = (lesson: Lesson) => {
+    if (!isLessonUnlocked(lesson.id, state.completedLessons)) {
+      notifyLockedLesson(lesson);
+      return;
+    }
     requireProfileThen(`/play/${lesson.id}`);
   };
 
@@ -90,7 +123,7 @@ export function IslandMap({ initialApiStatus }: { initialApiStatus?: string }) {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hydrated, profileModalOpen, gateOpen, focusedIndex, state.profileSet]);
+  }, [hydrated, profileModalOpen, gateOpen, focusedIndex, state.profileSet, state.completedLessons]);
 
   if (!hydrated) {
     return (
@@ -191,6 +224,7 @@ export function IslandMap({ initialApiStatus }: { initialApiStatus?: string }) {
       <div className="relative z-10 mt-3 flex justify-center gap-2 md:hidden">
         {ISLANDS.map((isl) => {
           const active = state.activeIslandId === isl.id;
+          const unlocked = isIslandUnlocked(isl.id, state.completedLessons);
           return (
             <button
               key={isl.id}
@@ -207,37 +241,69 @@ export function IslandMap({ initialApiStatus }: { initialApiStatus?: string }) {
                   : 'bg-white/85 text-slate-700'
               }`}
             >
-              🏝️ Pulau {isl.number}: {isl.shortTitle}
+              {unlocked ? '🏝️' : '🔒'} Pulau {isl.number}: {isl.shortTitle}
             </button>
           );
         })}
       </div>
 
       {/* Focused Lesson Callout Banner (Super clear for Mobile & Android TV 10-foot UI) */}
-      <section className="relative z-10 mx-auto mt-3 flex w-full max-w-2xl items-center justify-between gap-4 rounded-[28px] border-4 border-amber-300 bg-white/95 px-5 py-3 shadow-lg">
+      <section
+        className={`relative z-10 mx-auto mt-3 flex w-full max-w-2xl items-center justify-between gap-4 rounded-[28px] border-4 bg-white/95 px-5 py-3 shadow-lg ${
+          focusedUnlocked ? 'border-amber-300' : 'border-slate-300'
+        }`}
+      >
         <div className="flex items-center gap-3">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-2xl">
-            {focusedLesson.icon}
+          <span
+            className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-2xl ${
+              focusedUnlocked ? 'bg-amber-100' : 'bg-slate-200'
+            }`}
+          >
+            {focusedUnlocked ? focusedLesson.icon : '🔒'}
           </span>
           <div>
             <h1 className="font-display text-lg font-bold leading-snug text-slate-800 md:text-2xl">
               Bab {focusedLesson.id}: {focusedLesson.title}
             </h1>
             <p className="text-xs font-bold text-slate-500 md:text-sm">
-              Materi: <span className="text-sky-700">{focusedLesson.shortLabel}</span> •{' '}
-              {state.completedLessons[focusedLesson.id]
-                ? `Selesai (${'⭐'.repeat(state.completedLessons[focusedLesson.id].stars)})`
-                : 'Siap dimainkan!'}
+              {!focusedUnlocked ? (
+                <span className="text-amber-700">
+                  🔒 Selesaikan Bab {focusedPrereq?.id} ({focusedPrereq?.title}) dulu ya!
+                </span>
+              ) : (
+                <>
+                  Materi: <span className="text-sky-700">{focusedLesson.shortLabel}</span> •{' '}
+                  {state.completedLessons[focusedLesson.id]
+                    ? `Selesai (${'⭐'.repeat(state.completedLessons[focusedLesson.id].stars)})`
+                    : 'Siap dimainkan!'}
+                </>
+              )}
             </p>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={() => startLesson(focusedLesson)}
-          className="shrink-0 rounded-full bg-orange-500 px-5 py-3 text-sm font-extrabold text-white shadow-[0_5px_0_#c2410c] transition hover:brightness-105 active:translate-y-0.5 md:px-6 md:text-base"
-        >
-          MAIN ▶
-        </button>
+        {focusedUnlocked ? (
+          <button
+            type="button"
+            onClick={() => startLesson(focusedLesson)}
+            className="shrink-0 rounded-full bg-orange-500 px-5 py-3 text-sm font-extrabold text-white shadow-[0_5px_0_#c2410c] transition hover:brightness-105 active:translate-y-0.5 md:px-6 md:text-base"
+          >
+            MAIN ▶
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => {
+              sound.playTap();
+              const activeIdx = getLessonIndex(currentActiveLesson.id);
+              setFocusedIndex(activeIdx >= 0 ? activeIdx : 0);
+              setActiveIsland(currentActiveLesson.islandId);
+              showToast(`Yuk selesaikan Bab ${currentActiveLesson.id} dulu!`);
+            }}
+            className="shrink-0 rounded-full bg-slate-500 px-4 py-3 text-xs font-extrabold text-white shadow-[0_4px_0_#334155] transition hover:bg-slate-600 active:translate-y-0.5 md:px-5 md:text-sm"
+          >
+            🔒 Ke Bab {currentActiveLesson.id}
+          </button>
+        )}
       </section>
 
       {/* Illustrated Tropical Archipelago Stage */}
@@ -290,11 +356,16 @@ export function IslandMap({ initialApiStatus }: { initialApiStatus?: string }) {
                     const globalIdx = ALL_LESSONS.findIndex((l) => l.id === lesson.id);
                     const isFocused = globalIdx === focusedIndex;
                     const done = state.completedLessons[lesson.id];
+                    const unlocked = isLessonUnlocked(lesson.id, state.completedLessons);
+                    const isCurrentStep = lesson.id === currentActiveLesson.id;
                     const stars = done ? done.stars : 0;
+                    const isWiggling = wiggleLessonId === lesson.id;
 
-                    const circleStyle = done
+                    const circleStyle = !unlocked
+                      ? 'bg-slate-400/95 border-white/75 opacity-90'
+                      : done
                       ? 'bg-emerald-500 border-white'
-                      : isFocused
+                      : isCurrentStep
                       ? 'bg-orange-500 border-white soft-pulse'
                       : 'bg-amber-500 border-white/90';
 
@@ -303,6 +374,12 @@ export function IslandMap({ initialApiStatus }: { initialApiStatus?: string }) {
                         key={lesson.id}
                         type="button"
                         onClick={() => {
+                          if (!unlocked) {
+                            setFocusedIndex(globalIdx);
+                            setActiveIsland(lesson.islandId);
+                            notifyLockedLesson(lesson);
+                            return;
+                          }
                           if (isFocused) {
                             startLesson(lesson);
                           } else {
@@ -312,9 +389,11 @@ export function IslandMap({ initialApiStatus }: { initialApiStatus?: string }) {
                             sound.speak(`Bab ${lesson.id}, ${lesson.title}! Ketuk lagi untuk mulai bermain!`);
                           }
                         }}
-                        className="group relative z-10 flex flex-col items-center gap-2 transition-transform hover:scale-105"
+                        className={`group relative z-10 flex flex-col items-center gap-2 transition-transform ${
+                          unlocked ? 'hover:scale-105' : 'cursor-not-allowed'
+                        } ${isWiggling ? 'wiggle' : ''}`}
                       >
-                        {isFocused && (
+                        {isFocused && unlocked && (
                           <div className="pointer-events-none absolute -top-20 z-20">
                             <TutuMascot
                               size={84}
@@ -328,16 +407,26 @@ export function IslandMap({ initialApiStatus }: { initialApiStatus?: string }) {
                             isFocused ? 'tv-focus-ring' : ''
                           }`}
                         >
-                          <span className="text-2xl leading-none">{lesson.icon}</span>
+                          <span className="text-2xl leading-none">
+                            {unlocked ? lesson.icon : '🔒'}
+                          </span>
                           <span className="mt-0.5 text-sm font-black">{lesson.id}</span>
                         </div>
 
                         <div className="flex flex-col items-center">
-                          <span className="rounded-full bg-white/95 px-3 py-1 text-xs font-extrabold text-slate-800 shadow">
+                          <span
+                            className={`rounded-full px-3 py-1 text-xs font-extrabold shadow ${
+                              unlocked
+                                ? 'bg-white/95 text-slate-800'
+                                : 'bg-slate-100/90 text-slate-500'
+                            }`}
+                          >
                             {lesson.title}
                           </span>
                           <span className="mt-1 text-sm tracking-widest drop-shadow">
-                            {stars > 0
+                            {!unlocked
+                              ? '🔒'
+                              : stars > 0
                               ? '⭐'.repeat(stars) + '☆'.repeat(3 - stars)
                               : '☆☆☆'}
                           </span>

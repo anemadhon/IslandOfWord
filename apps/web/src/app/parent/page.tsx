@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useRouter } from 'next/navigation';
-import { ALL_LESSONS, ISLANDS } from '@/lib/curriculum';
+import { ALL_LESSONS, ISLANDS, isIslandUnlocked } from '@/lib/curriculum';
 import { sound } from '@/lib/audio';
 import { useAppState } from '@/context/AppStateContext';
 import { HomeButton } from '@/components/ui/HomeButton';
@@ -188,39 +188,58 @@ export default function ParentZonePage() {
             </button>
           </section>
 
-          {/* Manual Island Jump */}
+          {/* Step-by-step Island Progression Status */}
           <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
             <h2 className="font-display text-lg font-bold text-slate-800">
-              🧭 Pilih Pulau Aktif Manual
+              🧭 Progres Bertahap per Pulau
             </h2>
             <p className="mt-1 text-sm font-semibold text-slate-500">
-              Orang tua dapat memindahkan fokus anak antar Pulau kapan saja:
+              Level terbuka bertahap (step by step) setelah bab sebelumnya selesai:
             </p>
             <div className="mt-4 flex flex-col gap-2.5">
               {ISLANDS.map((isl) => {
-                const active = state.activeIslandId === isl.id;
+                const unlocked = isIslandUnlocked(isl.id, state.completedLessons);
+                const doneInIsland = isl.lessons.filter(
+                  (l) => state.completedLessons[l.id]
+                ).length;
                 return (
                   <button
                     key={isl.id}
                     type="button"
+                    disabled={!unlocked}
                     onClick={() => {
+                      if (!unlocked) return;
                       sound.playTap();
                       setActiveIsland(isl.id);
-                      showToast(`Pulau aktif dipindahkan ke ${isl.title}`);
+                      showToast(`Membuka ${isl.title}`);
                       router.push('/');
                     }}
                     className={`flex items-center justify-between rounded-2xl border-2 px-4 py-3 text-left transition ${
-                      active
+                      !unlocked
+                        ? 'cursor-not-allowed border-slate-200 bg-slate-50 opacity-70'
+                        : state.activeIslandId === isl.id
                         ? 'border-emerald-400 bg-emerald-50'
                         : 'border-slate-200 bg-white hover:border-sky-300'
                     }`}
                   >
                     <div>
-                      <div className="font-extrabold text-slate-800">{isl.title}</div>
-                      <div className="text-xs font-bold text-slate-500">{isl.subtitle}</div>
+                      <div className="font-extrabold text-slate-800">
+                        {unlocked ? '🏝️' : '🔒'} {isl.title}
+                      </div>
+                      <div className="text-xs font-bold text-slate-500">
+                        {doneInIsland} / {isl.lessons.length} Bab selesai
+                      </div>
                     </div>
-                    <span className="text-sm font-extrabold text-emerald-700">
-                      {active ? '✓ Aktif' : 'Pilih ▶'}
+                    <span
+                      className={`text-sm font-extrabold ${
+                        unlocked ? 'text-emerald-700' : 'text-slate-400'
+                      }`}
+                    >
+                      {!unlocked
+                        ? 'Terkunci'
+                        : state.activeIslandId === isl.id
+                        ? '✓ Aktif'
+                        : 'Lihat ▶'}
                     </span>
                   </button>
                 );

@@ -455,6 +455,50 @@ export function getLessonById(lessonId: string): Lesson | undefined {
   return ALL_LESSONS.find((l) => l.id === lessonId);
 }
 
+export function getLessonIndex(lessonId: string): number {
+  return ALL_LESSONS.findIndex((l) => l.id === lessonId);
+}
+
+export function getPrerequisiteLesson(lessonId: string): Lesson | undefined {
+  const idx = getLessonIndex(lessonId);
+  if (idx <= 0) return undefined;
+  return ALL_LESSONS[idx - 1];
+}
+
+export function getNextLesson(lessonId: string): Lesson | undefined {
+  const idx = getLessonIndex(lessonId);
+  if (idx < 0 || idx + 1 >= ALL_LESSONS.length) return undefined;
+  return ALL_LESSONS[idx + 1];
+}
+
+export function isLessonUnlocked(
+  lessonId: string,
+  completedLessons: Record<string, { stars: number }>
+): boolean {
+  const idx = getLessonIndex(lessonId);
+  if (idx <= 0) return idx === 0;
+  const prev = ALL_LESSONS[idx - 1];
+  return Boolean(completedLessons[prev.id]);
+}
+
+export function isIslandUnlocked(
+  islandId: string,
+  completedLessons: Record<string, { stars: number }>
+): boolean {
+  const firstLesson = ALL_LESSONS.find((l) => l.islandId === islandId);
+  if (!firstLesson) return false;
+  return isLessonUnlocked(firstLesson.id, completedLessons);
+}
+
+export function getCurrentActiveLesson(
+  completedLessons: Record<string, { stars: number }>
+): Lesson {
+  return (
+    ALL_LESSONS.find((l) => !completedLessons[l.id] && isLessonUnlocked(l.id, completedLessons)) ||
+    ALL_LESSONS[ALL_LESSONS.length - 1]
+  );
+}
+
 export const PLACEMENT_QUESTIONS: PlacementQuestion[] = [
   {
     levelTarget: 'pulau-1',

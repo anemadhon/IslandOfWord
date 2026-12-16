@@ -2,7 +2,14 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Lesson, STICKER_CATALOG } from '@/lib/curriculum';
+import {
+  Lesson,
+  STICKER_CATALOG,
+  getCurrentActiveLesson,
+  getNextLesson,
+  getPrerequisiteLesson,
+  isLessonUnlocked,
+} from '@/lib/curriculum';
 import { sound } from '@/lib/audio';
 import { SymbolAttemptLog } from '@/lib/storage';
 import { useAppState } from '@/context/AppStateContext';
@@ -109,9 +116,14 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
     [lesson]
   );
 
-  // Trigger voice narration when entering each phase/round (wait until child profile is set)
+  const unlocked = isLessonUnlocked(lesson.id, state.completedLessons);
+  const prereqLesson = getPrerequisiteLesson(lesson.id);
+  const nextLesson = getNextLesson(lesson.id);
+  const currentActive = getCurrentActiveLesson(state.completedLessons);
+
+  // Trigger voice narration when entering each phase/round (wait until child profile is set & lesson is unlocked)
   useEffect(() => {
-    if (!hydrated || !state.profileSet) return;
+    if (!hydrated || !state.profileSet || !unlocked) return;
     if (phase === 'intro') {
       setTutuMood('happy');
       speakPrompt(lesson.introText);
@@ -158,7 +170,7 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hydrated, state.profileSet, phase, traceIdx, bubbleIdx, buildIdx, giftOpened]);
+  }, [hydrated, state.profileSet, unlocked, phase, traceIdx, bubbleIdx, buildIdx, giftOpened]);
 
   const currentStepIdx = steps.indexOf(phase === 'discovery' ? 'build' : phase);
 
@@ -291,6 +303,45 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
   };
 
   /* -------------------- RENDER -------------------- */
+  if (hydrated && !unlocked) {
+    return (
+      <main className="tv-safe-area flex min-h-screen flex-col items-center justify-center p-4 md:p-6">
+        <div className="pop-in flex w-full max-w-lg flex-col items-center gap-4 rounded-[36px] border-4 border-white/90 bg-white/95 p-7 text-center shadow-2xl">
+          <div className="self-start">
+            <HomeButton />
+          </div>
+          <TutuMascot size={120} expression="encourage" />
+          <span className="rounded-full bg-amber-100 px-4 py-1 text-xs font-extrabold text-amber-800 uppercase">
+            🔒 Level Masih Terkunci
+          </span>
+          <h1 className="font-display text-2xl font-bold text-slate-800 md:text-3xl">
+            Bab {lesson.id}: {lesson.title}
+          </h1>
+          <p className="text-sm font-bold leading-relaxed text-slate-600 md:text-base">
+            Kita belajar selangkah demi selangkah ya! Selesaikan{' '}
+            <strong className="text-slate-800">
+              Bab {prereqLesson?.id || currentActive.id}:{' '}
+              {prereqLesson?.title || currentActive.title}
+            </strong>{' '}
+            dulu untuk membuka bab ini.
+          </p>
+          <div className="mt-2 flex flex-wrap justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                sound.playPop();
+                router.push(`/play/${currentActive.id}`);
+              }}
+              className="rounded-full bg-orange-500 px-7 py-3.5 text-base font-extrabold text-white shadow-[0_5px_0_#c2410c] active:translate-y-0.5"
+            >
+              ▶ Main Bab {currentActive.id}
+            </button>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
   const rewardStickerInfo = STICKER_CATALOG[lesson.rewardSticker] || STICKER_CATALOG.apel;
 
   return (
@@ -787,6 +838,18 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
                 {rewardStickerInfo.soundText}
               </p>
               <div className="mt-3 flex flex-wrap justify-center gap-3">
+                {nextLesson && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sound.playPop();
+                      router.push(`/play/${nextLesson.id}`);
+                    }}
+                    className="rounded-full bg-orange-500 px-6 py-3.5 text-base font-extrabold text-white shadow-[0_5px_0_#c2410c] active:translate-y-0.5"
+                  >
+                    ▶ Lanjut Bab {nextLesson.id}
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => {
@@ -805,7 +868,7 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
                   }}
                   className="rounded-full bg-sky-500 px-6 py-3.5 text-base font-extrabold text-white shadow-[0_5px_0_#0369a1] active:translate-y-0.5"
                 >
-                  🗺️ Kembali ke Peta
+                  🏠 Kembali ke Home
                 </button>
               </div>
             </div>
