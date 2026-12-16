@@ -22,6 +22,20 @@ body {
   font-family: 'Fredoka', 'Nunito', ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
 }
 
+/* Hand cursor (pointer) on interactive buttons and links (Tailwind v4 removes button pointer by default) */
+@layer base {
+  a[href],
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [role="button"][aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+}
+
 /* Android TV 5% Overscan Safe Area (>= 1280px TV / Leanback) */
 @media (min-width: 1280px) {
   .tv-safe-area {
