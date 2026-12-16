@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { AVATARS, STICKER_CATALOG } from '@/lib/curriculum';
 import { sound } from '@/lib/audio';
 import {
@@ -8,13 +8,19 @@ import {
   ChildProfile,
   PlacedSticker,
   SymbolAttemptLog,
+  apiProfileToAppState,
   checkApiHealth,
   clearLocalState,
   createDefaultState,
+  createProfileInApi,
+  deleteProfileInApi,
+  fetchProfileFromApi,
   loadLocalState,
   saveLocalState,
-  syncProfileToApi,
-  syncSessionToApi,
+  savePulaukuToApi,
+  submitSessionToApi,
+  unlockStickerInApi,
+  updateProfileInApi,
 } from '@/lib/storage';
 
 interface ConfettiBurst {
@@ -60,22 +66,56 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [confettiBurst, setConfettiBurst] = useState<ConfettiBurst | null>(null);
 
-  useEffect(() => {
-    const loaded = loadLocalState();
-    setState(loaded);
-    sound.setEnabled(loaded.soundEnabled);
-    setHydrated(true);
+  const stateRef = useRef<AppState>(state);
+  stateRef.current = state;
 
-    checkApiHealth().then((online) => setApiOnline(online));
-  }, []);
+  const pulaukuSyncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const updateState = useCallback((updater: (prev: AppState) => AppState) => {
     setState((prev) => {
       const next = updater(prev);
+      stateRef.current = next;
       saveLocalState(next);
       return next;
     });
   }, []);
+
+  // Hydrate from localStorage first, then sync with Rust JSON API if online
+  useEffect(() => {
+    const loaded = loadLocalState();
+    stateRef.current = loaded;
+    setState(loaded);
+    sound.setEnabled(loaded.soundEnabled);
+    setHydrated(true);
+
+    checkApiHealth().then(async (online) => {
+      setApiOnline(online);
+      if (!online || !loaded.profileSet) return;
+
+      if (loaded.profile.remoteId) {
+        const remote = await fetchProfileFromApi(loaded.profile.remoteId);
+        if (remote) {
+          updateState((prev) => apiProfileToAppState(remote, prev));
+          return;
+        }
+      }
+
+      // Profile existed locally (offline) or server store.json was fresh -> create in Rust API
+      const created = await createProfileInApi(loaded.profile);
+      if (created) {
+        updateState((prev) => ({
+          ...prev,
+          profile: { ...prev.profile, remoteId: created.id },
+        }));
+        // Push local placed stickers & settings so JSON store matches
+        await updateProfileInApi(created.id, {
+          active_island: loaded.activeIslandId,
+          screen_time_limit_min: loaded.screenTimeLimit,
+        });
+        await savePulaukuToApi(created.id, loaded.placedStickers);
+      }
+    });
+  }, [updateState]);
 
   const showToast = useCallback((msg: string) => {
     setToastMessage(msg);
@@ -102,10 +142,13 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
 
   const completeOnboarding = useCallback(
     (profile: ChildProfile, activeIslandId: string) => {
+      const existingRemoteId = stateRef.current.profile.remoteId;
       const cleanProfile: ChildProfile = {
         ...profile,
+        remoteId: existingRemoteId,
         name: profile.name.trim() || 'Penjelajah',
       };
+
       updateState((prev) => ({
         ...prev,
         onboarded: true,
@@ -113,15 +156,28 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         profile: cleanProfile,
         activeIslandId,
       }));
-      // Best-effort sync to Rust API if running
-      syncProfileToApi(cleanProfile).then((remoteId) => {
-        if (remoteId) {
-          updateState((prev) => ({
-            ...prev,
-            profile: { ...prev.profile, remoteId },
-          }));
-        }
-      });
+
+      // Sync create or update to Rust JSON API
+      if (existingRemoteId) {
+        updateProfileInApi(existingRemoteId, {
+          name: cleanProfile.name,
+          avatar_id: cleanProfile.avatarId,
+          age_range: cleanProfile.ageRange,
+          active_island: activeIslandId,
+        }).then((updated) => {
+          if (updated) setApiOnline(true);
+        });
+      } else {
+        createProfileInApi(cleanProfile).then((created) => {
+          if (created) {
+            setApiOnline(true);
+            updateState((prev) => ({
+              ...prev,
+              profile: { ...prev.profile, remoteId: created.id },
+            }));
+          }
+        });
+      }
     },
     [updateState]
   );
@@ -132,6 +188,14 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         ...prev,
         profile: { ...prev.profile, ...patch },
       }));
+      const remoteId = stateRef.current.profile.remoteId;
+      if (remoteId) {
+        updateProfileInApi(remoteId, {
+          name: patch.name,
+          avatar_id: patch.avatarId,
+          age_range: patch.ageRange,
+        });
+      }
     },
     [updateState]
   );
@@ -139,6 +203,10 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const setActiveIsland = useCallback(
     (islandId: string) => {
       updateState((prev) => ({ ...prev, activeIslandId: islandId }));
+      const remoteId = stateRef.current.profile.remoteId;
+      if (remoteId) {
+        updateProfileInApi(remoteId, { active_island: islandId });
+      }
     },
     [updateState]
   );
@@ -171,6 +239,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
           unlockedStickers: [...prev.unlockedStickers, stickerId],
         };
       });
+      unlockStickerInApi(stateRef.current.profile.remoteId, stickerId);
     },
     [updateState]
   );
@@ -189,9 +258,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       offlineTip: string;
       attempts: SymbolAttemptLog[];
     }) => {
-      let remoteId: string | undefined;
+      const remoteId = stateRef.current.profile.remoteId;
       updateState((prev) => {
-        remoteId = prev.profile.remoteId;
         const prevStars = prev.completedLessons[lessonId]?.stars || 0;
         const nextStickers =
           rewardSticker &&
@@ -211,15 +279,45 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         };
       });
 
-      syncSessionToApi(remoteId, {
+      // Submit full attempt log to Rust Adaptive Mastery Engine and reconcile server summary
+      submitSessionToApi(remoteId, {
         lesson_id: lessonId,
         reward_sticker: rewardSticker,
         offline_tip: offlineTip,
         attempts,
+      }).then((res) => {
+        if (!res) return;
+        setApiOnline(true);
+        updateState((prev) => {
+          const syncedLessons: Record<string, { stars: number }> = { ...prev.completedLessons };
+          for (const [id, st] of Object.entries(res.completed_lessons)) {
+            syncedLessons[id] = { stars: st };
+          }
+          return {
+            ...prev,
+            completedLessons: syncedLessons,
+            unlockedStickers: res.unlocked_stickers.length
+              ? res.unlocked_stickers
+              : prev.unlockedStickers,
+            mastery: {
+              good: res.mastery.mastered,
+              practice: res.mastery.needs_practice,
+            },
+          };
+        });
       });
     },
     [updateState]
   );
+
+  const schedulePulaukuSync = useCallback((stickers: PlacedSticker[]) => {
+    const remoteId = stateRef.current.profile.remoteId;
+    if (!remoteId) return;
+    if (pulaukuSyncTimerRef.current) clearTimeout(pulaukuSyncTimerRef.current);
+    pulaukuSyncTimerRef.current = setTimeout(() => {
+      savePulaukuToApi(remoteId, stickers);
+    }, 300);
+  }, []);
 
   const placeSticker = useCallback(
     (stickerId: string, x?: number, y?: number) => {
@@ -231,19 +329,24 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         x: px,
         y: py,
       };
-      updateState((prev) => ({
-        ...prev,
-        placedStickers: [...prev.placedStickers, item],
-      }));
+      let nextList: PlacedSticker[] = [];
+      updateState((prev) => {
+        nextList = [...prev.placedStickers, item];
+        return {
+          ...prev,
+          placedStickers: nextList,
+        };
+      });
+      schedulePulaukuSync(nextList);
     },
-    [updateState]
+    [updateState, schedulePulaukuSync]
   );
 
   const movePlacedSticker = useCallback(
     (uid: string, x: number, y: number) => {
-      updateState((prev) => ({
-        ...prev,
-        placedStickers: prev.placedStickers.map((ps) =>
+      let nextList: PlacedSticker[] = [];
+      updateState((prev) => {
+        nextList = prev.placedStickers.map((ps) =>
           ps.uid === uid
             ? {
                 ...ps,
@@ -251,26 +354,38 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
                 y: Math.max(24, Math.min(88, Math.round(y))),
               }
             : ps
-        ),
-      }));
+        );
+        return { ...prev, placedStickers: nextList };
+      });
+      schedulePulaukuSync(nextList);
     },
-    [updateState]
+    [updateState, schedulePulaukuSync]
   );
 
   const clearPlacedStickers = useCallback(() => {
     updateState((prev) => ({ ...prev, placedStickers: [] }));
+    savePulaukuToApi(stateRef.current.profile.remoteId, []);
   }, [updateState]);
 
   const setScreenTimeLimit = useCallback(
     (minutes: number) => {
       updateState((prev) => ({ ...prev, screenTimeLimit: minutes }));
+      const remoteId = stateRef.current.profile.remoteId;
+      if (remoteId) {
+        updateProfileInApi(remoteId, { screen_time_limit_min: minutes });
+      }
     },
     [updateState]
   );
 
   const resetAllData = useCallback(() => {
+    const remoteId = stateRef.current.profile.remoteId;
+    if (remoteId) {
+      deleteProfileInApi(remoteId);
+    }
     clearLocalState();
     const fresh = createDefaultState();
+    stateRef.current = fresh;
     setState(fresh);
     sound.setEnabled(true);
   }, []);

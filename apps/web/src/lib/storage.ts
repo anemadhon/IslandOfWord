@@ -1,4 +1,4 @@
-// Offline-first state persistence + optional background sync with Rust API
+// Offline-first state persistence + full REST sync with Rust Axum API (JSON file store)
 import { ISLANDS } from './curriculum';
 
 export const STORAGE_KEY = 'island_of_word_state_v1';
@@ -14,7 +14,7 @@ export interface PlacedSticker {
   uid: string;
   id: string;
   x: number; // percentage 8..92
-  y: number; // percentage 38..86
+  y: number; // percentage 24..88
 }
 
 export interface SymbolAttemptLog {
@@ -37,6 +37,45 @@ export interface AppState {
   screenTimeLimit: number;
   lastOfflineTip: string;
   soundEnabled: boolean;
+}
+
+export interface ApiMasterySummary {
+  mastered: string[];
+  needs_practice: string[];
+}
+
+export interface ApiProfileResponse {
+  id: string;
+  name: string;
+  avatar_id: string;
+  age_range: ChildProfile['ageRange'];
+  active_island: string;
+  screen_time_limit_min: number;
+  completed_lessons: Record<string, number>;
+  unlocked_stickers: string[];
+  placed_stickers: PlacedSticker[];
+  last_offline_tip: string;
+  mastery: ApiMasterySummary;
+}
+
+export interface ApiSubmitSessionResponse {
+  lesson_id: string;
+  stars: number;
+  completed_lessons: Record<string, number>;
+  unlocked_stickers: string[];
+  mastery: ApiMasterySummary;
+}
+
+export interface ApiParentReportResponse {
+  child_id: string;
+  name: string;
+  age_range: string;
+  completed_count: number;
+  total_stars: number;
+  unlocked_stickers_count: number;
+  screen_time_limit_min: number;
+  mastery: ApiMasterySummary;
+  offline_tip: string;
 }
 
 export function createDefaultState(): AppState {
@@ -72,7 +111,11 @@ export function loadLocalState(): AppState {
     const inferredProfileSet =
       typeof parsed.profileSet === 'boolean'
         ? parsed.profileSet
-        : Boolean(parsed.profile?.name && parsed.profile.name.trim() && parsed.profile.name !== 'Penjelajah');
+        : Boolean(
+            parsed.profile?.name &&
+              parsed.profile.name.trim() &&
+              parsed.profile.name !== 'Penjelajah'
+          );
     return {
       ...base,
       ...parsed,
@@ -83,7 +126,9 @@ export function loadLocalState(): AppState {
         practice: parsed.mastery?.practice || [],
       },
       completedLessons: parsed.completedLessons || {},
-      unlockedStickers: parsed.unlockedStickers?.length ? parsed.unlockedStickers : base.unlockedStickers,
+      unlockedStickers: parsed.unlockedStickers?.length
+        ? parsed.unlockedStickers
+        : base.unlockedStickers,
       placedStickers: parsed.placedStickers || base.placedStickers,
     };
   } catch {
@@ -109,12 +154,40 @@ export function clearLocalState(): void {
   }
 }
 
+export function apiProfileToAppState(remote: ApiProfileResponse, current: AppState): AppState {
+  const completedLessons: Record<string, { stars: number }> = {};
+  for (const [lessonId, stars] of Object.entries(remote.completed_lessons || {})) {
+    completedLessons[lessonId] = { stars };
+  }
+  return {
+    ...current,
+    onboarded: true,
+    profileSet: true,
+    profile: {
+      remoteId: remote.id,
+      name: remote.name,
+      avatarId: remote.avatar_id || 'turtle',
+      ageRange: remote.age_range || '4-5',
+    },
+    activeIslandId: remote.active_island || 'pulau-1',
+    screenTimeLimit: remote.screen_time_limit_min || 15,
+    completedLessons,
+    unlockedStickers: remote.unlocked_stickers?.length ? remote.unlocked_stickers : ['apel'],
+    placedStickers: remote.placed_stickers || [],
+    mastery: {
+      good: remote.mastery?.mastered || [],
+      practice: remote.mastery?.needs_practice || [],
+    },
+    lastOfflineTip: remote.last_offline_tip || current.lastOfflineTip,
+  };
+}
+
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:4000';
 
 export async function checkApiHealth(): Promise<boolean> {
   try {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 1400);
+    const timer = setTimeout(() => controller.abort(), 1600);
     const res = await fetch(`${API_BASE}/api/v1/health`, {
       cache: 'no-store',
       signal: controller.signal,
@@ -126,25 +199,60 @@ export async function checkApiHealth(): Promise<boolean> {
   }
 }
 
-export async function syncProfileToApi(profile: ChildProfile): Promise<string | undefined> {
+export async function fetchProfileFromApi(childId: string): Promise<ApiProfileResponse | null> {
+  try {
+    const res = await fetch(`${API_BASE}/api/v1/profiles/${childId}`, { cache: 'no-store' });
+    if (!res.ok) return null;
+    return (await res.json()) as ApiProfileResponse;
+  } catch {
+    return null;
+  }
+}
+
+export async function createProfileInApi(
+  profile: ChildProfile
+): Promise<ApiProfileResponse | null> {
   try {
     const res = await fetch(`${API_BASE}/api/v1/profiles`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         name: profile.name || 'Penjelajah',
+        avatar_id: profile.avatarId || 'turtle',
         age_range: profile.ageRange,
       }),
     });
-    if (!res.ok) return undefined;
-    const data = (await res.json()) as { id?: string };
-    return data.id;
+    if (!res.ok) return null;
+    return (await res.json()) as ApiProfileResponse;
   } catch {
-    return undefined;
+    return null;
   }
 }
 
-export async function syncSessionToApi(
+export async function updateProfileInApi(
+  childId: string,
+  patch: {
+    name?: string;
+    avatar_id?: string;
+    age_range?: string;
+    active_island?: string;
+    screen_time_limit_min?: number;
+  }
+): Promise<ApiProfileResponse | null> {
+  try {
+    const res = await fetch(`${API_BASE}/api/v1/profiles/${childId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(patch),
+    });
+    if (!res.ok) return null;
+    return (await res.json()) as ApiProfileResponse;
+  } catch {
+    return null;
+  }
+}
+
+export async function submitSessionToApi(
   remoteId: string | undefined,
   payload: {
     lesson_id: string;
@@ -152,15 +260,73 @@ export async function syncSessionToApi(
     offline_tip?: string;
     attempts: SymbolAttemptLog[];
   }
-): Promise<void> {
-  if (!remoteId) return;
+): Promise<ApiSubmitSessionResponse | null> {
+  if (!remoteId) return null;
   try {
-    await fetch(`${API_BASE}/api/v1/profiles/${remoteId}/sessions`, {
+    const res = await fetch(`${API_BASE}/api/v1/profiles/${remoteId}/sessions`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     });
+    if (!res.ok) return null;
+    return (await res.json()) as ApiSubmitSessionResponse;
   } catch {
-    // Offline-first: local state already saved
+    return null;
+  }
+}
+
+export async function unlockStickerInApi(
+  remoteId: string | undefined,
+  stickerId: string
+): Promise<void> {
+  if (!remoteId) return;
+  try {
+    await fetch(`${API_BASE}/api/v1/profiles/${remoteId}/stickers/unlock`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sticker_id: stickerId }),
+    });
+  } catch {
+    // Offline-first fallback
+  }
+}
+
+export async function savePulaukuToApi(
+  remoteId: string | undefined,
+  placedStickers: PlacedSticker[]
+): Promise<void> {
+  if (!remoteId) return;
+  try {
+    await fetch(`${API_BASE}/api/v1/profiles/${remoteId}/pulauku`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ placed_stickers: placedStickers }),
+    });
+  } catch {
+    // Offline-first fallback
+  }
+}
+
+export async function fetchParentReportFromApi(
+  remoteId: string | undefined
+): Promise<ApiParentReportResponse | null> {
+  if (!remoteId) return null;
+  try {
+    const res = await fetch(`${API_BASE}/api/v1/profiles/${remoteId}/parent-report`, {
+      cache: 'no-store',
+    });
+    if (!res.ok) return null;
+    return (await res.json()) as ApiParentReportResponse;
+  } catch {
+    return null;
+  }
+}
+
+export async function deleteProfileInApi(remoteId: string | undefined): Promise<void> {
+  if (!remoteId) return;
+  try {
+    await fetch(`${API_BASE}/api/v1/profiles/${remoteId}`, { method: 'DELETE' });
+  } catch {
+    // ignore
   }
 }

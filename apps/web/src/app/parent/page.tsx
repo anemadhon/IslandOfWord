@@ -1,9 +1,10 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ALL_LESSONS, ISLANDS, isIslandUnlocked } from '@/lib/curriculum';
 import { sound } from '@/lib/audio';
+import { ApiParentReportResponse, fetchParentReportFromApi } from '@/lib/storage';
 import { useAppState } from '@/context/AppStateContext';
 import { HomeButton } from '@/components/ui/HomeButton';
 
@@ -20,12 +21,25 @@ export default function ParentZonePage() {
     showToast,
   } = useAppState();
 
-  const completedCount = Object.keys(state.completedLessons).length;
+  const [remoteReport, setRemoteReport] = useState<ApiParentReportResponse | null>(null);
+
+  useEffect(() => {
+    if (!apiOnline || !state.profile.remoteId) return;
+    fetchParentReportFromApi(state.profile.remoteId).then((rep) => {
+      if (rep) setRemoteReport(rep);
+    });
+  }, [apiOnline, state.profile.remoteId, state.completedLessons, state.screenTimeLimit]);
+
+  const completedCount = remoteReport?.completed_count ?? Object.keys(state.completedLessons).length;
   const totalLessons = ALL_LESSONS.length;
-  const totalStars = Object.values(state.completedLessons).reduce(
-    (sum, item) => sum + (item?.stars || 0),
-    0
-  );
+  const totalStars =
+    remoteReport?.total_stars ??
+    Object.values(state.completedLessons).reduce((sum, item) => sum + (item?.stars || 0), 0);
+  const unlockedStickersCount =
+    remoteReport?.unlocked_stickers_count ?? state.unlockedStickers.length;
+  const goodSymbols = remoteReport?.mastery.mastered ?? state.mastery.good;
+  const practiceSymbols = remoteReport?.mastery.needs_practice ?? state.mastery.practice;
+  const offlineTip = remoteReport?.offline_tip ?? state.lastOfflineTip;
 
   return (
     <main className="min-h-screen bg-slate-100 p-4 md:p-7">
@@ -40,7 +54,11 @@ export default function ParentZonePage() {
             </h1>
             <p className="text-xs font-bold text-slate-500">
               Profil: {state.profile.name || 'Penjelajah'} ({state.profile.ageRange} Thn) •{' '}
-              {apiOnline ? 'Terhubung ke Rust API' : 'Mode Offline Lokal'}
+              {remoteReport
+                ? '🦀 Terhubung ke Rust API (JSON Store)'
+                : apiOnline
+                ? '🦀 Rust API Online'
+                : 'Mode Offline Lokal'}
             </p>
           </div>
 
@@ -80,7 +98,7 @@ export default function ParentZonePage() {
               <div className="rounded-2xl bg-sky-50 px-4 py-2.5">
                 <div className="text-xs font-bold text-sky-700">Stiker Terbuka</div>
                 <div className="font-display text-2xl font-bold text-sky-900">
-                  {state.unlockedStickers.length}
+                  {unlockedStickersCount}
                 </div>
               </div>
             </div>
@@ -91,8 +109,8 @@ export default function ParentZonePage() {
                   Sudah Lancar
                 </div>
                 <div className="mt-1.5 flex flex-wrap gap-2">
-                  {state.mastery.good.length > 0 ? (
-                    state.mastery.good.map((sym) => (
+                  {goodSymbols.length > 0 ? (
+                    goodSymbols.map((sym) => (
                       <span
                         key={sym}
                         className="rounded-full bg-emerald-100 px-3 py-1 text-sm font-extrabold text-emerald-800"
@@ -113,8 +131,8 @@ export default function ParentZonePage() {
                   Perlu Latihan Lagi
                 </div>
                 <div className="mt-1.5 flex flex-wrap gap-2">
-                  {state.mastery.practice.length > 0 ? (
-                    state.mastery.practice.map((sym) => (
+                  {practiceSymbols.length > 0 ? (
+                    practiceSymbols.map((sym) => (
                       <span
                         key={sym}
                         className="rounded-full bg-amber-100 px-3 py-1 text-sm font-extrabold text-amber-800"
@@ -139,7 +157,7 @@ export default function ParentZonePage() {
                 🏡 Tips Aktivitas Offline di Rumah
               </h2>
               <p className="mt-3 rounded-2xl border-l-4 border-emerald-400 bg-emerald-50/70 p-4 text-base font-bold leading-relaxed text-slate-700">
-                {state.lastOfflineTip}
+                {offlineTip}
               </p>
             </div>
             <p className="mt-4 text-xs font-semibold text-slate-400">

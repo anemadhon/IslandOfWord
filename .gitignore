@@ -16,6 +16,7 @@ pnpm-debug.log*
 
 # Rust
 services/api/target/
+services/api/data/
 **/*.rs.bk
 
 # Env & Local DB
