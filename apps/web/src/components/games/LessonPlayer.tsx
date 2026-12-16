@@ -1,0 +1,821 @@
+'use client';
+
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { Lesson, STICKER_CATALOG } from '@/lib/curriculum';
+import { sound } from '@/lib/audio';
+import { SymbolAttemptLog } from '@/lib/storage';
+import { useAppState } from '@/context/AppStateContext';
+import { TutuExpression, TutuMascot } from '../mascot/TutuMascot';
+import { HoldBackButton } from '../ui/HoldBackButton';
+import { LetterTracerCanvas } from './LetterTracerCanvas';
+
+type LessonPhase =
+  | 'intro'
+  | 'learn'
+  | 'trace'
+  | 'bubble'
+  | 'build'
+  | 'discovery'
+  | 'celebration';
+
+interface DiscoveryPayload {
+  emoji: string;
+  displayWord: string;
+  word: string;
+  fact: string;
+  isLast: boolean;
+}
+
+export function LessonPlayer({ lesson }: { lesson: Lesson }) {
+  const router = useRouter();
+  const {
+    state,
+    recordMastery,
+    unlockSticker,
+    completeLesson,
+    showToast,
+    burstConfetti,
+  } = useAppState();
+
+  const steps: LessonPhase[] = useMemo(
+    () =>
+      lesson.type === 'letters'
+        ? ['intro', 'learn', 'trace', 'bubble', 'build', 'celebration']
+        : ['intro', 'learn', 'bubble', 'build', 'celebration'],
+    [lesson.type]
+  );
+
+  const [phase, setPhase] = useState<LessonPhase>('intro');
+  const [tutuMood, setTutuMood] = useState<TutuExpression>('happy');
+
+  // Learn phase
+  const [visitedLearn, setVisitedLearn] = useState<string[]>([]);
+  const [activeLearnBounce, setActiveLearnBounce] = useState<string | null>(null);
+
+  // Trace phase (Pulau 1)
+  const [traceIdx, setTraceIdx] = useState(0);
+  const [traceResetSignal, setTraceResetSignal] = useState(0);
+
+  // Bubble phase
+  const [bubbleIdx, setBubbleIdx] = useState(0);
+  const [bubbleWrongCount, setBubbleWrongCount] = useState(0);
+  const [wiggleBubble, setWiggleBubble] = useState<string | null>(null);
+  const [poppedBubble, setPoppedBubble] = useState<string | null>(null);
+
+  // Build phase
+  const [buildIdx, setBuildIdx] = useState(0);
+  const [buildSlots, setBuildSlots] = useState<(string | null)[]>([]);
+  const [buildWrongCount, setBuildWrongCount] = useState(0);
+  const [wiggleTile, setWiggleTile] = useState<string | null>(null);
+  const [draggedToken, setDraggedToken] = useState<string | null>(null);
+  const [dragOverSlot, setDragOverSlot] = useState<number | null>(null);
+
+  // Discovery & Celebration
+  const [discovery, setDiscovery] = useState<DiscoveryPayload | null>(null);
+  const [earnedStars, setEarnedStars] = useState(3);
+  const [giftOpened, setGiftOpened] = useState(false);
+
+  // Session telemetry for Adaptive Engine
+  const mistakesRef = useRef(0);
+  const attemptsRef = useRef<SymbolAttemptLog[]>([]);
+  const lastSpokenRef = useRef<string>('');
+
+  const speakPrompt = useCallback((text: string) => {
+    lastSpokenRef.current = text;
+    sound.speak(text);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      sound.stopSpeech();
+    };
+  }, []);
+
+  const initBuildForIndex = useCallback(
+    (idx: number) => {
+      setBuildIdx(idx);
+      setBuildWrongCount(0);
+      setWiggleTile(null);
+      if (lesson.type === 'letters') {
+        const item = lesson.matchWords[idx];
+        setBuildSlots(item.parts.map((p, i) => (i === item.missingIndex ? null : p)));
+      } else {
+        const item = lesson.buildWords[idx];
+        setBuildSlots(item.syllables.map(() => null));
+      }
+    },
+    [lesson]
+  );
+
+  // Trigger voice narration when entering each phase/round
+  useEffect(() => {
+    if (phase === 'intro') {
+      setTutuMood('happy');
+      speakPrompt(lesson.introText);
+    } else if (phase === 'learn') {
+      setTutuMood('happy');
+      const prompt =
+        lesson.type === 'letters'
+          ? 'Sentuh setiap huruf untuk mendengar bunyi dan benda temannya!'
+          : `Sentuh setiap kotak untuk menggabungkan huruf ${lesson.syllableFamily.consonant} dengan vokal!`;
+      speakPrompt(prompt);
+    } else if (phase === 'trace' && lesson.type === 'letters') {
+      const letter = lesson.traceTargets[traceIdx];
+      setTutuMood('curious');
+      speakPrompt(`Ayo ikuti garis huruf ${letter} dengan jarimu!`);
+    } else if (phase === 'bubble') {
+      const round = lesson.bubbleRounds[bubbleIdx];
+      setTutuMood('curious');
+      setPoppedBubble(null);
+      speakPrompt(`Cari gelembung ${round.spoken}!`);
+    } else if (phase === 'build') {
+      setTutuMood('curious');
+      if (lesson.type === 'letters') {
+        const item = lesson.matchWords[buildIdx];
+        speakPrompt(`Huruf apa di awal kata ${item.word}?`);
+      } else {
+        const item = lesson.buildWords[buildIdx];
+        speakPrompt(`Yuk kita rakit kata ${item.word}! ${item.syllables.join(' ... ')}!`);
+      }
+    } else if (phase === 'discovery' && discovery) {
+      setTutuMood('celebrate');
+      burstConfetti(24);
+      speakPrompt(`Yeay! ${discovery.word}! ${discovery.fact}`);
+    } else if (phase === 'celebration') {
+      setTutuMood('celebrate');
+      if (!giftOpened) {
+        sound.playFanfare();
+        burstConfetti(42);
+        speakPrompt(
+          `Hebat sekali! Kamu mendapat ${earnedStars} bintang! Ketuk kotak hadiah untuk membuka stiker barumu!`
+        );
+      } else {
+        const reward = STICKER_CATALOG[lesson.rewardSticker] || STICKER_CATALOG.apel;
+        speakPrompt(`Hore! Kamu mendapat stiker ${reward.word}! ${reward.soundText}`);
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase, traceIdx, bubbleIdx, buildIdx, giftOpened]);
+
+  const currentStepIdx = steps.indexOf(phase === 'discovery' ? 'build' : phase);
+
+  const logAttempt = (symbol: string, correct: boolean) => {
+    attemptsRef.current.push({ symbol, correct });
+    recordMastery(symbol, correct);
+    if (!correct) mistakesRef.current += 1;
+  };
+
+  /* -------------------- PHASE HANDLERS -------------------- */
+  const advanceTrace = () => {
+    if (lesson.type !== 'letters') return;
+    if (traceIdx + 1 < lesson.traceTargets.length) {
+      setTraceIdx((i) => i + 1);
+    } else {
+      setBubbleIdx(0);
+      setBubbleWrongCount(0);
+      setPhase('bubble');
+    }
+  };
+
+  const handleTraceComplete = () => {
+    if (lesson.type !== 'letters') return;
+    const letter = lesson.traceTargets[traceIdx];
+    const item = lesson.items.find((i) => i.symbol === letter);
+    sound.playSuccess();
+    setTutuMood('celebrate');
+    logAttempt(letter, true);
+    burstConfetti(20);
+    sound.speak(`Wah hebat! Kamu berhasil menulis huruf ${item?.spoken || letter}!`, {
+      onEnd: () => setTimeout(advanceTrace, 450),
+    });
+  };
+
+  const handleBubbleClick = (choice: string) => {
+    if (poppedBubble) return;
+    const round = lesson.bubbleRounds[bubbleIdx];
+    if (choice === round.target) {
+      setPoppedBubble(choice);
+      setTutuMood('celebrate');
+      sound.playPop();
+      sound.playSuccess();
+      logAttempt(round.target, bubbleWrongCount === 0);
+      burstConfetti(16);
+      sound.speak(`Hebat! Itu ${round.target}!`);
+      setTimeout(() => {
+        if (bubbleIdx + 1 < lesson.bubbleRounds.length) {
+          setBubbleIdx((i) => i + 1);
+          setBubbleWrongCount(0);
+        } else {
+          initBuildForIndex(0);
+          setPhase('build');
+        }
+      }, 780);
+    } else {
+      setBubbleWrongCount((c) => c + 1);
+      setWiggleBubble(choice);
+      setTutuMood('encourage');
+      logAttempt(round.target, false);
+      sound.playGentleOops();
+      sound.speak(`Hampir benar! Itu ${choice}. Yuk coba cari yang bunyinya ${round.spoken}!`);
+      setTimeout(() => setWiggleBubble(null), 420);
+    }
+  };
+
+  const handleBuildPlace = (token: string) => {
+    const isLetterMode = lesson.type === 'letters';
+    const item = isLetterMode ? lesson.matchWords[buildIdx] : lesson.buildWords[buildIdx];
+    const listLength = isLetterMode ? lesson.matchWords.length : lesson.buildWords.length;
+    const expectedParts = isLetterMode
+      ? lesson.matchWords[buildIdx].parts
+      : lesson.buildWords[buildIdx].syllables;
+    const nextSlotIdx = buildSlots.findIndex((s) => s === null);
+    if (nextSlotIdx === -1) return;
+    const expectedToken = expectedParts[nextSlotIdx];
+
+    if (token === expectedToken) {
+      sound.playPop();
+      const nextSlots = [...buildSlots];
+      nextSlots[nextSlotIdx] = token;
+      setBuildSlots(nextSlots);
+      setBuildWrongCount(0);
+      logAttempt(token, true);
+
+      if (nextSlots.every((s) => s !== null)) {
+        sound.playSuccess();
+        unlockSticker(item.stickerId);
+        setDiscovery({
+          emoji: item.emoji,
+          displayWord: expectedParts.join(' - ').toUpperCase(),
+          word: item.word,
+          fact: item.fact,
+          isLast: buildIdx + 1 >= listLength,
+        });
+        setPhase('discovery');
+      } else {
+        setTutuMood('happy');
+        sound.speak(token);
+      }
+    } else {
+      setBuildWrongCount((c) => c + 1);
+      setWiggleTile(token);
+      setTutuMood('encourage');
+      logAttempt(expectedToken, false);
+      sound.playGentleOops();
+      sound.speak(`Itu ${token}. Coba dengar lagi: ${expectedToken}!`);
+      setTimeout(() => setWiggleTile(null), 420);
+    }
+  };
+
+  const handleNextAfterDiscovery = () => {
+    sound.playTap();
+    if (discovery?.isLast) {
+      const m = mistakesRef.current;
+      const stars = m <= 1 ? 3 : m <= 4 ? 2 : 1;
+      setEarnedStars(stars);
+      completeLesson({
+        lessonId: lesson.id,
+        stars,
+        rewardSticker: lesson.rewardSticker,
+        offlineTip: lesson.offlineTip,
+        attempts: attemptsRef.current,
+      });
+      setGiftOpened(false);
+      setPhase('celebration');
+    } else {
+      initBuildForIndex(buildIdx + 1);
+      setPhase('build');
+    }
+  };
+
+  /* -------------------- RENDER -------------------- */
+  const rewardStickerInfo = STICKER_CATALOG[lesson.rewardSticker] || STICKER_CATALOG.apel;
+
+  return (
+    <main className="tv-safe-area flex min-h-screen flex-col p-4 md:p-6">
+      <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col rounded-[36px] border-4 border-white/90 bg-white/95 p-4 shadow-2xl md:p-7">
+        {/* Top Session HUD */}
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-slate-100 pb-4">
+          <HoldBackButton
+            onConfirm={() => {
+              sound.stopSpeech();
+              router.push('/');
+            }}
+            onShortTap={() => showToast('Tahan tombol 1,5 detik untuk kembali ke peta')}
+          />
+
+          {/* Visual Progress Dots */}
+          <div className="flex items-center gap-2" aria-label="Progres sesi">
+            {steps.map((st, idx) => {
+              const isDone = idx < currentStepIdx;
+              const isCurrent = idx === currentStepIdx;
+              return (
+                <div
+                  key={st}
+                  className={`h-3.5 rounded-full transition-all ${
+                    isCurrent
+                      ? 'w-9 bg-orange-500 shadow-sm'
+                      : isDone
+                      ? 'w-3.5 bg-emerald-400'
+                      : 'w-3.5 bg-slate-200'
+                  }`}
+                />
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              sound.playTap();
+              if (lastSpokenRef.current) sound.speak(lastSpokenRef.current);
+            }}
+            title="Dengar suara lagi"
+            className="flex h-12 w-12 items-center justify-center rounded-full bg-amber-400 text-xl shadow-[0_4px_0_#d97706] transition active:translate-y-0.5"
+          >
+            🔊
+          </button>
+        </header>
+
+        {/* Stage Content */}
+        <section className="flex flex-1 flex-col items-center justify-center gap-5 py-6 text-center">
+          {/* 1. INTRO */}
+          {phase === 'intro' && (
+            <div className="pop-in flex max-w-xl flex-col items-center gap-4">
+              <TutuMascot size={136} expression="happy" />
+              <span className="rounded-full bg-sky-100 px-4 py-1 text-xs font-extrabold text-sky-800 uppercase">
+                Pulau {lesson.islandNumber} • Bab {lesson.id}
+              </span>
+              <h1 className="font-display text-3xl font-bold text-slate-800 md:text-4xl">
+                {lesson.icon} {lesson.title}
+              </h1>
+              <div className="rounded-3xl border-2 border-amber-200 bg-amber-50 px-6 py-4 text-base font-bold leading-relaxed text-slate-700 md:text-lg">
+                &ldquo;{lesson.introText}&rdquo;
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  sound.playPop();
+                  setVisitedLearn([]);
+                  setPhase('learn');
+                }}
+                className="mt-2 rounded-full bg-emerald-500 px-9 py-4 text-xl font-extrabold text-white shadow-[0_6px_0_#15803d] transition hover:brightness-105 active:translate-y-1"
+              >
+                Ayo Main! ▶
+              </button>
+            </div>
+          )}
+
+          {/* 2. KENALAN BUNYI (LETTERS OR SYLLABLE COMBINER) */}
+          {phase === 'learn' && lesson.type === 'letters' && (
+            <div className="pop-in flex w-full flex-col items-center gap-5">
+              <div className="flex items-center gap-3">
+                <TutuMascot size={76} expression={tutuMood} />
+                <div className="rounded-3xl border-2 border-sky-200 bg-sky-50 px-5 py-3 text-left text-base font-extrabold text-slate-800 md:text-lg">
+                  Sentuh setiap huruf untuk mendengar bunyi dan benda temannya!
+                </div>
+              </div>
+
+              <div className="grid w-full max-w-3xl grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
+                {lesson.items.map((item) => {
+                  const visited = visitedLearn.includes(item.symbol);
+                  const bouncing = activeLearnBounce === item.symbol;
+                  return (
+                    <button
+                      key={item.symbol}
+                      type="button"
+                      onClick={() => {
+                        sound.playPop();
+                        setTutuMood('celebrate');
+                        setActiveLearnBounce(item.symbol);
+                        setVisitedLearn((prev) =>
+                          prev.includes(item.symbol) ? prev : [...prev, item.symbol]
+                        );
+                        sound.speak(`${item.spoken}! ${item.anchorWord}!`);
+                        setTimeout(() => {
+                          setActiveLearnBounce(null);
+                          setTutuMood('happy');
+                        }, 550);
+                      }}
+                      className={`flex flex-col items-center justify-center rounded-3xl border-4 p-4 transition-all ${
+                        visited
+                          ? 'border-emerald-400 bg-emerald-50 shadow-md'
+                          : 'border-amber-200 bg-white hover:-translate-y-1 hover:border-amber-400 shadow-sm'
+                      } ${bouncing ? 'scale-105' : ''}`}
+                    >
+                      <span className="font-display text-5xl font-bold text-orange-500">
+                        {item.symbol}
+                      </span>
+                      <span className="mt-2 text-3xl">{item.emoji}</span>
+                      <span className="mt-1 text-sm font-extrabold text-slate-700">
+                        {item.anchorWord}
+                      </span>
+                      {visited && (
+                        <span className="mt-1 text-xs font-extrabold text-emerald-600">✓ Sudah</span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  sound.playTap();
+                  setTraceIdx(0);
+                  setPhase('trace');
+                }}
+                className={`mt-2 rounded-full px-8 py-4 text-lg font-extrabold text-white transition active:translate-y-0.5 ${
+                  visitedLearn.length >= lesson.items.length
+                    ? 'bg-emerald-500 shadow-[0_6px_0_#15803d]'
+                    : 'bg-amber-500 shadow-[0_6px_0_#d97706]'
+                }`}
+              >
+                {visitedLearn.length >= lesson.items.length
+                  ? 'Lanjut Jejak Huruf! ✏️'
+                  : `Sentuh Huruf (${visitedLearn.length}/${lesson.items.length}) • Lanjut ▶`}
+              </button>
+            </div>
+          )}
+
+          {phase === 'learn' && lesson.type === 'syllables' && (
+            <div className="pop-in flex w-full flex-col items-center gap-5">
+              <div className="flex items-center gap-3">
+                <TutuMascot size={76} expression={tutuMood} />
+                <div className="rounded-3xl border-2 border-sky-200 bg-sky-50 px-5 py-3 text-left text-base font-extrabold text-slate-800 md:text-lg">
+                  Sentuh setiap kotak untuk menggabungkan huruf{' '}
+                  <span className="text-orange-600">
+                    &ldquo;{lesson.syllableFamily.consonant}&rdquo;
+                  </span>{' '}
+                  dengan vokal!
+                </div>
+              </div>
+
+              <div className="flex flex-col items-center gap-4 md:flex-row">
+                <div className="font-display flex h-24 w-24 items-center justify-center rounded-3xl border-4 border-orange-400 bg-orange-500 text-5xl font-bold text-white shadow-lg">
+                  {lesson.syllableFamily.consonant}
+                </div>
+                <span className="text-4xl font-black text-amber-500">+</span>
+                <div className="flex flex-wrap justify-center gap-3">
+                  {lesson.syllableFamily.combos.map((c) => {
+                    const visited = visitedLearn.includes(c.text);
+                    const bouncing = activeLearnBounce === c.text;
+                    return (
+                      <button
+                        key={c.text}
+                        type="button"
+                        onClick={() => {
+                          sound.playPop();
+                          setTutuMood('celebrate');
+                          setActiveLearnBounce(c.text);
+                          setVisitedLearn((prev) =>
+                            prev.includes(c.text) ? prev : [...prev, c.text]
+                          );
+                          sound.speak(c.spoken);
+                          setTimeout(() => {
+                            setActiveLearnBounce(null);
+                            setTutuMood('happy');
+                          }, 480);
+                        }}
+                        className={`flex min-w-[92px] flex-col items-center rounded-3xl border-4 px-5 py-3 transition-all ${
+                          visited
+                            ? 'border-emerald-400 bg-emerald-50 shadow-md'
+                            : 'border-sky-200 bg-white hover:-translate-y-1 hover:border-sky-400 shadow-sm'
+                        } ${bouncing ? 'scale-110' : ''}`}
+                      >
+                        <span className="text-xs font-extrabold text-slate-400">
+                          {lesson.syllableFamily.consonant} + {c.text[1]}
+                        </span>
+                        <span className="font-display text-3xl font-bold text-slate-800">
+                          {c.text}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  sound.playTap();
+                  setBubbleIdx(0);
+                  setBubbleWrongCount(0);
+                  setPhase('bubble');
+                }}
+                className={`mt-2 rounded-full px-8 py-4 text-lg font-extrabold text-white transition active:translate-y-0.5 ${
+                  visitedLearn.length >= lesson.syllableFamily.combos.length
+                    ? 'bg-emerald-500 shadow-[0_6px_0_#15803d]'
+                    : 'bg-amber-500 shadow-[0_6px_0_#d97706]'
+                }`}
+              >
+                {visitedLearn.length >= lesson.syllableFamily.combos.length
+                  ? 'Main Tangkap Gelembung! 🫧'
+                  : `Coba Semua Bunyi (${visitedLearn.length}/${lesson.syllableFamily.combos.length}) • Lanjut ▶`}
+              </button>
+            </div>
+          )}
+
+          {/* 3. JEJAK AJAIB (RAINBOW TRACING — PULAU 1) */}
+          {phase === 'trace' && lesson.type === 'letters' && (() => {
+            const letter = lesson.traceTargets[traceIdx];
+            const item = lesson.items.find((i) => i.symbol === letter);
+            return (
+              <div className="pop-in flex w-full flex-col items-center gap-4">
+                <div className="flex items-center gap-3">
+                  <TutuMascot size={74} expression={tutuMood} />
+                  <div className="rounded-3xl border-2 border-amber-200 bg-amber-50 px-5 py-3 text-left text-base font-extrabold text-slate-800 md:text-lg">
+                    ✏️ Jejak Ajaib ({traceIdx + 1}/{lesson.traceTargets.length}): Ikuti bentuk huruf{' '}
+                    <span className="text-orange-600">&ldquo;{letter}&rdquo;</span>!
+                  </div>
+                </div>
+
+                <div className="flex flex-col items-center gap-6 md:flex-row md:items-center">
+                  <LetterTracerCanvas
+                    letter={letter}
+                    resetSignal={traceResetSignal}
+                    onComplete={handleTraceComplete}
+                  />
+
+                  <div className="flex flex-col items-center gap-3 rounded-3xl border-2 border-slate-100 bg-slate-50 p-5">
+                    <span className="text-6xl">{item?.emoji || '✨'}</span>
+                    <span className="font-display text-2xl font-bold text-slate-800">
+                      {item?.anchorWord || letter}
+                    </span>
+                    <div className="mt-2 flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          sound.playTap();
+                          setTraceResetSignal((s) => s + 1);
+                        }}
+                        className="rounded-full border-2 border-slate-200 bg-white px-4 py-2 text-sm font-extrabold text-slate-700 hover:bg-slate-100"
+                      >
+                        🔄 Ulangi
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          sound.playTap();
+                          advanceTrace();
+                        }}
+                        className="rounded-full bg-sky-500 px-5 py-2 text-sm font-extrabold text-white shadow-[0_4px_0_#0369a1]"
+                      >
+                        Lanjut ▶
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+
+          {/* 4. TANGKAP GELEMBUNG (BUBBLE POP) */}
+          {phase === 'bubble' && (() => {
+            const round = lesson.bubbleRounds[bubbleIdx];
+            return (
+              <div className="pop-in flex w-full flex-col items-center gap-5">
+                <div className="flex items-center gap-3">
+                  <TutuMascot size={82} expression={tutuMood} />
+                  <div className="rounded-3xl border-2 border-sky-200 bg-sky-50 px-5 py-3 text-left text-base font-extrabold text-slate-800 md:text-xl">
+                    Cari dan pecahkan gelembung{' '}
+                    <span className="text-orange-600">&ldquo;{round.target.toUpperCase()}&rdquo;</span>!
+                  </div>
+                </div>
+
+                <span className="rounded-full bg-slate-100 px-4 py-1 text-xs font-extrabold text-slate-500">
+                  🫧 Tangkap Gelembung {bubbleIdx + 1} / {lesson.bubbleRounds.length}
+                </span>
+
+                <div className="flex flex-wrap items-center justify-center gap-5 py-4 md:gap-8">
+                  {round.choices.map((ch, idx) => {
+                    const isHint = bubbleWrongCount >= 2 && ch === round.target;
+                    const isWiggle = wiggleBubble === ch;
+                    const isPopped = poppedBubble === ch;
+                    return (
+                      <button
+                        key={`${bubbleIdx}-${ch}`}
+                        type="button"
+                        onClick={() => handleBubbleClick(ch)}
+                        style={{ animationDelay: `${idx * 0.45}s` }}
+                        className={`font-display bubble-drift relative flex h-28 w-28 items-center justify-center rounded-full border-4 border-white bg-gradient-to-br from-sky-200 via-sky-400 to-blue-500 text-4xl font-bold text-white shadow-[0_10px_25px_rgba(14,165,233,0.45)] transition-all hover:scale-110 active:scale-95 md:h-32 md:w-32 md:text-5xl ${
+                          isHint ? 'hint-glow' : ''
+                        } ${isWiggle ? 'wiggle' : ''} ${
+                          isPopped ? 'scale-150 opacity-0 duration-300' : ''
+                        }`}
+                      >
+                        {/* Glossy highlight */}
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none absolute top-3 left-5 h-5 w-8 -rotate-25 rounded-full bg-white/55"
+                        />
+                        {ch}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })()}
+
+          {/* 5. RAKIT KATA / LENGKAPI HURUF (TAP + DRAG-AND-DROP) */}
+          {phase === 'build' && (() => {
+            const isLetterMode = lesson.type === 'letters';
+            const item = isLetterMode ? lesson.matchWords[buildIdx] : lesson.buildWords[buildIdx];
+            const expectedParts = isLetterMode
+              ? lesson.matchWords[buildIdx].parts
+              : lesson.buildWords[buildIdx].syllables;
+            const nextSlotIdx = buildSlots.findIndex((s) => s === null);
+            const expectedToken = nextSlotIdx >= 0 ? expectedParts[nextSlotIdx] : '';
+            const rawChoices = isLetterMode
+              ? lesson.matchWords[buildIdx].choices
+              : Array.from(
+                  new Set([
+                    ...lesson.buildWords[buildIdx].syllables,
+                    ...lesson.buildWords[buildIdx].distractors,
+                  ])
+                );
+
+            return (
+              <div className="pop-in flex w-full flex-col items-center gap-5">
+                <div className="flex items-center gap-3">
+                  <TutuMascot size={82} expression={tutuMood} />
+                  <div className="rounded-3xl border-2 border-amber-200 bg-amber-50 px-5 py-3 text-left text-base font-extrabold text-slate-800 md:text-lg">
+                    {isLetterMode
+                      ? `Lengkapi huruf awal untuk kata "${item.word.toUpperCase()}"!`
+                      : `Rakit suku kata untuk membuat "${item.word.toUpperCase()}"!`}
+                    <span className="block text-xs font-bold text-slate-500">
+                      Bisa diketuk langsung atau diseret ke kotak kosong
+                    </span>
+                  </div>
+                </div>
+
+                {/* Silhouette visual */}
+                <div className="flex h-28 w-28 items-center justify-center rounded-3xl border-4 border-dashed border-sky-200 bg-sky-50/70 text-7xl shadow-inner">
+                  {item.emoji}
+                </div>
+
+                {/* Target Slots */}
+                <div className="flex items-center justify-center gap-3">
+                  {buildSlots.map((val, idx) => {
+                    const filled = val !== null;
+                    const active = idx === nextSlotIdx;
+                    const isOver = dragOverSlot === idx;
+                    return (
+                      <React.Fragment key={idx}>
+                        {idx > 0 && (
+                          <span className="text-3xl font-black text-slate-400">+</span>
+                        )}
+                        <div
+                          onDragOver={(e) => {
+                            e.preventDefault();
+                            setDragOverSlot(idx);
+                          }}
+                          onDragLeave={() => setDragOverSlot(null)}
+                          onDrop={(e) => {
+                            e.preventDefault();
+                            setDragOverSlot(null);
+                            if (draggedToken) {
+                              handleBuildPlace(draggedToken);
+                              setDraggedToken(null);
+                            }
+                          }}
+                          className={`font-display flex h-20 min-w-[96px] items-center justify-center rounded-3xl border-4 px-5 text-4xl font-bold transition-all ${
+                            filled
+                              ? 'border-emerald-400 bg-emerald-100 text-emerald-900 shadow-sm'
+                              : isOver
+                              ? 'scale-110 border-orange-500 bg-orange-100 text-orange-600'
+                              : active
+                              ? 'border-dashed border-orange-400 bg-amber-50 text-orange-400 soft-pulse'
+                              : 'border-dashed border-slate-300 bg-slate-50 text-slate-300'
+                          }`}
+                        >
+                          {filled ? val : '?'}
+                        </div>
+                      </React.Fragment>
+                    );
+                  })}
+                </div>
+
+                {/* Choice Tiles */}
+                <div className="mt-2 flex flex-wrap justify-center gap-3.5">
+                  {rawChoices.map((choice) => {
+                    const isHint = buildWrongCount >= 2 && choice === expectedToken;
+                    const isWiggle = wiggleTile === choice;
+                    return (
+                      <button
+                        key={choice}
+                        type="button"
+                        draggable
+                        onDragStart={() => setDraggedToken(choice)}
+                        onClick={() => handleBuildPlace(choice)}
+                        className={`font-display min-w-[96px] cursor-grab rounded-3xl border-4 border-amber-300 bg-gradient-to-b from-white to-amber-100 px-6 py-4 text-3xl font-bold text-slate-800 shadow-[0_6px_0_#f59e0b] transition-transform hover:-translate-y-1 active:translate-y-1 ${
+                          isHint ? 'hint-glow' : ''
+                        } ${isWiggle ? 'wiggle' : ''}`}
+                      >
+                        {choice}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })()}
+
+          {/* 6. KARTU "SEKALIAN BELAJAR" (DISCOVERY CARD) */}
+          {phase === 'discovery' && discovery && (
+            <div className="pop-in flex w-full max-w-lg flex-col items-center gap-4 rounded-[32px] border-4 border-emerald-300 bg-gradient-to-b from-emerald-50 to-white p-7 shadow-xl">
+              <div className="flex items-center gap-2">
+                <TutuMascot size={74} expression="celebrate" />
+                <span className="rounded-full bg-amber-300 px-4 py-1.5 text-sm font-extrabold text-amber-950">
+                  ✨ Sekalian Belajar!
+                </span>
+              </div>
+              <div className="text-8xl leading-none">{discovery.emoji}</div>
+              <div className="font-display text-4xl font-bold tracking-wider text-emerald-700">
+                {discovery.displayWord}
+              </div>
+              <p className="text-base font-bold leading-relaxed text-slate-700 md:text-lg">
+                {discovery.fact}
+              </p>
+              <button
+                type="button"
+                onClick={handleNextAfterDiscovery}
+                className="mt-2 rounded-full bg-emerald-500 px-8 py-4 text-lg font-extrabold text-white shadow-[0_6px_0_#15803d] transition hover:brightness-105 active:translate-y-0.5"
+              >
+                {discovery.isLast ? 'Buka Hadiah! 🎁' : 'Kata Berikutnya ▶'}
+              </button>
+            </div>
+          )}
+
+          {/* 7. PERAYAAN & KOTAK HADIAH */}
+          {phase === 'celebration' && !giftOpened && (
+            <div className="pop-in flex max-w-lg flex-col items-center gap-4">
+              <div className="text-5xl tracking-widest">
+                {'⭐'.repeat(earnedStars)}
+              </div>
+              <TutuMascot size={120} expression="celebrate" />
+              <h2 className="font-display text-3xl font-bold text-slate-800">
+                Hebat Sekali, {state.profile.name || 'Penjelajah'}!
+              </h2>
+              <div className="rounded-3xl border-2 border-amber-200 bg-amber-50 px-5 py-3 text-base font-bold text-slate-700">
+                Kamu menyelesaikan Bab {lesson.id}: {lesson.title}! Ketuk kotak hadiah untuk membuka
+                stiker barumu!
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  sound.playPop();
+                  sound.playFanfare();
+                  burstConfetti(48);
+                  setGiftOpened(true);
+                }}
+                aria-label="Buka Kotak Hadiah"
+                className="gift-shake mt-2 flex h-32 w-32 items-center justify-center rounded-[32px] border-4 border-amber-300 bg-gradient-to-b from-amber-100 to-orange-200 text-7xl shadow-xl transition hover:scale-110"
+              >
+                🎁
+              </button>
+            </div>
+          )}
+
+          {phase === 'celebration' && giftOpened && (
+            <div className="pop-in flex w-full max-w-lg flex-col items-center gap-4 rounded-[32px] border-4 border-amber-300 bg-gradient-to-b from-amber-50 to-white p-7 shadow-xl">
+              <span className="rounded-full bg-orange-500 px-4 py-1 text-sm font-extrabold text-white">
+                🎉 Stiker Baru Terbuka!
+              </span>
+              <div className="text-8xl leading-none">{rewardStickerInfo.emoji}</div>
+              <div className="font-display text-4xl font-bold text-slate-800">
+                {rewardStickerInfo.label}
+              </div>
+              <p className="text-base font-bold text-slate-600">
+                {rewardStickerInfo.soundText}
+              </p>
+              <div className="mt-3 flex flex-wrap justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    sound.playTap();
+                    router.push('/pulauku');
+                  }}
+                  className="rounded-full bg-emerald-500 px-6 py-3.5 text-base font-extrabold text-white shadow-[0_5px_0_#15803d] active:translate-y-0.5"
+                >
+                  🏝️ Tempel di Pulauku
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    sound.playTap();
+                    router.push('/');
+                  }}
+                  className="rounded-full bg-sky-500 px-6 py-3.5 text-base font-extrabold text-white shadow-[0_5px_0_#0369a1] active:translate-y-0.5"
+                >
+                  🗺️ Kembali ke Peta
+                </button>
+              </div>
+            </div>
+          )}
+        </section>
+      </div>
+    </main>
+  );
+}

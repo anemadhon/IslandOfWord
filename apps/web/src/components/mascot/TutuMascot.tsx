@@ -7,12 +7,14 @@ export type TutuExpression = 'happy' | 'curious' | 'encourage' | 'celebrate' | '
 interface TutuMascotProps {
   size?: number;
   expression?: TutuExpression;
+  animate?: boolean;
   className?: string;
 }
 
 export function TutuMascot({
   size = 96,
   expression = 'happy',
+  animate = true,
   className = '',
 }: TutuMascotProps) {
   const isCelebrate = expression === 'celebrate';
@@ -29,7 +31,7 @@ export function TutuMascot({
       xmlns="http://www.w3.org/2000/svg"
       role="img"
       aria-label={`Maskot Tutu (${expression})`}
-      className={className}
+      className={`${animate ? (isCelebrate ? 'tutu-bounce' : 'tutu-float') : ''} ${className}`}
     >
       {/* Ground shadow */}
       <ellipse cx="80" cy="146" rx="48" ry="8" fill="#0F172A" fillOpacity="0.14" />
@@ -42,8 +44,26 @@ export function TutuMascot({
       <ellipse cx="80" cy="104" rx="52" ry="32" stroke="#FDE68A" strokeWidth="6" />
 
       {/* Back feet */}
-      <ellipse cx="52" cy="132" rx="14" ry="10" transform="rotate(-10 52 132)" fill="#22C55E" stroke="#15803D" strokeWidth="2.5" />
-      <ellipse cx="108" cy="132" rx="14" ry="10" transform="rotate(10 108 132)" fill="#22C55E" stroke="#15803D" strokeWidth="2.5" />
+      <ellipse
+        cx="52"
+        cy="132"
+        rx="14"
+        ry="10"
+        transform="rotate(-10 52 132)"
+        fill="#22C55E"
+        stroke="#15803D"
+        strokeWidth="2.5"
+      />
+      <ellipse
+        cx="108"
+        cy="132"
+        rx="14"
+        ry="10"
+        transform="rotate(10 108 132)"
+        fill="#22C55E"
+        stroke="#15803D"
+        strokeWidth="2.5"
+      />
 
       {/* Flippers */}
       <ellipse
@@ -130,6 +150,41 @@ export function TutuMascot({
         <rect x="60" y="22" width="42" height="9" rx="4.5" fill="#38BDF8" stroke="#0284C7" strokeWidth="1.5" />
         <circle cx="81" cy="26" r="4.5" fill="#FBBF24" stroke="#D97706" strokeWidth="1.2" />
       </g>
+
+      {/* Expression Accents from maskot.md */}
+      {isCurious && (
+        <g>
+          <circle cx="136" cy="28" r="14" fill="#FFFFFF" stroke="#38BDF8" strokeWidth="2.5" />
+          <text
+            x="136"
+            y="34"
+            textAnchor="middle"
+            fontSize="17"
+            fontWeight="900"
+            fill="#0284C7"
+          >
+            ?
+          </text>
+        </g>
+      )}
+
+      {isCelebrate && (
+        <g fill="#FBBF24" stroke="#D97706" strokeWidth="1.2">
+          <path d="M22 30 L25 22 L28 30 L36 33 L28 36 L25 44 L22 36 L14 33 Z" />
+          <path d="M134 26 L136.5 20 L139 26 L145 28.5 L139 31 L136.5 37 L134 31 L128 28.5 Z" />
+        </g>
+      )}
+
+      {isSleepy && (
+        <g fill="#FEF08A" fontWeight="900">
+          <text x="122" y="42" fontSize="15">
+            z
+          </text>
+          <text x="134" y="27" fontSize="20">
+            Z
+          </text>
+        </g>
+      )}
     </svg>
   );
 }

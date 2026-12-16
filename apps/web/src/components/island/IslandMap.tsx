@@ -1,182 +1,396 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { ALL_LESSONS, ISLANDS, Lesson } from '@/lib/curriculum';
+import { sound } from '@/lib/audio';
+import { useAppState } from '@/context/AppStateContext';
 import { TutuMascot } from '../mascot/TutuMascot';
+import { OnboardingView } from '../onboarding/OnboardingView';
+import { ParentalGateModal } from '../parent/ParentalGateModal';
 
-export interface IslandNodeItem {
-  id: string;
-  islandNumber: number;
-  title: string;
-  subtitle: string;
-  state: 'done' | 'active' | 'locked';
-  stars: number;
-}
+export function IslandMap({ initialApiStatus }: { initialApiStatus?: string }) {
+  const router = useRouter();
+  const { state, hydrated, apiOnline, toggleSound, setActiveIsland, getAvatar } = useAppState();
 
-const DEMO_NODES: IslandNodeItem[] = [
-  { id: '1.1', islandNumber: 1, title: 'Vokal Ajaib', subtitle: 'a i u e o', state: 'done', stars: 3 },
-  { id: '1.2', islandNumber: 1, title: 'Konsonan Ramah', subtitle: 'm b p s k', state: 'done', stars: 3 },
-  { id: '2.1', islandNumber: 2, title: 'Peternakan Susu', subtitle: 'sa-si-su & bu-ku', state: 'active', stars: 0 },
-  { id: '2.2', islandNumber: 2, title: 'Taman Bola', subtitle: 'bo-la, ku-da, to-pi', state: 'locked', stars: 0 },
-];
+  const [editingProfile, setEditingProfile] = useState(false);
+  const [gateOpen, setGateOpen] = useState(false);
 
-export function IslandMap({ apiStatus }: { apiStatus: string }) {
-  const [focusedIndex, setFocusedIndex] = useState(2); // Default focus: Bab 2.1
-  const [selectedNotice, setSelectedNotice] = useState<string | null>(null);
+  const totalStars = useMemo(
+    () =>
+      Object.values(state.completedLessons).reduce(
+        (acc, item) => acc + (item?.stars || 0),
+        0
+      ),
+    [state.completedLessons]
+  );
+
+  // Determine first active (next uncompleted) lesson
+  const firstActiveIndex = useMemo(() => {
+    const idx = ALL_LESSONS.findIndex(
+      (l) => l.islandId === state.activeIslandId && !state.completedLessons[l.id]
+    );
+    if (idx >= 0) return idx;
+    const islandStart = ALL_LESSONS.findIndex((l) => l.islandId === state.activeIslandId);
+    return islandStart >= 0 ? islandStart : 0;
+  }, [state.activeIslandId, state.completedLessons]);
+
+  const [focusedIndex, setFocusedIndex] = useState(0);
+
+  useEffect(() => {
+    setFocusedIndex(firstActiveIndex);
+  }, [firstActiveIndex]);
+
+  const focusedLesson: Lesson = ALL_LESSONS[focusedIndex] || ALL_LESSONS[0];
+
+  const startLesson = (lesson: Lesson) => {
+    sound.playPop();
+    router.push(`/play/${lesson.id}`);
+  };
 
   // Android TV & Desktop D-Pad Spatial Keyboard Navigation
   useEffect(() => {
+    if (!hydrated || !state.onboarded || editingProfile || gateOpen) return;
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
         e.preventDefault();
-        setFocusedIndex((prev) => (prev + 1) % DEMO_NODES.length);
+        sound.playTap();
+        setFocusedIndex((prev) => {
+          const next = (prev + 1) % ALL_LESSONS.length;
+          setActiveIsland(ALL_LESSONS[next].islandId);
+          return next;
+        });
       } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
         e.preventDefault();
-        setFocusedIndex((prev) => (prev - 1 + DEMO_NODES.length) % DEMO_NODES.length);
+        sound.playTap();
+        setFocusedIndex((prev) => {
+          const next = (prev - 1 + ALL_LESSONS.length) % ALL_LESSONS.length;
+          setActiveIsland(ALL_LESSONS[next].islandId);
+          return next;
+        });
       } else if (e.key === 'Enter' || e.key === ' ') {
-        const node = DEMO_NODES[focusedIndex];
-        setSelectedNotice(`Memulai Bab ${node.id}: ${node.title} bersama Tutu!`);
+        const tag = (e.target as HTMLElement | null)?.tagName;
+        if (tag === 'BUTTON' || tag === 'INPUT') return;
+        e.preventDefault();
+        startLesson(ALL_LESSONS[focusedIndex]);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [focusedIndex]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hydrated, state.onboarded, editingProfile, gateOpen, focusedIndex]);
 
-  const focusedNode = DEMO_NODES[focusedIndex];
+  if (!hydrated) {
+    return (
+      <main className="flex min-h-screen flex-col items-center justify-center gap-4 p-6 text-white">
+        <TutuMascot size={110} expression="happy" />
+        <p className="font-display text-xl font-bold drop-shadow">
+          Menyiapkan Pulau Kata...
+        </p>
+      </main>
+    );
+  }
+
+  if (!state.onboarded || editingProfile) {
+    return (
+      <OnboardingView
+        initialStep={editingProfile ? 'setup' : 'welcome'}
+        onDone={() => setEditingProfile(false)}
+      />
+    );
+  }
+
+  const avatar = getAvatar();
+  const statusBadge = apiOnline
+    ? 'Rust API Online'
+    : initialApiStatus === 'Rust Online'
+    ? 'Rust API Online'
+    : 'Offline-First';
 
   return (
-    <main className="tv-safe-area flex min-h-screen flex-col justify-between p-4 md:p-7">
+    <main className="tv-safe-area relative flex min-h-screen flex-col justify-between overflow-hidden p-4 md:p-6">
+      {/* Decorative Sky Elements */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-56 overflow-hidden">
+        <div className="cloud-drift absolute top-24 left-[6%] text-4xl opacity-80">☁️</div>
+        <div className="cloud-drift absolute top-28 right-[8%] text-5xl opacity-75" style={{ animationDelay: '2.2s' }}>
+          ☁️
+        </div>
+        <div className="absolute top-20 right-[22%] text-4xl opacity-90 hidden sm:block">☀️</div>
+      </div>
+
       {/* Top HUD Bar */}
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3 rounded-full border-2 border-sky-100 bg-white px-4 py-2 shadow-md">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-100 text-lg font-extrabold text-amber-800">
-            R
-          </div>
-          <div>
-            <div className="text-base font-extrabold leading-tight text-slate-800">Rara</div>
-            <div className="text-xs font-semibold text-slate-500">6 Bintang • 4–5 Thn</div>
-          </div>
+      <header className="relative z-10 flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              sound.playTap();
+              setEditingProfile(true);
+            }}
+            title="Ubah Profil Anak"
+            className="flex items-center gap-2.5 rounded-full border-2 border-sky-100 bg-white/95 py-1.5 pr-4 pl-2 shadow-md transition hover:scale-[1.02]"
+          >
+            <span
+              className="flex h-10 w-10 items-center justify-center rounded-full text-xl shadow-inner"
+              style={{ backgroundColor: avatar.bg }}
+            >
+              {avatar.emoji}
+            </span>
+            <div className="text-left">
+              <div className="text-sm font-extrabold leading-tight text-slate-800 md:text-base">
+                {state.profile.name || 'Penjelajah'}
+              </div>
+              <div className="text-xs font-bold text-amber-600">
+                ⭐ {totalStars} Bintang • {state.profile.ageRange} Thn
+              </div>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleSound}
+            title={state.soundEnabled ? 'Matikan suara' : 'Nyalakan suara'}
+            className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-white bg-white/95 text-lg shadow-md transition active:scale-95"
+          >
+            {state.soundEnabled ? '🔊' : '🔇'}
+          </button>
         </div>
 
-        <div className="hidden items-center gap-2 rounded-full border-2 border-amber-200 bg-white/95 px-6 py-2.5 text-lg font-extrabold text-slate-800 shadow md:flex">
-          🏝️ Petualangan IslandOfWord (Pulau Kata)
+        <div className="font-display hidden items-center gap-2 rounded-full border-2 border-amber-200 bg-white/95 px-6 py-2 text-lg font-bold text-slate-800 shadow md:flex">
+          🏝️ IslandOfWord • Pulau Kata
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="rounded-full bg-white/85 px-3 py-1.5 text-xs font-bold text-sky-800">
-            API: {apiStatus}
+          <span className="hidden rounded-full bg-white/85 px-3 py-1.5 text-xs font-extrabold text-sky-900 sm:inline-block">
+            {statusBadge}
           </span>
           <button
             type="button"
-            className="rounded-full border-2 border-slate-200 bg-white/95 px-4 py-2 text-sm font-bold text-slate-600 shadow-sm hover:bg-white"
+            onClick={() => {
+              sound.playTap();
+              setGateOpen(true);
+            }}
+            className="rounded-full border-2 border-slate-200 bg-white/95 px-4 py-2 text-sm font-extrabold text-slate-700 shadow-sm transition hover:bg-white active:scale-95"
           >
             🔒 Orang Tua
           </button>
         </div>
       </header>
 
-      {/* Focused Callout Banner (Especially clear on Android TV 10-foot UI) */}
-      <section className="mx-auto my-4 flex w-full max-w-xl items-center justify-between gap-4 rounded-3xl border-4 border-amber-300 bg-white/95 px-5 py-3 shadow-lg">
-        <div>
-          <h1 className="text-lg font-extrabold text-slate-800 md:text-2xl">
-            Bab {focusedNode.id}: {focusedNode.title}
-          </h1>
-          <p className="text-sm font-semibold text-slate-500 md:text-base">
-            Fokus materi: {focusedNode.subtitle}
-          </p>
+      {/* Mobile Island Switcher Tabs */}
+      <div className="relative z-10 mt-3 flex justify-center gap-2 md:hidden">
+        {ISLANDS.map((isl) => {
+          const active = state.activeIslandId === isl.id;
+          return (
+            <button
+              key={isl.id}
+              type="button"
+              onClick={() => {
+                sound.playTap();
+                setActiveIsland(isl.id);
+                const firstIdx = ALL_LESSONS.findIndex((l) => l.islandId === isl.id);
+                if (firstIdx >= 0) setFocusedIndex(firstIdx);
+              }}
+              className={`rounded-full px-4 py-2 text-sm font-extrabold transition ${
+                active
+                  ? 'bg-amber-400 text-slate-900 shadow-[0_3px_0_#d97706]'
+                  : 'bg-white/85 text-slate-700'
+              }`}
+            >
+              🏝️ Pulau {isl.number}: {isl.shortTitle}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Focused Lesson Callout Banner (Super clear for Mobile & Android TV 10-foot UI) */}
+      <section className="relative z-10 mx-auto mt-3 flex w-full max-w-2xl items-center justify-between gap-4 rounded-[28px] border-4 border-amber-300 bg-white/95 px-5 py-3 shadow-lg">
+        <div className="flex items-center gap-3">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-2xl">
+            {focusedLesson.icon}
+          </span>
+          <div>
+            <h1 className="font-display text-lg font-bold leading-snug text-slate-800 md:text-2xl">
+              Bab {focusedLesson.id}: {focusedLesson.title}
+            </h1>
+            <p className="text-xs font-bold text-slate-500 md:text-sm">
+              Materi: <span className="text-sky-700">{focusedLesson.shortLabel}</span> •{' '}
+              {state.completedLessons[focusedLesson.id]
+                ? `Selesai (${'⭐'.repeat(state.completedLessons[focusedLesson.id].stars)})`
+                : 'Siap dimainkan!'}
+            </p>
+          </div>
         </div>
         <button
           type="button"
-          onClick={() => setSelectedNotice(`Memulai Bab ${focusedNode.id}: ${focusedNode.title} bersama Tutu!`)}
-          className="shrink-0 rounded-full bg-orange-500 px-5 py-2.5 text-sm font-extrabold text-white shadow-[0_4px_0_#c2410c] active:translate-y-0.5 md:text-base"
+          onClick={() => startLesson(focusedLesson)}
+          className="shrink-0 rounded-full bg-orange-500 px-5 py-3 text-sm font-extrabold text-white shadow-[0_5px_0_#c2410c] transition hover:brightness-105 active:translate-y-0.5 md:px-6 md:text-base"
         >
-          OK MAIN ▶
+          MAIN ▶
         </button>
       </section>
 
-      {selectedNotice && (
-        <div className="mx-auto mb-3 rounded-full bg-emerald-600 px-5 py-2 text-sm font-bold text-white shadow">
-          🐢 {selectedNotice}
-        </div>
-      )}
-
-      {/* Illustrated Archipelago Stage */}
-      <section className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col items-center justify-center gap-6 py-4 md:flex-row">
-        {[1, 2].map((islandNum) => {
-          const nodes = DEMO_NODES.filter((n) => n.islandNumber === islandNum);
+      {/* Illustrated Tropical Archipelago Stage */}
+      <section className="relative z-10 mx-auto my-4 flex w-full max-w-6xl flex-1 flex-col items-center justify-center gap-8 md:flex-row md:gap-4">
+        {ISLANDS.map((island, islandIdx) => {
+          const isMobileHidden = state.activeIslandId !== island.id;
           return (
-            <div
-              key={islandNum}
-              className="relative flex w-full max-w-md flex-col items-center rounded-[52%] border-8 border-amber-200 bg-gradient-to-b from-emerald-400 to-green-500 px-6 py-10 shadow-[0_14px_0_rgba(103,232,249,0.5)] md:w-1/2"
-            >
-              <div className="mb-6 flex items-center justify-around gap-6">
-                {nodes.map((node) => {
-                  const globalIdx = DEMO_NODES.findIndex((n) => n.id === node.id);
-                  const isFocused = globalIdx === focusedIndex;
-                  const circleStyle =
-                    node.state === 'done'
+            <React.Fragment key={island.id}>
+              {/* Wooden Bridge between Pulau 1 & Pulau 2 on Tablet / TV */}
+              {islandIdx > 0 && (
+                <div
+                  aria-hidden="true"
+                  className="hidden shrink-0 flex-col items-center md:flex"
+                >
+                  <div className="flex items-center gap-1 rounded-full border-2 border-amber-900/30 bg-amber-700 px-2 py-2 shadow-md">
+                    <span className="h-5 w-3 rounded-xs bg-amber-400" />
+                    <span className="h-5 w-3 rounded-xs bg-amber-300" />
+                    <span className="h-5 w-3 rounded-xs bg-amber-400" />
+                    <span className="h-5 w-3 rounded-xs bg-amber-300" />
+                  </div>
+                </div>
+              )}
+
+              <div
+                className={`${
+                  isMobileHidden ? 'hidden md:flex' : 'flex'
+                } relative w-full max-w-md flex-col items-center rounded-[48%] border-8 border-amber-200 px-6 pt-14 pb-9 shadow-[0_16px_0_rgba(103,232,249,0.52)] transition-all md:w-1/2 ${
+                  island.number === 1
+                    ? 'bg-gradient-to-b from-emerald-400 via-emerald-500 to-green-600'
+                    : 'bg-gradient-to-b from-lime-400 via-emerald-500 to-teal-600'
+                }`}
+              >
+                {/* Island Decor */}
+                <span aria-hidden="true" className="pointer-events-none absolute top-4 left-8 text-3xl">
+                  🌴
+                </span>
+                <span aria-hidden="true" className="pointer-events-none absolute top-5 right-9 text-2xl">
+                  🌺
+                </span>
+
+                {/* Lesson Path Nodes */}
+                <div className="relative mb-6 flex w-full items-center justify-around gap-4">
+                  {/* Dotted Path Line */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-11 right-16 left-16 border-t-4 border-dashed border-amber-100/80"
+                  />
+
+                  {island.lessons.map((lesson) => {
+                    const globalIdx = ALL_LESSONS.findIndex((l) => l.id === lesson.id);
+                    const isFocused = globalIdx === focusedIndex;
+                    const done = state.completedLessons[lesson.id];
+                    const stars = done ? done.stars : 0;
+
+                    const circleStyle = done
                       ? 'bg-emerald-500 border-white'
-                      : node.state === 'active'
-                      ? 'bg-orange-500 border-white'
-                      : 'bg-slate-400 border-white/80';
+                      : isFocused
+                      ? 'bg-orange-500 border-white soft-pulse'
+                      : 'bg-amber-500 border-white/90';
 
-                  return (
-                    <button
-                      key={node.id}
-                      type="button"
-                      onClick={() => {
-                        setFocusedIndex(globalIdx);
-                        setSelectedNotice(`Bab ${node.id}: ${node.title} dipilih!`);
-                      }}
-                      className="relative flex flex-col items-center gap-2 transition-transform"
-                    >
-                      {isFocused && (
-                        <div className="absolute -top-16 z-10">
-                          <TutuMascot size={74} expression={node.state === 'active' ? 'celebrate' : 'happy'} />
-                        </div>
-                      )}
-                      <div
-                        className={`flex h-20 w-20 items-center justify-center rounded-full border-4 text-xl font-extrabold text-white shadow-lg transition-all ${circleStyle} ${
-                          isFocused ? 'tv-focus-ring' : ''
-                        }`}
+                    return (
+                      <button
+                        key={lesson.id}
+                        type="button"
+                        onClick={() => {
+                          if (isFocused) {
+                            startLesson(lesson);
+                          } else {
+                            sound.playTap();
+                            setFocusedIndex(globalIdx);
+                            setActiveIsland(lesson.islandId);
+                            sound.speak(`Bab ${lesson.id}, ${lesson.title}! Ketuk lagi untuk mulai bermain!`);
+                          }
+                        }}
+                        className="group relative z-10 flex flex-col items-center gap-2 transition-transform hover:scale-105"
                       >
-                        {node.state === 'locked' ? '🔒' : node.id}
-                      </div>
-                      <span className="rounded-full bg-white/95 px-3 py-1 text-xs font-extrabold text-slate-800 shadow">
-                        {node.title}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
+                        {isFocused && (
+                          <div className="pointer-events-none absolute -top-20 z-20">
+                            <TutuMascot
+                              size={84}
+                              expression={done ? 'happy' : 'celebrate'}
+                            />
+                          </div>
+                        )}
 
-              <div className="rounded-full border-2 border-amber-400 bg-amber-50 px-5 py-1.5 text-sm font-extrabold text-amber-800 shadow">
-                {islandNum === 1 ? 'Pulau 1: Bunyi & Huruf' : 'Pulau 2: Suku Kata Terbuka'}
+                        <div
+                          className={`flex h-22 w-22 flex-col items-center justify-center rounded-full border-4 text-white shadow-xl transition-all ${circleStyle} ${
+                            isFocused ? 'tv-focus-ring' : ''
+                          }`}
+                        >
+                          <span className="text-2xl leading-none">{lesson.icon}</span>
+                          <span className="mt-0.5 text-sm font-black">{lesson.id}</span>
+                        </div>
+
+                        <div className="flex flex-col items-center">
+                          <span className="rounded-full bg-white/95 px-3 py-1 text-xs font-extrabold text-slate-800 shadow">
+                            {lesson.title}
+                          </span>
+                          <span className="mt-1 text-sm tracking-widest drop-shadow">
+                            {stars > 0
+                              ? '⭐'.repeat(stars) + '☆'.repeat(3 - stars)
+                              : '☆☆☆'}
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Island Name Sign */}
+                <div className="rounded-full border-2 border-amber-400 bg-amber-50 px-5 py-1.5 text-center shadow-md">
+                  <div className="font-display text-sm font-bold text-amber-900 md:text-base">
+                    {island.title}
+                  </div>
+                  <div className="text-[11px] font-bold text-amber-700">{island.subtitle}</div>
+                </div>
               </div>
-            </div>
+            </React.Fragment>
           );
         })}
       </section>
 
       {/* Bottom Dock + Android TV Remote Legend */}
-      <footer className="mt-4 flex flex-col items-center justify-between gap-3 md:flex-row">
+      <footer className="relative z-10 mt-2 flex flex-col items-center justify-between gap-3 md:flex-row">
         <button
           type="button"
-          className="w-full rounded-full border-2 border-white bg-emerald-500 px-6 py-3 text-base font-extrabold text-white shadow-[0_5px_0_#15803d] md:w-auto"
+          onClick={() => {
+            sound.playTap();
+            router.push('/pulauku');
+          }}
+          className="flex w-full items-center justify-center gap-2 rounded-full border-3 border-white bg-emerald-500 px-6 py-3 text-base font-extrabold text-white shadow-[0_5px_0_#15803d] transition hover:brightness-105 active:translate-y-0.5 md:w-auto"
         >
-          🏝️ Pulauku (3 Stiker)
+          <span>🏝️ Pulauku</span>
+          <span className="rounded-full bg-white/25 px-2.5 py-0.5 text-xs font-black">
+            {state.unlockedStickers.length} Stiker
+          </span>
         </button>
 
         <div className="hidden rounded-full border border-white/40 bg-slate-900/75 px-6 py-2 text-sm font-bold text-slate-100 xl:block">
-          ◀ ▶ Pindah Bab &nbsp;|&nbsp; OK / Enter Mulai Main &nbsp;|&nbsp; Back Menu Atas
+          ◀ ▶ Pindah Bab &nbsp;|&nbsp; OK / Enter Mulai Main &nbsp;|&nbsp; Klik Bab 2× Langsung Main
         </div>
 
         <button
           type="button"
-          className="w-full rounded-full border-2 border-white bg-violet-500 px-6 py-3 text-base font-extrabold text-white shadow-[0_5px_0_#6d28d9] md:w-auto"
+          onClick={() => {
+            sound.playTap();
+            router.push('/story');
+          }}
+          className="flex w-full items-center justify-center gap-2 rounded-full border-3 border-white bg-violet-500 px-6 py-3 text-base font-extrabold text-white shadow-[0_5px_0_#6d28d9] transition hover:brightness-105 active:translate-y-0.5 md:w-auto"
         >
-          📖 Buku Cerita
+          <span>📖 Buku Cerita</span>
         </button>
       </footer>
+
+      <ParentalGateModal
+        open={gateOpen}
+        onClose={() => setGateOpen(false)}
+        onUnlock={() => {
+          setGateOpen(false);
+          router.push('/parent');
+        }}
+      />
     </main>
   );
 }
