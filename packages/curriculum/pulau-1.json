@@ -1,0 +1,36 @@
+{
+  "id": "pulau-1",
+  "number": 1,
+  "title": "Pulau 1: Bunyi & Huruf",
+  "subtitle": "Usia 3–4 Tahun • Kenal Vokal & Konsonan",
+  "lessons": [
+    {
+      "id": "1.1",
+      "title": "Vokal Ajaib",
+      "shortLabel": "a i u e o",
+      "rewardSticker": "apel",
+      "offlineTip": "Ajak anak menunjuk benda di rumah yang diawali bunyi A, I, U, E, atau O (apel, ibu, uang, ember, obat).",
+      "targets": [
+        { "symbol": "a", "anchorWord": "apel", "fact": "Apel kaya vitamin dan serat yang baik untuk tubuh!" },
+        { "symbol": "i", "anchorWord": "ikan", "fact": "Ikan berenang di air dan bernapas menggunakan insang!" },
+        { "symbol": "u", "anchorWord": "ular", "fact": "Ular bergerak dengan cara melata di tanah!" },
+        { "symbol": "e", "anchorWord": "ember", "fact": "Ember dipakai untuk menampung air bersih!" },
+        { "symbol": "o", "anchorWord": "obat", "fact": "Obat membantu tubuh cepat pulih saat sakit." }
+      ]
+    },
+    {
+      "id": "1.2",
+      "title": "Konsonan Ramah",
+      "shortLabel": "m b p s k",
+      "rewardSticker": "ikan",
+      "offlineTip": "Saat sarapan, main tebak bunyi awal bersama anak: 'Susu mulai dari huruf apa ya? Sss... S!'",
+      "targets": [
+        { "symbol": "m", "anchorWord": "mama", "fact": "Mama selalu menyayangi dan menemani kita belajar!" },
+        { "symbol": "b", "anchorWord": "bola", "fact": "Bola berbentuk bulat sehingga mudah memantul!" },
+        { "symbol": "p", "anchorWord": "pisang", "fact": "Pisang memberi energi alami untuk bermain!" },
+        { "symbol": "s", "anchorWord": "sapi", "fact": "Moo! Sapi makan rumput segar dan menghasilkan susu!" },
+        { "symbol": "k", "anchorWord": "kucing", "fact": "Kucing punya kumis peka untuk merasakan sekitar!" }
+      ]
+    }
+  ]
+}

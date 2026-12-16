@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+:root {
+  --tutu-mint: #4ADE80;
+  --tutu-shell: #FB923C;
+  --tutu-cream: #FEF9C3;
+  --tutu-sky: #38BDF8;
+  --tutu-gold: #FBBF24;
+  --ink: #1E293B;
+}
+
+body {
+  margin: 0;
+  font-family: 'Nunito', ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
+  color: var(--ink);
+  background: linear-gradient(180deg, #5CC4FA 0%, #BAE6FD 34%, #38BDF8 35%, #0284C7 100%);
+  min-height: 100vh;
+}
+
+/* Android TV 5% Overscan Safe Area (>= 1280px TV / Leanback) */
+@media (min-width: 1280px) {
+  .tv-safe-area {
+    padding: 54px 96px;
+  }
+}
+
+.tv-focus-ring {
+  outline: none;
+  box-shadow: 0 0 0 6px #FFFFFF, 0 0 0 14px rgba(254, 240, 138, 0.72);
+  transform: scale(1.08);
+}

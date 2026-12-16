@@ -1,0 +1,108 @@
+# IslandOfWord (Pulau Kata) 🏝️🐢
+
+**IslandOfWord (Pulau Kata)** adalah aplikasi edukasi membaca untuk anak usia pra-sekolah hingga awal SD (**3–7 tahun**) dengan pendekatan *play-based learning* (belajar sambil bermain), *audio-first*, dan ramah anak.
+
+Anak berpetualang menjelajahi kepulauan penuh warna bersama **Tutu** (anak kura-kura pulau) untuk mengenal bunyi huruf, merakit suku kata, membaca buku cerita interaktif, sekaligus belajar pengetahuan umum (*"Sekalian Belajar"*) dan menghias pulaunya sendiri.
+
+---
+
+## Fitur Utama
+
+* **Kurikulum Bertahap 4 Pulau (Metode Fonik + Suku Kata *Decodable*):**
+  * **Pulau 1 (3–4 Thn):** Bunyi & Huruf (`a i u e o`, konsonan bertahap dengan pemisahan huruf mirip seperti `b`/`d`).
+  * **Pulau 2 (4–5 Thn):** Suku Kata Terbuka (`sa-si-su`, `bo-la`, `ku-da`, hingga 3 suku kata).
+  * **Pulau 3 (5–6 Thn):** Akhiran konsonan (`KVK`), digraf (`ng, ny, sy, kh`), diftong (`ai, au, oi`), dan variasi bunyi `e`.
+  * **Pulau 4 (6–7 Thn):** Kalimat pendek, tanda baca (`.`, `?`, `!`), dan buku cerita berjenjang.
+* **Maskot Resmi — Tutu (Anak Kura-Kura Pulau):**
+  * Sabar, hangat, dan suportif (*"Tidak apa-apa pelan-pelan, yang penting terus melangkah!"*).
+  * Memiliki 5 ekspresi standar: *Menyapa*, *Menyimak*, *Menyemangati Lembut*, *Sorak Selebrasi*, dan *Mode Tidur (Gentle Exit)*.
+* **Desain Lintas Perangkat (Mobile First → Tablet → Android TV):**
+  * **Mobile First (`390×844`):** Navigasi jempol, 1 pulau vertikal penuh.
+  * **Tablet (`1024×768`):** Panorama 2 pulau dihubungkan jembatan kayu.
+  * **Android TV (`1920×1080`):** 10-foot UI dengan *5% overscan safe area*, *D-Pad focus ring*, navigasi remote (`◀ ▶ OK Back`), dan tipografi besar.
+* **Parent Zone & Keamanan Anak:**
+  * *Parental Gate*, laporan *Sudah Lancar vs Perlu Latihan* dari *Adaptive Engine*, tips aktivitas *offline* di rumah, dan *Screen-Time Gentle Exit* anti-tantrum.
+
+---
+
+## Tech Stack
+
+| Layer | Teknologi |
+| :--- | :--- |
+| **Frontend** | **Next.js (App Router)**, React 19, TypeScript, Tailwind CSS |
+| **Backend API** | **Rust** (`axum`, `tokio`, `serde`, `tower-http`) + *Adaptive Mastery Engine* |
+| **Shared Curriculum** | Terstruktur dalam JSON (`packages/curriculum/`) siap sinkron *offline-first* |
+| **Desain UI & Maskot** | **FigCraft** native (`.figcraft`) dengan layer vektor editable |
+| **Prototipe Cepat** | Web interaktif HTML/CSS/JS murni (`prototype/`) dengan Web Speech ID & Canvas *Tracing* |
+
+---
+
+## Struktur Proyek
+
+```text
+IslandOfWord/
+├── README.md                        # Penjelasan proyek (dokumen ini)
+├── docs/                            # Dokumentasi produk, kurikulum & teknis
+│   ├── konsep-aplikasi.md           # Visi, konsep besar, UX/UI & roadmap MVP
+│   ├── kurikulum.md                 # Kurikulum detail 4 Pulau + 100% decodable words
+│   ├── user-flow.md                 # Alur layar (Onboarding, Mini-Game, Cerita, Parent Zone)
+│   ├── maskot.md                    # Panduan karakter Tutu, palet warna & 5 ekspresi
+│   └── arsitektur-stack.md          # Blueprint teknis Next.js + Rust & Android TV
+├── design/                          # File desain native FigCraft
+│   ├── pulau-kata.figcraft          # Peta Pulau (Mobile First, Tablet, Android TV)
+│   └── tutu-mascot.figcraft         # Character sheet & 5 ekspresi Tutu
+├── packages/
+│   └── curriculum/                  # Data kurikulum JSON terstruktur (Pulau 1 & 2)
+├── apps/
+│   └── web/                         # Frontend Next.js (Mobile, Tablet & Android TV D-Pad)
+├── services/
+│   └── api/                         # Backend Rust Axum + Adaptive Mastery Engine
+└── prototype/                       # Prototipe MVP interaktif (tanpa build step)
+```
+
+---
+
+## Cara Menjalankan Secara Lokal
+
+### 1. Menjalankan Backend Rust (`services/api`)
+```bash
+cd services/api
+cargo run
+# Berjalan di http://127.0.0.1:4000
+# Cek health: curl http://127.0.0.1:4000/api/v1/health
+```
+Menjalankan unit test *Adaptive Mastery Engine*:
+```bash
+cd services/api
+cargo test
+```
+
+### 2. Menjalankan Frontend Next.js (`apps/web`)
+```bash
+cd apps/web
+npm install
+npm run dev
+# Buka http://localhost:3000
+# Gunakan tombol Panah Kiri/Kanan + Enter untuk uji navigasi D-Pad Android TV
+```
+
+### 3. Menjalankan Prototipe Interaktif MVP (`prototype/`)
+```bash
+python3 -m http.server 4173 --directory prototype
+# Buka http://localhost:4173
+```
+
+### 4. Membuka Desain Vektor di FigCraft
+Buka langsung file berikut menggunakan **FigCraft.app**:
+* `design/pulau-kata.figcraft`
+* `design/tutu-mascot.figcraft`
+
+---
+
+## Dokumentasi Lengkap
+
+* [Konsep Aplikasi](docs/konsep-aplikasi.md)
+* [Rancangan Kurikulum 4 Pulau](docs/kurikulum.md)
+* [User Flow & Inventaris Layar](docs/user-flow.md)
+* [Panduan Maskot Tutu](docs/maskot.md)
+* [Arsitektur & Tech Stack (Next.js + Rust)](docs/arsitektur-stack.md)

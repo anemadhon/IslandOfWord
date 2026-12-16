@@ -1,0 +1,23 @@
+{
+  "version": "1.0.0",
+  "locale": "id-ID",
+  "mascot": "tutu",
+  "islands": [
+    {
+      "id": "pulau-1",
+      "number": 1,
+      "title": "Pulau 1: Bunyi & Huruf",
+      "ageRange": "3-4",
+      "file": "pulau-1.json",
+      "lessonsCount": 2
+    },
+    {
+      "id": "pulau-2",
+      "number": 2,
+      "title": "Pulau 2: Suku Kata Terbuka",
+      "ageRange": "4-5",
+      "file": "pulau-2.json",
+      "lessonsCount": 2
+    }
+  ]
+}

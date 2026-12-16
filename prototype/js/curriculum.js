@@ -1,0 +1,338 @@
+// Structured Curriculum & Content Data (MVP Prototype: Pulau 1 & Pulau 2 + Cerita + Stiker)
+
+export const AVATARS = [
+  { id: 'owl', emoji: '🦉', name: 'Burung Hantu', bg: '#FFE8B6' },
+  { id: 'cat', emoji: '🐱', name: 'Kucing', bg: '#FFD6E0' },
+  { id: 'panda', emoji: '🐼', name: 'Panda', bg: '#D8F3DC' },
+  { id: 'fox', emoji: '🦊', name: 'Rubah', bg: '#FFDCC2' },
+];
+
+export const STICKER_CATALOG = {
+  apel: { id: 'apel', label: 'A-PEL', word: 'apel', emoji: '🍎', soundText: 'Apel! Buah renyah penuh vitamin.', fact: 'Apel mengandung vitamin dan serat yang baik untuk perut kita!' },
+  ikan: { id: 'ikan', label: 'I-KAN', word: 'ikan', emoji: '🐠', soundText: 'Ikan! Berenang lincah di dalam air.', fact: 'Ikan bernapas di dalam air menggunakan insang!' },
+  sapi: { id: 'sapi', label: 'SA-PI', word: 'sapi', emoji: '🐄', soundText: 'Moo! Sapi makan rumput segar.', fact: 'Sapi makan rumput segar dan menghasilkan susu yang bikin tulang kuat!' },
+  susu: { id: 'susu', label: 'SU-SU', word: 'susu', emoji: '🥛', soundText: 'Susu! Segar dan menyehatkan.', fact: 'Minum susu membantu tulang dan gigi tumbuh kuat!' },
+  buku: { id: 'buku', label: 'BU-KU', word: 'buku', emoji: '📘', soundText: 'Buku! Jendela dunia penuh cerita seru.', fact: 'Membaca buku membuat kita tahu banyak hal baru di dunia!' },
+  bola: { id: 'bola', label: 'BO-LA', word: 'bola', emoji: '⚽', soundText: 'Boing! Bola memantul tinggi.', fact: 'Bola berbentuk bulat sehingga mudah menggelinding dan memantul!' },
+  kuda: { id: 'kuda', label: 'KU-DA', word: 'kuda', emoji: '🐴', soundText: 'Hiii! Kuda berlari sangat cepat.', fact: 'Kuda adalah hewan yang kuat dan bisa berlari sangat cepat!' },
+  topi: { id: 'topi', label: 'TO-PI', word: 'topi', emoji: '👒', soundText: 'Topi! Melindungi kepala dari panas.', fact: 'Memakai topi melindungi kepala dan mata kita dari terik matahari!' },
+  kue: { id: 'kue', label: 'KU-E', word: 'kue', emoji: '🧁', soundText: 'Kue! Manis sekali saat dibagi bersama teman.', fact: 'Berbagi makanan dengan teman membuat suasana jadi makin ceria!' },
+};
+
+export const ISLANDS = [
+  {
+    id: 'pulau-1',
+    number: 1,
+    title: 'Pulau 1: Bunyi & Huruf',
+    subtitle: 'Usia 3–4 Tahun • Kenal Vokal & Konsonan',
+    themeColor: '#52B788',
+    skyGradient: 'linear-gradient(180deg, #B8E7FF 0%, #E7F7D4 65%, #95D5B2 100%)',
+    lessons: [
+      {
+        id: '1.1',
+        title: 'Vokal Ajaib',
+        shortLabel: 'a i u e o',
+        icon: '🍎',
+        introText: 'Halo penjelajah cilik! Pulau kita masih sepi. Yuk kenalan dengan lima huruf vokal ajaib supaya buah dan hewan di sini bangun lagi!',
+        offlineTip: 'Ajak anak menunjuk benda di ruang tamu yang diawali bunyi A, I, U, E, atau O (misalnya: apel, ibu, uang, ember, obat).',
+        rewardSticker: 'apel',
+        type: 'letters',
+        items: [
+          { symbol: 'a', spoken: 'a', anchorWord: 'apel', emoji: '🍎', fact: 'Apel berwarna merah atau hijau, rasanya manis dan renyah!' },
+          { symbol: 'i', spoken: 'i', anchorWord: 'ikan', emoji: '🐠', fact: 'Ikan berenang di air dan bernapas dengan insang!' },
+          { symbol: 'u', spoken: 'u', anchorWord: 'ular', emoji: '🐍', fact: 'Ular tidak punya kaki, ia bergerak dengan melata!' },
+          { symbol: 'e', spoken: 'e', anchorWord: 'ember', emoji: '🪣', fact: 'Ember dipakai untuk menampung air bersih!' },
+          { symbol: 'o', spoken: 'o', anchorWord: 'obat', emoji: '💊', fact: 'Obat membantu tubuh cepat sembuh saat sakit, minum sesuai anjuran dokter ya!' },
+        ],
+        traceTargets: ['a', 'i', 'o'],
+        bubbleRounds: [
+          { target: 'a', spoken: 'a', choices: ['a', 'i', 'u', 'o'] },
+          { target: 'i', spoken: 'i', choices: ['e', 'i', 'a', 'u'] },
+          { target: 'u', spoken: 'u', choices: ['o', 'a', 'u', 'e'] },
+          { target: 'o', spoken: 'o', choices: ['i', 'o', 'e', 'a'] },
+        ],
+        matchWords: [
+          {
+            word: 'apel',
+            parts: ['a', 'pel'],
+            missingIndex: 0,
+            choices: ['a', 'i', 'u'],
+            emoji: '🍎',
+            fact: 'Apel kaya vitamin dan serat yang baik untuk tubuh kita!',
+            stickerId: 'apel',
+          },
+          {
+            word: 'ikan',
+            parts: ['i', 'kan'],
+            missingIndex: 0,
+            choices: ['o', 'i', 'e'],
+            emoji: '🐠',
+            fact: 'Ikan bisa berenang cepat menggunakan sirip dan ekornya!',
+            stickerId: 'ikan',
+          },
+        ],
+      },
+      {
+        id: '1.2',
+        title: 'Konsonan Ramah',
+        shortLabel: 'm b p s k',
+        icon: '🐄',
+        introText: 'Hebat! Sekarang yuk kenalan dengan lima huruf konsonan ramah: m, b, p, s, dan k. Huruf-huruf ini bisa menghidupkan teman hewan kita!',
+        offlineTip: 'Saat mandi atau sarapan, main tebak bunyi awal: "Susu mulai dari huruf apa ya? Sss... S!"',
+        rewardSticker: 'ikan',
+        type: 'letters',
+        items: [
+          { symbol: 'm', spoken: 'em', anchorWord: 'mama', emoji: '👩', fact: 'Mama selalu menyayangi dan menemani kita belajar!' },
+          { symbol: 'b', spoken: 'be', anchorWord: 'bola', emoji: '⚽', fact: 'Bola bulat seru dimainkan bersama teman-teman!' },
+          { symbol: 'p', spoken: 'pe', anchorWord: 'pisang', emoji: '🍌', fact: 'Pisang rasanya manis dan memberi energi untuk bermain!' },
+          { symbol: 's', spoken: 'es', anchorWord: 'sapi', emoji: '🐄', fact: 'Sapi makan rumput dan menghasilkan susu segar!' },
+          { symbol: 'k', spoken: 'ka', anchorWord: 'kucing', emoji: '🐱', fact: 'Kucing suka mengeong lembut dan punya kumis sensitif!' },
+        ],
+        traceTargets: ['m', 's', 'b'],
+        bubbleRounds: [
+          { target: 'm', spoken: 'em, seperti mama', choices: ['m', 'b', 's', 'k'] },
+          { target: 's', spoken: 'es, seperti sapi', choices: ['p', 's', 'm', 'b'] },
+          { target: 'b', spoken: 'be, seperti bola', choices: ['k', 'p', 'b', 's'] },
+          { target: 'k', spoken: 'ka, seperti kucing', choices: ['m', 'k', 's', 'p'] },
+        ],
+        matchWords: [
+          {
+            word: 'sapi',
+            parts: ['s', 'api'],
+            missingIndex: 0,
+            choices: ['s', 'm', 'k'],
+            emoji: '🐄',
+            fact: 'Moo! Sapi suka makan rumput hijau yang segar!',
+            stickerId: 'sapi',
+          },
+          {
+            word: 'buku',
+            parts: ['b', 'uku'],
+            missingIndex: 0,
+            choices: ['p', 'b', 's'],
+            emoji: '📘',
+            fact: 'Membaca buku membuat imajinasi kita makin luas!',
+            stickerId: 'buku',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'pulau-2',
+    number: 2,
+    title: 'Pulau 2: Suku Kata Terbuka',
+    subtitle: 'Usia 4–5 Tahun • Rakit Suku Kata Jadi Kata Nyata',
+    themeColor: '#F4A261',
+    skyGradient: 'linear-gradient(180deg, #CBE8FF 0%, #FFF1D0 65%, #F6C28B 100%)',
+    lessons: [
+      {
+        id: '2.1',
+        title: 'Peternakan Susu',
+        shortLabel: 'sa-si-su & bu-ku',
+        icon: '🥛',
+        introText: 'Botol susu di peternakan Kiko sedang kosong! Yuk gabungkan suku kata untuk memunculkan susu, sapi, dan buku cerita!',
+        offlineTip: 'Tulis suku kata SA, PI, SU, BU, KU di kertas kecil lalu ajak anak menyusunnya di meja makan sambil melafalkannya.',
+        rewardSticker: 'sapi',
+        type: 'syllables',
+        syllableFamily: {
+          consonant: 's',
+          vowels: ['a', 'i', 'u', 'e', 'o'],
+          combos: [
+            { text: 'sa', spoken: 'sa' },
+            { text: 'si', spoken: 'si' },
+            { text: 'su', spoken: 'su' },
+            { text: 'se', spoken: 'se' },
+            { text: 'so', spoken: 'so' },
+          ],
+        },
+        bubbleRounds: [
+          { target: 'su', spoken: 'su', choices: ['sa', 'su', 'ba', 'ma'] },
+          { target: 'sa', spoken: 'sa', choices: ['pi', 'ku', 'sa', 'su'] },
+          { target: 'bu', spoken: 'bu', choices: ['bu', 'sa', 'pi', 'ko'] },
+          { target: 'pi', spoken: 'pi', choices: ['ma', 'su', 'pi', 'ku'] },
+        ],
+        buildWords: [
+          {
+            word: 'susu',
+            syllables: ['su', 'su'],
+            distractors: ['ma', 'ba'],
+            emoji: '🥛',
+            fact: 'Susu baik untuk tulang dan gigi agar tumbuh kuat dan sehat!',
+            stickerId: 'susu',
+          },
+          {
+            word: 'sapi',
+            syllables: ['sa', 'pi'],
+            distractors: ['bu', 'ko'],
+            emoji: '🐄',
+            fact: 'Moo! Sapi makan rumput hijau dan sangat suka padang rumput luas!',
+            stickerId: 'sapi',
+          },
+          {
+            word: 'buku',
+            syllables: ['bu', 'ku'],
+            distractors: ['sa', 'pi'],
+            emoji: '📘',
+            fact: 'Di dalam buku ada banyak cerita petualangan dan ilmu pengetahuan seru!',
+            stickerId: 'buku',
+          },
+        ],
+      },
+      {
+        id: '2.2',
+        title: 'Taman Bola & Kuda',
+        shortLabel: 'bo-la, ku-da, to-pi',
+        icon: '⚽',
+        introText: 'Wah, sekarang kita sampai di Taman Bermain! Yuk gabungkan huruf l, t, n, d untuk merakit bola, kuda, dan topi!',
+        offlineTip: 'Saat bermain bola atau memakai topi sebelum keluar rumah, sebutkan perlahan dengan tepuk tangan per suku kata: BO (tepuk) - LA (tepuk)!',
+        rewardSticker: 'bola',
+        type: 'syllables',
+        syllableFamily: {
+          consonant: 'b',
+          vowels: ['a', 'i', 'u', 'e', 'o'],
+          combos: [
+            { text: 'ba', spoken: 'ba' },
+            { text: 'bi', spoken: 'bi' },
+            { text: 'bu', spoken: 'bu' },
+            { text: 'be', spoken: 'be' },
+            { text: 'bo', spoken: 'bo' },
+          ],
+        },
+        bubbleRounds: [
+          { target: 'bo', spoken: 'bo', choices: ['bo', 'la', 'ku', 'da'] },
+          { target: 'la', spoken: 'la', choices: ['to', 'la', 'pi', 'ba'] },
+          { target: 'ku', spoken: 'ku', choices: ['da', 'bo', 'ku', 'to'] },
+          { target: 'to', spoken: 'to', choices: ['to', 'la', 'da', 'bi'] },
+        ],
+        buildWords: [
+          {
+            word: 'bola',
+            syllables: ['bo', 'la'],
+            distractors: ['ku', 'pi'],
+            emoji: '⚽',
+            fact: 'Bola berbentuk bulat supaya bisa memantul dan menggelinding dengan lancar!',
+            stickerId: 'bola',
+          },
+          {
+            word: 'kuda',
+            syllables: ['ku', 'da'],
+            distractors: ['bo', 'to'],
+            emoji: '🐴',
+            fact: 'Hiii! Kuda punya kaki yang kuat dan bisa berlari sangat kencang!',
+            stickerId: 'kuda',
+          },
+          {
+            word: 'topi',
+            syllables: ['to', 'pi'],
+            distractors: ['la', 'da'],
+            emoji: '👒',
+            fact: 'Topi melindungi kepala dan wajah kita dari panas sinar matahari!',
+            stickerId: 'topi',
+          },
+        ],
+      },
+    ],
+  },
+];
+
+export const PLACEMENT_QUESTIONS = [
+  {
+    levelTarget: 'pulau-1',
+    prompt: 'Sentuh huruf a!',
+    spoken: 'Yuk coba dulu! Sentuh huruf a!',
+    target: 'a',
+    options: [
+      { value: 'a', display: 'a' },
+      { value: 'i', display: 'i' },
+      { value: 'o', display: 'o' },
+    ],
+  },
+  {
+    levelTarget: 'pulau-2',
+    prompt: 'Mana kata bo-la?',
+    spoken: 'Hebat! Sekarang, mana tulisan bo la?',
+    target: 'bo-la',
+    options: [
+      { value: 'sa-pi', display: 'sa-pi' },
+      { value: 'bo-la', display: 'bo-la' },
+      { value: 'ku-da', display: 'ku-da' },
+    ],
+  },
+  {
+    levelTarget: 'pulau-2-adv',
+    prompt: 'Mana kata su-su?',
+    spoken: 'Satu lagi ya! Mana tulisan su su?',
+    target: 'su-su',
+    options: [
+      { value: 'su-su', display: 'su-su' },
+      { value: 'bu-ku', display: 'bu-ku' },
+      { value: 'to-pi', display: 'to-pi' },
+    ],
+  },
+];
+
+export const STORY_BOOK = {
+  id: 'cerita-kiko-susu',
+  title: 'Kiko Berbagi Susu & Kue',
+  subtitle: 'Cerita Interaktif • Pulau 2',
+  rewardSticker: 'kue',
+  pages: [
+    {
+      bg: 'linear-gradient(180deg, #FFEFC2 0%, #D9F2C6 100%)',
+      sceneItems: [
+        { emoji: '☀️', label: 'Matahari pagi bersinar cerah!', x: 18, y: 18, size: 54 },
+        { emoji: '🦉', label: 'Halo! Aku Kiko, yuk baca bersama!', x: 46, y: 48, size: 78 },
+        { emoji: '🥛', label: 'Susu hangat dari peternakan!', x: 72, y: 55, size: 58 },
+      ],
+      words: [
+        { text: 'Pagi', syllables: 'pa - gi' },
+        { text: 'ini', syllables: 'i - ni' },
+        { text: 'Kiko', syllables: 'ki - ko' },
+        { text: 'bawa', syllables: 'ba - wa' },
+        { text: 'susu.', syllables: 'su - su' },
+      ],
+    },
+    {
+      bg: 'linear-gradient(180deg, #D5F3FF 0%, #C7EFCF 100%)',
+      sceneItems: [
+        { emoji: '🐄', label: 'Moo! Sapi menyapa Kiko di taman.', x: 25, y: 50, size: 76 },
+        { emoji: '⚽', label: 'Boing! Bola memantul di rumput.', x: 55, y: 60, size: 56 },
+        { emoji: '🧁', label: 'Kue manis untuk dimakan bersama!', x: 78, y: 48, size: 60 },
+      ],
+      words: [
+        { text: 'Sapi', syllables: 'sa - pi' },
+        { text: 'suka', syllables: 'su - ka' },
+        { text: 'main', syllables: 'ma - in' },
+        { text: 'bola', syllables: 'bo - la' },
+        { text: 'dan', syllables: 'dan' },
+        { text: 'kue.', syllables: 'ku - e' },
+      ],
+    },
+    {
+      bg: 'linear-gradient(180deg, #FFE4EC 0%, #E0F5D6 100%)',
+      sceneItems: [
+        { emoji: '🦉', label: 'Kiko senang bisa berbagi!', x: 35, y: 50, size: 74 },
+        { emoji: '🧁', label: 'Nyam nyam, terima kasih Kiko!', x: 52, y: 58, size: 54 },
+        { emoji: '🐄', label: 'Moo! Berbagi itu menyenangkan!', x: 70, y: 50, size: 74 },
+      ],
+      words: [
+        { text: 'Kiko', syllables: 'ki - ko' },
+        { text: 'dan', syllables: 'dan' },
+        { text: 'Sapi', syllables: 'sa - pi' },
+        { text: 'hati', syllables: 'ha - ti' },
+        { text: 'ceria!', syllables: 'ce - ri - a' },
+      ],
+    },
+  ],
+  quiz: {
+    question: 'Tadi Kiko membawa minuman apa untuk Sapi?',
+    spoken: 'Hebat! Sekarang tebak ya: tadi Kiko membawa minuman apa?',
+    correct: 'susu',
+    options: [
+      { id: 'susu', emoji: '🥛', label: 'Susu' },
+      { id: 'bola', emoji: '⚽', label: 'Bola' },
+      { id: 'topi', emoji: '👒', label: 'Topi' },
+    ],
+  },
+};

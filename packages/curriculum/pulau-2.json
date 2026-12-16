@@ -1,0 +1,32 @@
+{
+  "id": "pulau-2",
+  "number": 2,
+  "title": "Pulau 2: Suku Kata Terbuka",
+  "subtitle": "Usia 4–5 Tahun • Rakit Suku Kata Jadi Kata Nyata",
+  "lessons": [
+    {
+      "id": "2.1",
+      "title": "Peternakan Susu",
+      "shortLabel": "sa-si-su & bu-ku",
+      "rewardSticker": "sapi",
+      "offlineTip": "Tulis suku kata SA, PI, SU, BU, KU di kertas kecil lalu ajak anak merakitnya di meja makan sambil melafalkannya.",
+      "words": [
+        { "word": "susu", "syllables": ["su", "su"], "fact": "Minum susu membantu tulang dan gigi tumbuh kuat!" },
+        { "word": "sapi", "syllables": ["sa", "pi"], "fact": "Moo! Sapi makan rumput hijau di padang rumput luas!" },
+        { "word": "buku", "syllables": ["bu", "ku"], "fact": "Buku membuka jendela dunia penuh cerita seru!" }
+      ]
+    },
+    {
+      "id": "2.2",
+      "title": "Taman Bola & Kuda",
+      "shortLabel": "bo-la, ku-da, to-pi",
+      "rewardSticker": "bola",
+      "offlineTip": "Sebutkan benda sambil bertepuk tangan per suku kata: BO (tepuk) - LA (tepuk)!",
+      "words": [
+        { "word": "bola", "syllables": ["bo", "la"], "fact": "Bola bulat mudah menggelinding dan memantul!" },
+        { "word": "kuda", "syllables": ["ku", "da"], "fact": "Hiii! Kuda punya kaki kuat dan bisa berlari kencang!" },
+        { "word": "topi", "syllables": ["to", "pi"], "fact": "Topi melindungi kepala dan wajah dari panas matahari!" }
+      ]
+    }
+  ]
+}
