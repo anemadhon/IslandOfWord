@@ -59,7 +59,7 @@ export default function PulaukuPage() {
       if (!info) return;
       sound.playPop();
       setBouncingUid(uid);
-      sound.speak(`${info.word}! ${info.soundText}`);
+      sound.playClip(`word_${info.id}`, `${info.word}! ${info.soundText}`);
       showToast(`${info.emoji} ${info.label} — ${info.soundText}`);
       setTimeout(() => setBouncingUid(null), 420);
     }
@@ -189,7 +189,7 @@ export default function PulaukuPage() {
                     if (!unlocked) return;
                     placeSticker(key);
                     sound.playPop();
-                    sound.speak(`${s.word}! ${s.soundText}`);
+                    sound.playClip(`word_${s.id}`, `${s.word}! ${s.soundText}`);
                   }}
                   className={`flex min-w-[92px] shrink-0 flex-col items-center gap-1 rounded-2xl border-3 px-3 py-2.5 transition ${
                     unlocked

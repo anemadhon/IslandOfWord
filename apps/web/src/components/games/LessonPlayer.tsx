@@ -438,7 +438,10 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
                         setVisitedLearn((prev) =>
                           prev.includes(item.symbol) ? prev : [...prev, item.symbol]
                         );
-                        sound.speak(`${item.spoken}! ${item.anchorWord}!`);
+                        sound.playClip(
+                          `card_${item.symbol}`,
+                          `${item.spoken}! ${item.anchorWord}!`
+                        );
                         setTimeout(() => {
                           setActiveLearnBounce(null);
                           setTutuMood('happy');
@@ -518,7 +521,7 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
                           setVisitedLearn((prev) =>
                             prev.includes(c.text) ? prev : [...prev, c.text]
                           );
-                          sound.speak(c.spoken);
+                          sound.playClip(`sym_${c.text}`, c.spoken);
                           setTimeout(() => {
                             setActiveLearnBounce(null);
                             setTutuMood('happy');
