@@ -77,22 +77,30 @@ cd services/api
 cargo test
 ```
 
-### 2. Menjalankan Frontend Next.js (`apps/web`)
+### 2. Menjalankan Shared Audio Service (`edtech-audio-service`, Opsional tapi Direkomendasikan)
+```bash
+cd ../edtech-audio-service
+.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8788
+# Berjalan di http://127.0.0.1:8788 (Neural TTS untuk kalimat panduan, fakta & buku cerita)
+```
+*(Jika tidak dijalankan, klip fonik `.m4a` tetap aktif dan kalimat otomatis fallback ke Web Speech API browser.)*
+
+### 3. Menjalankan Frontend Next.js (`apps/web`)
 ```bash
 cd apps/web
 npm install
 npm run dev
-# Buka http://localhost:3000
+# Buka http://localhost:3000 (rewrite otomatis /api/v1/tts -> :8788 dan /api/v1/* -> :4000)
 # Gunakan tombol Panah Kiri/Kanan + Enter untuk uji navigasi D-Pad Android TV
 ```
 
-### 3. Menjalankan Prototipe Interaktif MVP (`prototype/`)
+### 4. Menjalankan Prototipe Interaktif MVP (`prototype/`)
 ```bash
 python3 -m http.server 4173 --directory prototype
 # Buka http://localhost:4173
 ```
 
-### 4. Membuka Desain Vektor di FigCraft
+### 5. Membuka Desain Vektor di FigCraft
 Buka langsung file berikut menggunakan **FigCraft.app**:
 * `design/pulau-kata.figcraft`
 * `design/tutu-mascot.figcraft`

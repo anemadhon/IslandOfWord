@@ -182,7 +182,9 @@ export function apiProfileToAppState(remote: ApiProfileResponse, current: AppSta
   };
 }
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:4000';
+// Relative origin by default so browser requests flow through Next.js rewrites
+// (/api/v1/* -> BACKEND_INTERNAL_URL), keeping Mobile/Tablet/Android TV LAN access seamless.
+const API_BASE = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/+$/, '');
 
 export async function checkApiHealth(): Promise<boolean> {
   try {
