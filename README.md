@@ -54,9 +54,9 @@ IslandOfWord/
 ├── packages/
 │   └── curriculum/                  # Data kurikulum JSON terstruktur (Pulau 1 & 2)
 ├── apps/
-│   └── web/                         # Frontend Next.js (Mobile, Tablet & Android TV D-Pad)
+│   └── web/                         # Frontend Next.js (Mobile, Tablet & Android TV D-Pad) + Dockerfile & docker-compose
 ├── services/
-│   └── api/                         # Backend Rust Axum + Adaptive Mastery Engine
+│   └── api/                         # Backend Rust Axum (Repository Pattern + Adaptive Mastery Engine) + Dockerfile & docker-compose
 └── prototype/                       # Prototipe MVP interaktif (tanpa build step)
 ```
 
@@ -67,15 +67,21 @@ IslandOfWord/
 ### 1. Menjalankan Backend Rust (`services/api`)
 ```bash
 cd services/api
-cargo run
-# Berjalan di http://127.0.0.1:4000
-# Cek health: curl http://127.0.0.1:4000/api/v1/health
+PORT=4000 cargo run
+# Berjalan di http://127.0.0.1:4000 (mendukung dynamic $PORT, SIGINT/SIGTERM, STORAGE_BACKEND=json|memory)
+# Cek health & ready:
+#   curl http://127.0.0.1:4000/api/v1/health
+#   curl http://127.0.0.1:4000/ready
 ```
-Menjalankan unit test *Adaptive Mastery Engine*:
+Menjalankan unit & integration test (*Adaptive Mastery Engine*, *Repository Pattern*, & API):
 ```bash
 cd services/api
 cargo test
 ```
+
+### 1b. Menjalankan Mandiri via Docker Compose *(Opsional / Produksi)*
+- **API (`services/api`)**: `cd services/api && docker compose up --build` *(tambahkan `--profile postgres` untuk PostgreSQL lokal di port `5433`)*
+- **Web (`apps/web`)**: `cd apps/web && docker compose up --build`
 
 ### 2. Menjalankan Shared Audio Service (`edtech-audio-service`, Opsional tapi Direkomendasikan)
 ```bash

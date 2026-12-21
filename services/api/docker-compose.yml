@@ -1,0 +1,39 @@
+services:
+  api:
+    build:
+      context: ../..
+      dockerfile: services/api/Dockerfile
+    image: islandofword-api:latest
+    container_name: islandofword-api
+    restart: unless-stopped
+    ports:
+      - "${PORT:-4000}:${PORT:-4000}"
+    environment:
+      PORT: "${PORT:-4000}"
+      STORAGE_BACKEND: "${STORAGE_BACKEND:-json}"
+      STATE_FILE_PATH: "/data/store.json"
+    volumes:
+      - api_data:/data
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: islandofword-postgres
+    profiles:
+      - postgres
+    environment:
+      POSTGRES_USER: islandofword
+      POSTGRES_PASSWORD: islandofword
+      POSTGRES_DB: islandofword
+    ports:
+      - "5433:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U islandofword"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  api_data:
+  pg_data:
