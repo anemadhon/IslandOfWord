@@ -1,7 +1,10 @@
 import { IslandMap } from '@/components/island/IslandMap';
 
 async function checkRustApi(): Promise<string> {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:4000';
+  const apiUrl =
+    process.env.BACKEND_INTERNAL_URL ||
+    process.env.NEXT_PUBLIC_API_URL ||
+    'http://127.0.0.1:4000';
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 800);

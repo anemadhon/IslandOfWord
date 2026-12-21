@@ -40,6 +40,10 @@ export default function StoryPage() {
       };
     }
 
+    if (page) {
+      page.words.forEach((w) => sound.prefetchText(w.text, 'id'));
+    }
+
     if (mode === 'auto' && page) {
       const readNext = (idx: number) => {
         if (cancelledRef.current || idx >= page.words.length) return;

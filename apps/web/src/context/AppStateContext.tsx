@@ -86,6 +86,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     stateRef.current = loaded;
     setState(loaded);
     sound.setEnabled(loaded.soundEnabled);
+    sound.setVoiceProfile({ ageRange: loaded.profile.ageRange });
     setHydrated(true);
 
     checkApiHealth().then(async (online) => {
@@ -116,6 +117,10 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       }
     });
   }, [updateState]);
+
+  useEffect(() => {
+    sound.setVoiceProfile({ ageRange: state.profile.ageRange });
+  }, [state.profile.ageRange]);
 
   const showToast = useCallback((msg: string) => {
     setToastMessage(msg);
