@@ -23,7 +23,7 @@ export default async function PlayLessonPage({
             Bab &ldquo;{lessonId}&rdquo; Belum Tersedia
           </h1>
           <p className="mt-2 text-sm font-semibold text-slate-500">
-            Yuk kembali ke Peta Pulau dan pilih Bab 1.1 – 2.2 bersama Tutu!
+            Yuk kembali ke Peta Pulau dan pilih Bab 1.1 – 4.4 bersama Tutu!
           </p>
           <Link
             href="/"

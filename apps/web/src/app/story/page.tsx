@@ -2,7 +2,8 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { STORY_BOOK } from '@/lib/curriculum';
+import { STICKER_CATALOG, STORY_BOOKS, StoryBook } from '@/lib/curriculum';
+import { fetchStoriesFromApi } from '@/lib/storage';
 import { sound } from '@/lib/audio';
 import { useAppState } from '@/context/AppStateContext';
 import { TutuExpression, TutuMascot } from '@/components/mascot/TutuMascot';
@@ -13,6 +14,8 @@ function StoryContent() {
   const router = useRouter();
   const { unlockSticker, showToast, burstConfetti } = useAppState();
 
+  const [books, setBooks] = useState<StoryBook[]>(STORY_BOOKS);
+  const [selectedBookIdx, setSelectedBookIdx] = useState(0);
   const [mode, setMode] = useState<'auto' | 'self'>('auto');
   const [pageIdx, setPageIdx] = useState(0);
   const [highlightedWordIdx, setHighlightedWordIdx] = useState<number | null>(null);
@@ -24,8 +27,31 @@ function StoryContent() {
   const autoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const cancelledRef = useRef(false);
 
-  const isQuiz = pageIdx >= STORY_BOOK.pages.length;
-  const page = !isQuiz ? STORY_BOOK.pages[pageIdx] : null;
+  // Sync multi-book story library from Rust API when online (falls back cleanly to bundled STORY_BOOKS)
+  useEffect(() => {
+    fetchStoriesFromApi().then((remoteBooks) => {
+      if (remoteBooks && remoteBooks.length > 0) {
+        setBooks(remoteBooks);
+      }
+    });
+  }, []);
+
+  const activeBook = books[selectedBookIdx] || books[0];
+  const isQuiz = pageIdx >= activeBook.pages.length;
+  const page = !isQuiz ? activeBook.pages[pageIdx] : null;
+  const rewardInfo = STICKER_CATALOG[activeBook.rewardSticker] || STICKER_CATALOG.kue;
+
+  const selectBook = (idx: number) => {
+    if (idx === selectedBookIdx) return;
+    sound.playTap();
+    sound.stopSpeech();
+    setSelectedBookIdx(idx);
+    setPageIdx(0);
+    setQuizDone(false);
+    setHighlightedWordIdx(null);
+    setWiggleOpt(null);
+    setTutuMood('happy');
+  };
 
   useEffect(() => {
     cancelledRef.current = false;
@@ -34,7 +60,7 @@ function StoryContent() {
 
     if (isQuiz) {
       setTutuMood(quizDone ? 'celebrate' : 'curious');
-      if (!quizDone) sound.speak(STORY_BOOK.quiz.spoken);
+      if (!quizDone) sound.speak(activeBook.quiz.spoken);
       return () => {
         cancelledRef.current = true;
         sound.stopSpeech();
@@ -65,7 +91,7 @@ function StoryContent() {
       if (autoTimerRef.current) clearTimeout(autoTimerRef.current);
       sound.stopSpeech();
     };
-  }, [pageIdx, mode, isQuiz, quizDone, page]);
+  }, [selectedBookIdx, pageIdx, mode, isQuiz, quizDone, page, activeBook.quiz.spoken]);
 
   return (
     <main className="tv-safe-area flex min-h-screen flex-col p-4 md:p-6">
@@ -74,9 +100,12 @@ function StoryContent() {
         <header className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-amber-200/70 pb-3">
           <HomeButton />
 
-          <h1 className="font-display text-lg font-bold text-slate-800 md:text-2xl">
-            📖 {STORY_BOOK.title}
-          </h1>
+          <div className="text-center">
+            <h1 className="font-display text-lg font-bold text-slate-800 md:text-2xl">
+              📖 {activeBook.title}
+            </h1>
+            <p className="text-[11px] font-bold text-amber-800">{activeBook.subtitle}</p>
+          </div>
 
           <div className="flex gap-1.5">
             <button
@@ -88,7 +117,7 @@ function StoryContent() {
               className={`rounded-full px-3.5 py-2 text-xs font-extrabold transition md:text-sm ${
                 mode === 'auto'
                   ? 'bg-violet-500 text-white shadow-[0_3px_0_#6d28d9]'
-                  : 'bg-white text-slate-600 border border-slate-200'
+                  : 'border border-slate-200 bg-white text-slate-600'
               }`}
             >
               🔊 Bacakan
@@ -103,7 +132,7 @@ function StoryContent() {
               className={`rounded-full px-3.5 py-2 text-xs font-extrabold transition md:text-sm ${
                 mode === 'self'
                   ? 'bg-violet-500 text-white shadow-[0_3px_0_#6d28d9]'
-                  : 'bg-white text-slate-600 border border-slate-200'
+                  : 'border border-slate-200 bg-white text-slate-600'
               }`}
             >
               📖 Baca Sendiri
@@ -111,21 +140,52 @@ function StoryContent() {
           </div>
         </header>
 
+        {/* Multi-Book Graded Story Shelf */}
+        <nav
+          aria-label="Pilih Buku Cerita"
+          className="mt-3 flex gap-2 overflow-x-auto pb-1"
+        >
+          {books.map((book, idx) => {
+            const selected = idx === selectedBookIdx;
+            return (
+              <button
+                key={book.id}
+                type="button"
+                onClick={() => selectBook(idx)}
+                className={`flex shrink-0 items-center gap-2 rounded-2xl border-2 px-3.5 py-2 text-left transition ${
+                  selected
+                    ? 'border-violet-500 bg-violet-50 shadow-sm'
+                    : 'border-amber-200 bg-white/90 hover:border-violet-300'
+                }`}
+              >
+                <span className="text-2xl">{book.coverEmoji || '📖'}</span>
+                <div>
+                  <div className="text-xs font-extrabold text-slate-800">{book.title}</div>
+                  <div className="text-[10px] font-bold text-slate-500">
+                    {book.islandNumber ? `Pulau ${book.islandNumber}` : 'Cerita'} • Hadiah{' '}
+                    {(STICKER_CATALOG[book.rewardSticker] || STICKER_CATALOG.kue).emoji}
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </nav>
+
         {/* Story Page or Quiz */}
         {!isQuiz && page ? (
-          <div className="mt-4 flex flex-1 flex-col gap-4">
+          <div className="mt-3 flex flex-1 flex-col gap-4">
             {/* Illustrated Interactive Scene */}
             <div
-              className="relative min-h-[260px] flex-1 overflow-hidden rounded-[28px] border-4 border-white shadow-inner md:min-h-[320px]"
+              className="relative min-h-[250px] flex-1 overflow-hidden rounded-[28px] border-4 border-white shadow-inner md:min-h-[300px]"
               style={{ background: page.bg }}
             >
               <span className="absolute top-3 right-4 rounded-full bg-white/85 px-3.5 py-1 text-xs font-extrabold text-slate-600 shadow-sm">
-                Halaman {pageIdx + 1} / {STORY_BOOK.pages.length} • Sentuh gambarnya!
+                Halaman {pageIdx + 1} / {activeBook.pages.length} • Sentuh gambarnya!
               </span>
 
               {page.sceneItems.map((item, idx) => (
                 <button
-                  key={`${pageIdx}-${idx}`}
+                  key={`${activeBook.id}-${pageIdx}-${idx}`}
                   type="button"
                   onClick={() => {
                     sound.playPop();
@@ -167,7 +227,7 @@ function StoryContent() {
                   const isHighlighted = highlightedWordIdx === idx;
                   return (
                     <button
-                      key={`${pageIdx}-${idx}`}
+                      key={`${activeBook.id}-${pageIdx}-${idx}`}
                       type="button"
                       onClick={() => {
                         setHighlightedWordIdx(idx);
@@ -205,34 +265,34 @@ function StoryContent() {
           <div className="pop-in flex flex-1 flex-col items-center justify-center gap-5 py-6 text-center">
             <TutuMascot size={112} expression={tutuMood} />
             <div className="rounded-3xl border-2 border-violet-200 bg-white px-6 py-3.5 text-lg font-extrabold text-slate-800 shadow-sm md:text-xl">
-              {STORY_BOOK.quiz.question}
+              {activeBook.quiz.question}
             </div>
 
             <div className="flex flex-wrap justify-center gap-4">
-              {STORY_BOOK.quiz.options.map((opt) => (
+              {activeBook.quiz.options.map((opt) => (
                 <button
                   key={opt.id}
                   type="button"
                   onClick={() => {
-                    if (opt.id === STORY_BOOK.quiz.correct) {
+                    if (opt.id === activeBook.quiz.correct) {
                       sound.playSuccess();
                       burstConfetti(36);
-                      unlockSticker(STORY_BOOK.rewardSticker);
+                      unlockSticker(activeBook.rewardSticker);
                       setQuizDone(true);
                       setTutuMood('celebrate');
                       sound.speak(
-                        'Benar sekali! Tutu membawa susu untuk Sapi! Kamu dapat stiker kue untuk Pulaumu!'
+                        `Benar sekali! Kamu dapat stiker ${rewardInfo.word} untuk Pulaumu!`
                       );
                     } else {
                       sound.playGentleOops();
                       setTutuMood('encourage');
                       setWiggleOpt(opt.id);
-                      sound.speak('Hampir benar! Coba ingat lagi, apa yang bisa diminum ya?');
+                      sound.speak('Hampir benar! Yuk coba ingat lagi cerita tadi ya!');
                       setTimeout(() => setWiggleOpt(null), 400);
                     }
                   }}
                   className={`flex w-36 flex-col items-center rounded-3xl border-4 bg-white p-5 shadow-md transition hover:-translate-y-1 ${
-                    quizDone && opt.id === STORY_BOOK.quiz.correct
+                    quizDone && opt.id === activeBook.quiz.correct
                       ? 'border-emerald-400 bg-emerald-50'
                       : 'border-amber-200 hover:border-amber-400'
                   } ${wiggleOpt === opt.id ? 'wiggle' : ''}`}
@@ -244,16 +304,27 @@ function StoryContent() {
             </div>
 
             {quizDone && (
-              <button
-                type="button"
-                onClick={() => {
-                  sound.playTap();
-                  router.push('/pulauku');
-                }}
-                className="pop-in mt-2 rounded-full bg-emerald-500 px-8 py-4 text-lg font-extrabold text-white shadow-[0_6px_0_#15803d] active:translate-y-0.5"
-              >
-                Ambil Stiker Kue & Ke Pulauku 🧁
-              </button>
+              <div className="mt-2 flex flex-wrap justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    sound.playTap();
+                    router.push('/pulauku');
+                  }}
+                  className="pop-in rounded-full bg-emerald-500 px-7 py-3.5 text-base font-extrabold text-white shadow-[0_6px_0_#15803d] active:translate-y-0.5"
+                >
+                  Ambil Stiker {rewardInfo.word} &amp; Ke Pulauku {rewardInfo.emoji}
+                </button>
+                {selectedBookIdx + 1 < books.length && (
+                  <button
+                    type="button"
+                    onClick={() => selectBook(selectedBookIdx + 1)}
+                    className="pop-in rounded-full bg-violet-500 px-6 py-3.5 text-base font-extrabold text-white shadow-[0_6px_0_#6d28d9] active:translate-y-0.5"
+                  >
+                    📖 Baca Buku Berikutnya ▶
+                  </button>
+                )}
+              </div>
             )}
           </div>
         )}

@@ -1,6 +1,6 @@
 // Offline-first state persistence + full REST sync with Rust Axum API
 // and federated shared child profiles / TV QR device pairing (edtech-identity-service :8786)
-import { ISLANDS } from './curriculum';
+import { ISLANDS, StoryBook } from './curriculum';
 
 export const STORAGE_KEY = 'island_of_word_state_v1';
 
@@ -261,6 +261,17 @@ export async function checkApiHealth(): Promise<boolean> {
     return res.ok;
   } catch {
     return false;
+  }
+}
+
+export async function fetchStoriesFromApi(): Promise<StoryBook[] | null> {
+  try {
+    const res = await fetch(`${API_BASE}/api/v1/curriculum/stories`, { cache: 'no-store' });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return Array.isArray(data) && data.length > 0 ? (data as StoryBook[]) : null;
+  } catch {
+    return null;
   }
 }
 

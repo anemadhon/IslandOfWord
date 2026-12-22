@@ -1,4 +1,4 @@
-// Structured Curriculum & Content Data for IslandOfWord (Pulau Kata)
+// Structured 4-Island / 20-Lesson Curriculum & Multi-Storybook Data for IslandOfWord (Pulau Kata)
 // Official Mascot: Tutu (Anak Kura-Kura Pulau)
 
 export interface AvatarOption {
@@ -53,7 +53,8 @@ export interface BuildWordItem {
 export interface SyllableFamily {
   consonant: string;
   vowels: string[];
-  combos: { text: string; spoken: string }[];
+  prompt?: string;
+  combos: { text: string; spoken: string; label?: string }[];
 }
 
 export interface LessonBase {
@@ -120,6 +121,8 @@ export interface StoryPage {
 
 export interface StoryBook {
   id: string;
+  islandNumber?: number;
+  coverEmoji?: string;
   title: string;
   subtitle: string;
   rewardSticker: string;
@@ -155,6 +158,38 @@ export const STICKER_CATALOG: Record<string, StickerItem> = {
     emoji: '🐠',
     soundText: 'Ikan! Berenang lincah di laut biru.',
     fact: 'Ikan bernapas di dalam air menggunakan insang!',
+  },
+  domba: {
+    id: 'domba',
+    label: 'DOM-BA',
+    word: 'domba',
+    emoji: '🐑',
+    soundText: 'Mbek! Domba punya bulu tebal dan lembut.',
+    fact: 'Bulu domba bisa dipintal menjadi benang wol yang hangat!',
+  },
+  gajah: {
+    id: 'gajah',
+    label: 'GA-JAH',
+    word: 'gajah',
+    emoji: '🐘',
+    soundText: 'Gajah! Punya belalai panjang dan telinga lebar.',
+    fact: 'Gajah memakai belalainya untuk mengambil makanan dan menyemprot air!',
+  },
+  harimau: {
+    id: 'harimau',
+    label: 'HA-RI-MAU',
+    word: 'harimau',
+    emoji: '🐯',
+    soundText: 'Aum! Harimau punya loreng yang gagah.',
+    fact: 'Setiap harimau punya pola loreng unik seperti sidik jari manusia!',
+  },
+  zebra: {
+    id: 'zebra',
+    label: 'ZE-BRA',
+    word: 'zebra',
+    emoji: '🦓',
+    soundText: 'Zebra! Hewan bergaris hitam dan putih.',
+    fact: 'Garis hitam putih zebra membantu menyamarkan diri di padang rumput!',
   },
   sapi: {
     id: 'sapi',
@@ -204,6 +239,86 @@ export const STICKER_CATALOG: Record<string, StickerItem> = {
     soundText: 'Topi! Melindungi kepala dari panas.',
     fact: 'Memakai topi melindungi kepala dan mata kita dari terik matahari!',
   },
+  roti: {
+    id: 'roti',
+    label: 'RO-TI',
+    word: 'roti',
+    emoji: '🍞',
+    soundText: 'Roti! Harum dan mengenyangkan.',
+    fact: 'Roti terbuat dari gandum yang memberi tenaga untuk belajar dan bermain!',
+  },
+  yoyo: {
+    id: 'yoyo',
+    label: 'YO-YO',
+    word: 'yoyo',
+    emoji: '🪀',
+    soundText: 'Yoyo! Naik turun mengikuti tali.',
+    fact: 'Main yoyo melatih ketangkasan tangan dan fokus mata!',
+  },
+  sepeda: {
+    id: 'sepeda',
+    label: 'SE-PE-DA',
+    word: 'sepeda',
+    emoji: '🚲',
+    soundText: 'Kring kring! Sepeda melaju di taman.',
+    fact: 'Bersepeda membuat kaki kuat dan udara tetap bersih!',
+  },
+  awan: {
+    id: 'awan',
+    label: 'A-WAN',
+    word: 'awan',
+    emoji: '☁️',
+    soundText: 'Awan! Melayang lembut di langit biru.',
+    fact: 'Awan terbentuk dari titik-titik air halus yang berkumpul di langit!',
+  },
+  katak: {
+    id: 'katak',
+    label: 'KA-TAK',
+    word: 'katak',
+    emoji: '🐸',
+    soundText: 'Krok krok! Katak melompat sangat jauh.',
+    fact: 'Katak bisa hidup di air dan di darat dengan kaki belakang yang kuat!',
+  },
+  panda: {
+    id: 'panda',
+    label: 'PAN-DA',
+    word: 'panda',
+    emoji: '🐼',
+    soundText: 'Panda! Gemas dan suka makan bambu.',
+    fact: 'Panda berbulu hitam putih dan makanan kesukaannya adalah daun bambu!',
+  },
+  pelangi: {
+    id: 'pelangi',
+    label: 'PE-LA-NGI',
+    word: 'pelangi',
+    emoji: '🌈',
+    soundText: 'Pelangi! Tujuh warna indah di langit.',
+    fact: 'Pelangi muncul saat sinar matahari menyinari rintik air hujan!',
+  },
+  pantai: {
+    id: 'pantai',
+    label: 'PAN-TAI',
+    word: 'pantai',
+    emoji: '🏖️',
+    soundText: 'Pantai! Pasir lembut dan ombak sejuk.',
+    fact: 'Di pantai kita bisa mendengar deburan ombak dan melihat pohon kelapa!',
+  },
+  kucing: {
+    id: 'kucing',
+    label: 'KU-CING',
+    word: 'kucing',
+    emoji: '🐱',
+    soundText: 'Meong! Kucing lembut suka bermain.',
+    fact: 'Kucing punya kumis peka untuk merasakan keadaan di sekitarnya!',
+  },
+  bintang: {
+    id: 'bintang',
+    label: 'BIN-TANG',
+    word: 'bintang',
+    emoji: '⭐',
+    soundText: 'Bintang! Berkelip terang di langit malam.',
+    fact: 'Bintang sebenarnya adalah bola gas raksasa yang sangat jauh di angkasa!',
+  },
   kue: {
     id: 'kue',
     label: 'KU-E',
@@ -215,12 +330,13 @@ export const STICKER_CATALOG: Record<string, StickerItem> = {
 };
 
 export const ISLANDS: Island[] = [
+  /* ===================== PULAU 1 (6 BAB: 1.1 – 1.6) ===================== */
   {
     id: 'pulau-1',
     number: 1,
     title: 'Pulau 1: Bunyi & Huruf',
     shortTitle: 'Bunyi & Huruf',
-    subtitle: 'Usia 3–4 Tahun • Kenal Vokal & Konsonan',
+    subtitle: 'Usia 3–4 Tahun • Kenal Vokal & Konsonan Bertahap',
     ageRange: '3-4',
     themeColor: '#22C55E',
     lessons: [
@@ -320,8 +436,196 @@ export const ISLANDS: Island[] = [
           },
         ],
       },
+      {
+        id: '1.3',
+        islandId: 'pulau-1',
+        islandNumber: 1,
+        title: 'Konsonan Petualang',
+        shortLabel: 'l t n d',
+        icon: '🐑',
+        introText:
+          'Ayo jelajahi bukit hijau! Di sini ada empat huruf baru: l, t, n, dan d. Huruf d kita kenalkan terpisah dari b supaya kamu makin mudah mengingatnya!',
+        offlineTip:
+          'Latih bedakan bunyi "b" dan "d" secara santai lewat benda nyata: bola (b) dan domba (d).',
+        rewardSticker: 'domba',
+        type: 'letters',
+        items: [
+          { symbol: 'l', spoken: 'el', anchorWord: 'lampu', emoji: '💡', fact: 'Lampu menerangi kamar kita saat malam hari!' },
+          { symbol: 't', spoken: 'te', anchorWord: 'topi', emoji: '👒', fact: 'Topi melindungi kepala dari panas sinar matahari!' },
+          { symbol: 'n', spoken: 'en', anchorWord: 'nanas', emoji: '🍍', fact: 'Nanas punya mahkota daun hijau dan rasanya segar!' },
+          { symbol: 'd', spoken: 'de', anchorWord: 'domba', emoji: '🐑', fact: 'Mbek! Domba punya bulu tebal dan lembut seperti kapas!' },
+        ],
+        traceTargets: ['l', 't', 'd'],
+        bubbleRounds: [
+          { target: 'l', spoken: 'el, seperti lampu', choices: ['l', 't', 'n', 'd'] },
+          { target: 't', spoken: 'te, seperti topi', choices: ['n', 't', 'd', 'l'] },
+          { target: 'n', spoken: 'en, seperti nanas', choices: ['d', 'l', 'n', 't'] },
+          { target: 'd', spoken: 'de, seperti domba', choices: ['t', 'n', 'l', 'd'] },
+        ],
+        matchWords: [
+          {
+            word: 'topi',
+            parts: ['t', 'opi'],
+            missingIndex: 0,
+            choices: ['t', 'l', 'n'],
+            emoji: '👒',
+            fact: 'Topi membuat kita tetap teduh saat bermain di luar!',
+            stickerId: 'topi',
+          },
+          {
+            word: 'domba',
+            parts: ['d', 'omba'],
+            missingIndex: 0,
+            choices: ['l', 'd', 't'],
+            emoji: '🐑',
+            fact: 'Bulu domba bisa diolah menjadi selimut dan jaket wol yang hangat!',
+            stickerId: 'domba',
+          },
+        ],
+      },
+      {
+        id: '1.4',
+        islandId: 'pulau-1',
+        islandNumber: 1,
+        title: 'Konsonan Ceria',
+        shortLabel: 'g r c j',
+        icon: '🐘',
+        introText:
+          'Tutu mendengar suara gajah di taman buah! Yuk kenalan dengan huruf g, r, c, dan j bersama gajah dan buah-buahan segar!',
+        offlineTip:
+          'Saat melihat buah di meja, sebut bunyi awalnya bersama anak: ceri (c), jeruk (j)!',
+        rewardSticker: 'gajah',
+        type: 'letters',
+        items: [
+          { symbol: 'g', spoken: 'ge', anchorWord: 'gajah', emoji: '🐘', fact: 'Gajah punya belalai panjang untuk mengambil makanan dan minum!' },
+          { symbol: 'r', spoken: 'er', anchorWord: 'roda', emoji: '🛞', fact: 'Roda berbentuk lingkaran agar sepeda dan mobil mudah melaju!' },
+          { symbol: 'c', spoken: 'ce', anchorWord: 'ceri', emoji: '🍒', fact: 'Buah ceri berwarna merah cerah dan manis segar!' },
+          { symbol: 'j', spoken: 'je', anchorWord: 'jeruk', emoji: '🍊', fact: 'Jeruk kaya vitamin C yang menjaga tubuh tetap bugar!' },
+        ],
+        traceTargets: ['g', 'r', 'c'],
+        bubbleRounds: [
+          { target: 'g', spoken: 'ge, seperti gajah', choices: ['g', 'r', 'c', 'j'] },
+          { target: 'r', spoken: 'er, seperti roda', choices: ['c', 'r', 'j', 'g'] },
+          { target: 'c', spoken: 'ce, seperti ceri', choices: ['j', 'g', 'c', 'r'] },
+          { target: 'j', spoken: 'je, seperti jeruk', choices: ['r', 'c', 'g', 'j'] },
+        ],
+        matchWords: [
+          {
+            word: 'gajah',
+            parts: ['g', 'ajah'],
+            missingIndex: 0,
+            choices: ['g', 'r', 'c'],
+            emoji: '🐘',
+            fact: 'Gajah adalah hewan darat terbesar yang sangat penyayang pada keluarganya!',
+            stickerId: 'gajah',
+          },
+          {
+            word: 'jeruk',
+            parts: ['j', 'eruk'],
+            missingIndex: 0,
+            choices: ['c', 'j', 'r'],
+            emoji: '🍊',
+            fact: 'Air jeruk segar mengandung banyak vitamin C!',
+            stickerId: 'apel',
+          },
+        ],
+      },
+      {
+        id: '1.5',
+        islandId: 'pulau-1',
+        islandNumber: 1,
+        title: 'Konsonan Hutan',
+        shortLabel: 'h w y',
+        icon: '🐯',
+        introText:
+          'Kita masuk ke kebun dan hutan ramah! Ayo kenali tiga huruf seru: h seperti harimau, w seperti wortel, dan y seperti yoyo!',
+        offlineTip:
+          'Ajak anak makan sayur warna oranye seperti wortel sambil mengeja huruf awalnya: W!',
+        rewardSticker: 'harimau',
+        type: 'letters',
+        items: [
+          { symbol: 'h', spoken: 'ha', anchorWord: 'harimau', emoji: '🐯', fact: 'Harimau punya corak loreng unik, tidak ada dua harimau yang sama!' },
+          { symbol: 'w', spoken: 'we', anchorWord: 'wortel', emoji: '🥕', fact: 'Wortel kaya vitamin A yang baik untuk kesehatan mata!' },
+          { symbol: 'y', spoken: 'ye', anchorWord: 'yoyo', emoji: '🪀', fact: 'Yoyo naik turun mengikuti tali dan melatih ketangkasan tangan!' },
+        ],
+        traceTargets: ['h', 'w', 'y'],
+        bubbleRounds: [
+          { target: 'h', spoken: 'ha, seperti harimau', choices: ['h', 'w', 'y', 'g'] },
+          { target: 'w', spoken: 'we, seperti wortel', choices: ['y', 'w', 'h', 'r'] },
+          { target: 'y', spoken: 'ye, seperti yoyo', choices: ['h', 'g', 'y', 'w'] },
+        ],
+        matchWords: [
+          {
+            word: 'harimau',
+            parts: ['h', 'arimau'],
+            missingIndex: 0,
+            choices: ['h', 'w', 'y'],
+            emoji: '🐯',
+            fact: 'Harimau adalah kucing besar yang pandai berenang di sungai!',
+            stickerId: 'harimau',
+          },
+          {
+            word: 'yoyo',
+            parts: ['y', 'oyo'],
+            missingIndex: 0,
+            choices: ['w', 'y', 'h'],
+            emoji: '🪀',
+            fact: 'Bermain yoyo melatih koordinasi tangan dan mata!',
+            stickerId: 'yoyo',
+          },
+        ],
+      },
+      {
+        id: '1.6',
+        islandId: 'pulau-1',
+        islandNumber: 1,
+        title: 'Huruf Spesial & Kapital',
+        shortLabel: 'f v z • Aa–Zz',
+        icon: '🦓',
+        introText:
+          'Hore, bab terakhir Pulau 1! Yuk kenalan dengan huruf spesial f, v, z serta huruf besar kapital yang dipakai di awal nama!',
+        offlineTip:
+          'Tunjukkan huruf besar di awal nama anak (misalnya A pada Aira) lalu pasangkan dengan huruf kecilnya.',
+        rewardSticker: 'zebra',
+        type: 'letters',
+        items: [
+          { symbol: 'f', spoken: 'ef', anchorWord: 'foto', emoji: '📷', fact: 'Foto menyimpan kenangan indah bersama keluarga!' },
+          { symbol: 'v', spoken: 've', anchorWord: 'vas', emoji: '🏺', fact: 'Vas bunga menjaga bunga segar tetap berdiri rapi di meja!' },
+          { symbol: 'z', spoken: 'zet', anchorWord: 'zebra', emoji: '🦓', fact: 'Zebra punya garis hitam putih yang membantunya berkamuflase di padang rumput!' },
+          { symbol: 'A', spoken: 'a besar', anchorWord: 'apel', emoji: '🍎', fact: 'Huruf besar dipakai di awal nama orang dan di awal kalimat!' },
+        ],
+        traceTargets: ['f', 'z', 'A'],
+        bubbleRounds: [
+          { target: 'f', spoken: 'ef, seperti foto', choices: ['f', 'v', 'z', 'A'] },
+          { target: 'v', spoken: 've, seperti vas', choices: ['z', 'v', 'f', 'A'] },
+          { target: 'z', spoken: 'zet, seperti zebra', choices: ['A', 'f', 'z', 'v'] },
+          { target: 'A', spoken: 'a besar', choices: ['f', 'v', 'A', 'z'] },
+        ],
+        matchWords: [
+          {
+            word: 'zebra',
+            parts: ['z', 'ebra'],
+            missingIndex: 0,
+            choices: ['z', 'f', 'v'],
+            emoji: '🦓',
+            fact: 'Zebra hidup berkelompok bersama teman-temannya di padang rumput!',
+            stickerId: 'zebra',
+          },
+          {
+            word: 'foto',
+            parts: ['f', 'oto'],
+            missingIndex: 0,
+            choices: ['v', 'f', 'z'],
+            emoji: '📷',
+            fact: 'Memotret momen liburan membuat kita bisa mengingatnya lagi nanti!',
+            stickerId: 'zebra',
+          },
+        ],
+      },
     ],
   },
+
+  /* ===================== PULAU 2 (5 BAB: 2.1 – 2.5) ===================== */
   {
     id: 'pulau-2',
     number: 2,
@@ -445,6 +749,690 @@ export const ISLANDS: Island[] = [
           },
         ],
       },
+      {
+        id: '2.3',
+        islandId: 'pulau-2',
+        islandNumber: 2,
+        title: 'Dapur & Kebersihan',
+        shortLabel: 'gi-gi, ro-ti, ke-ju',
+        icon: '🍞',
+        introText:
+          'Harum sekali di dapur Tutu! Yuk gabungkan suku kata g, r, c, dan j untuk merakit roti, keju, dan belajar merawat gigi!',
+        offlineTip:
+          'Saat menyikat gigi malam, ajak anak membaca pelan: GI-GI dan CU-CI!',
+        rewardSticker: 'roti',
+        type: 'syllables',
+        syllableFamily: {
+          consonant: 'r',
+          vowels: ['a', 'i', 'u', 'e', 'o'],
+          combos: [
+            { text: 'ra', spoken: 'ra' },
+            { text: 'ri', spoken: 'ri' },
+            { text: 'ru', spoken: 'ru' },
+            { text: 're', spoken: 're' },
+            { text: 'ro', spoken: 'ro' },
+          ],
+        },
+        bubbleRounds: [
+          { target: 'ro', spoken: 'ro', choices: ['ro', 'ti', 'gi', 'ju'] },
+          { target: 'gi', spoken: 'gi', choices: ['ke', 'gi', 'ro', 'ce'] },
+          { target: 'ke', spoken: 'ke', choices: ['ju', 'ke', 'ra', 'ti'] },
+          { target: 'ju', spoken: 'ju', choices: ['gi', 'ro', 'ju', 'ke'] },
+        ],
+        buildWords: [
+          {
+            word: 'roti',
+            syllables: ['ro', 'ti'],
+            distractors: ['gi', 'ju'],
+            emoji: '🍞',
+            fact: 'Roti terbuat dari gandum yang memberi tenaga untuk belajar!',
+            stickerId: 'roti',
+          },
+          {
+            word: 'keju',
+            syllables: ['ke', 'ju'],
+            distractors: ['ro', 'gi'],
+            emoji: '🧀',
+            fact: 'Keju dibuat dari susu yang gurih dan kaya kalsium untuk tulang!',
+            stickerId: 'roti',
+          },
+          {
+            word: 'gigi',
+            syllables: ['gi', 'gi'],
+            distractors: ['ti', 'ke'],
+            emoji: '🦷',
+            fact: 'Menyikat gigi pagi dan malam menjaga senyum kita tetap sehat!',
+            stickerId: 'susu',
+          },
+        ],
+      },
+      {
+        id: '2.4',
+        islandId: 'pulau-2',
+        islandNumber: 2,
+        title: 'Kebun & Rumah Ceria',
+        shortLabel: 'ha-ti, ka-yu, yo-yo',
+        icon: '🪀',
+        introText:
+          'Yuk main ke kebun hijau Tutu! Kita gabungkan huruf h, w, y dengan vokal untuk membaca hati, kayu, dan yoyo!',
+        offlineTip:
+          'Ajak anak mencari benda dari kayu di rumah lalu mengeja suku katanya: KA-YU!',
+        rewardSticker: 'yoyo',
+        type: 'syllables',
+        syllableFamily: {
+          consonant: 'h',
+          vowels: ['a', 'i', 'u', 'e', 'o'],
+          combos: [
+            { text: 'ha', spoken: 'ha' },
+            { text: 'hi', spoken: 'hi' },
+            { text: 'hu', spoken: 'hu' },
+            { text: 'he', spoken: 'he' },
+            { text: 'ho', spoken: 'ho' },
+          ],
+        },
+        bubbleRounds: [
+          { target: 'ha', spoken: 'ha', choices: ['ha', 'yu', 'yo', 'ti'] },
+          { target: 'yu', spoken: 'yu', choices: ['ka', 'yu', 'ha', 'wi'] },
+          { target: 'yo', spoken: 'yo', choices: ['ti', 'ho', 'yo', 'ka'] },
+          { target: 'ka', spoken: 'ka', choices: ['yo', 'ka', 'hi', 'yu'] },
+        ],
+        buildWords: [
+          {
+            word: 'hati',
+            syllables: ['ha', 'ti'],
+            distractors: ['yu', 'yo'],
+            emoji: '💛',
+            fact: 'Hati yang ramah dan suka berbagi membuat semua teman senang!',
+            stickerId: 'yoyo',
+          },
+          {
+            word: 'kayu',
+            syllables: ['ka', 'yu'],
+            distractors: ['ha', 'ti'],
+            emoji: '🪵',
+            fact: 'Kayu berasal dari batang pohon yang kuat untuk membuat meja dan kursi!',
+            stickerId: 'yoyo',
+          },
+          {
+            word: 'yoyo',
+            syllables: ['yo', 'yo'],
+            distractors: ['ha', 'ka'],
+            emoji: '🪀',
+            fact: 'Main yoyo melatih koordinasi mata dan jari tangan!',
+            stickerId: 'yoyo',
+          },
+        ],
+      },
+      {
+        id: '2.5',
+        islandId: 'pulau-2',
+        islandNumber: 2,
+        title: 'Kata 3 Suku Kata',
+        shortLabel: 'se-pe-da, ke-la-pa, pe-ra-hu',
+        icon: '🚲',
+        introText:
+          'Hebat, kamu sudah siap naik kelas ke kata tiga suku kata! Yuk rakit sepeda, kelapa, dan perahu bersama Tutu!',
+        offlineTip:
+          'Tepuk 3 ketukan saat mengeja kata panjang: SE - PE - DA!',
+        rewardSticker: 'sepeda',
+        type: 'syllables',
+        syllableFamily: {
+          consonant: 'p',
+          vowels: ['a', 'i', 'u', 'e', 'o'],
+          combos: [
+            { text: 'pa', spoken: 'pa' },
+            { text: 'pi', spoken: 'pi' },
+            { text: 'pu', spoken: 'pu' },
+            { text: 'pe', spoken: 'pe' },
+            { text: 'po', spoken: 'po' },
+          ],
+        },
+        bubbleRounds: [
+          { target: 'pe', spoken: 'pe', choices: ['pe', 'la', 'ra', 'da'] },
+          { target: 'la', spoken: 'la', choices: ['se', 'la', 'hu', 'ke'] },
+          { target: 'ra', spoken: 'ra', choices: ['pa', 'pe', 'ra', 'da'] },
+          { target: 'hu', spoken: 'hu', choices: ['hu', 'se', 'ke', 'la'] },
+        ],
+        buildWords: [
+          {
+            word: 'sepeda',
+            syllables: ['se', 'pe', 'da'],
+            distractors: ['la', 'hu'],
+            emoji: '🚲',
+            fact: 'Bersepeda membuat kaki kuat dan ramah lingkungan!',
+            stickerId: 'sepeda',
+          },
+          {
+            word: 'kelapa',
+            syllables: ['ke', 'la', 'pa'],
+            distractors: ['se', 'hu'],
+            emoji: '🥥',
+            fact: 'Pohon kelapa tumbuh di pantai dan airnya sangat menyegarkan!',
+            stickerId: 'sepeda',
+          },
+          {
+            word: 'perahu',
+            syllables: ['pe', 'ra', 'hu'],
+            distractors: ['ke', 'da'],
+            emoji: '⛵',
+            fact: 'Perahu mengapung di atas air untuk menyeberangi sungai dan laut!',
+            stickerId: 'sepeda',
+          },
+        ],
+      },
+    ],
+  },
+
+  /* ===================== PULAU 3 (5 BAB: 3.1 – 3.5) ===================== */
+  {
+    id: 'pulau-3',
+    number: 3,
+    title: 'Pulau 3: Kata Lengkap & Bunyi Gabungan',
+    shortTitle: 'Kata Lengkap',
+    subtitle: 'Usia 5–6 Tahun • Suku Kata Tertutup, Digraf & Diftong',
+    ageRange: '5-6',
+    themeColor: '#0EA5E9',
+    lessons: [
+      {
+        id: '3.1',
+        islandId: 'pulau-3',
+        islandNumber: 3,
+        title: 'Akhiran Bunyi Mulus',
+        shortLabel: '-n, -m, -l, -r, -s',
+        icon: '☁️',
+        introText:
+          'Selamat datang di Pulau 3! Sekarang kita berlatih membaca suku kata dengan akhiran bunyi mulus seperti a-wan, bu-lan, dan ka-pal!',
+        offlineTip:
+          'Tunjuk langit sore bersama anak lalu eja pelan: A-WAN dan BU-LAN!',
+        rewardSticker: 'awan',
+        type: 'syllables',
+        syllableFamily: {
+          consonant: 'KVK',
+          vowels: ['n', 'm', 'l', 'r', 's'],
+          prompt: 'Sentuh setiap suku kata berakhiran bunyi mulus untuk mendengar cara membacanya!',
+          combos: [
+            { text: 'wan', spoken: 'wan', label: 'wa + n' },
+            { text: 'lan', spoken: 'lan', label: 'la + n' },
+            { text: 'pal', spoken: 'pal', label: 'pa + l' },
+            { text: 'yam', spoken: 'yam', label: 'ya + m' },
+            { text: 'nas', spoken: 'nas', label: 'na + s' },
+          ],
+        },
+        bubbleRounds: [
+          { target: 'wan', spoken: 'wan', choices: ['wan', 'lan', 'pal', 'nas'] },
+          { target: 'lan', spoken: 'lan', choices: ['yam', 'lan', 'wan', 'pal'] },
+          { target: 'pal', spoken: 'pal', choices: ['nas', 'wan', 'pal', 'yam'] },
+          { target: 'yam', spoken: 'yam', choices: ['lan', 'yam', 'nas', 'wan'] },
+        ],
+        buildWords: [
+          {
+            word: 'awan',
+            syllables: ['a', 'wan'],
+            distractors: ['lan', 'pal'],
+            emoji: '☁️',
+            fact: 'Awan terbentuk dari titik-titik air halus yang berkumpul di langit!',
+            stickerId: 'awan',
+          },
+          {
+            word: 'bulan',
+            syllables: ['bu', 'lan'],
+            distractors: ['wan', 'yam'],
+            emoji: '🌙',
+            fact: 'Bulan bersinar di malam hari karena memantulkan cahaya matahari!',
+            stickerId: 'awan',
+          },
+          {
+            word: 'kapal',
+            syllables: ['ka', 'pal'],
+            distractors: ['nas', 'wan'],
+            emoji: '🚢',
+            fact: 'Kapal besar berlayar jauh melintasi samudra luas!',
+            stickerId: 'awan',
+          },
+        ],
+      },
+      {
+        id: '3.2',
+        islandId: 'pulau-3',
+        islandNumber: 3,
+        title: 'Akhiran Bunyi Tegas',
+        shortLabel: '-k, -t, -p, -h',
+        icon: '🐸',
+        introText:
+          'Krok krok! Katak dan Bebek mengajakmu melatih akhiran bunyi tegas: k, t, p, dan h seperti pada ka-tak, be-bek, dan ru-mah!',
+        offlineTip:
+          'Latih akhiran huruf tegas dengan suara ceria: ka-TAK, be-BEK, ru-MAH!',
+        rewardSticker: 'katak',
+        type: 'syllables',
+        syllableFamily: {
+          consonant: 'KVK',
+          vowels: ['k', 't', 'p', 'h'],
+          prompt: 'Sentuh setiap suku kata berakhiran tegas untuk mendengar bunyinya!',
+          combos: [
+            { text: 'tak', spoken: 'tak', label: 'ta + k' },
+            { text: 'bek', spoken: 'bek', label: 'be + k' },
+            { text: 'mat', spoken: 'mat', label: 'ma + t' },
+            { text: 'tap', spoken: 'tap', label: 'ta + p' },
+            { text: 'mah', spoken: 'mah', label: 'ma + h' },
+          ],
+        },
+        bubbleRounds: [
+          { target: 'tak', spoken: 'tak', choices: ['tak', 'bek', 'mah', 'mat'] },
+          { target: 'bek', spoken: 'bek', choices: ['tap', 'bek', 'tak', 'mah'] },
+          { target: 'mah', spoken: 'mah', choices: ['mat', 'tak', 'mah', 'bek'] },
+          { target: 'mat', spoken: 'mat', choices: ['bek', 'mat', 'tap', 'mah'] },
+        ],
+        buildWords: [
+          {
+            word: 'katak',
+            syllables: ['ka', 'tak'],
+            distractors: ['bek', 'mah'],
+            emoji: '🐸',
+            fact: 'Krok! Katak bisa hidup di air dan di darat serta melompat jauh!',
+            stickerId: 'katak',
+          },
+          {
+            word: 'bebek',
+            syllables: ['be', 'bek'],
+            distractors: ['tak', 'mat'],
+            emoji: '🦆',
+            fact: 'Kwek! Kaki bebek berselaput agar mudah mendayung di air!',
+            stickerId: 'katak',
+          },
+          {
+            word: 'rumah',
+            syllables: ['ru', 'mah'],
+            distractors: ['bek', 'tap'],
+            emoji: '🏠',
+            fact: 'Rumah melindungi keluarga kita dari hujan dan panas matahari!',
+            stickerId: 'katak',
+          },
+        ],
+      },
+      {
+        id: '3.3',
+        islandId: 'pulau-3',
+        islandNumber: 3,
+        title: 'Suku Kata Tertutup',
+        shortLabel: 'lam-pu, pin-tu, pan-da',
+        icon: '🐼',
+        introText:
+          'Panda menunggu di balik pintu! Yuk latih suku kata tertutup di tengah kata seperti lam-pu, pin-tu, dan pan-da!',
+        offlineTip:
+          'Beri jeda tipis di suku kata tengah: LAM - PU, PIN - TU, PAN - DA.',
+        rewardSticker: 'panda',
+        type: 'syllables',
+        syllableFamily: {
+          consonant: 'KVK',
+          vowels: ['m', 'n'],
+          prompt: 'Sentuh setiap potongan suku kata tertutup untuk mendengar cara mengejanya!',
+          combos: [
+            { text: 'lam', spoken: 'lam', label: 'la + m' },
+            { text: 'pin', spoken: 'pin', label: 'pi + n' },
+            { text: 'pan', spoken: 'pan', label: 'pa + n' },
+            { text: 'dom', spoken: 'dom', label: 'do + m' },
+            { text: 'ban', spoken: 'ban', label: 'ba + n' },
+          ],
+        },
+        bubbleRounds: [
+          { target: 'lam', spoken: 'lam', choices: ['lam', 'pin', 'pan', 'dom'] },
+          { target: 'pin', spoken: 'pin', choices: ['ban', 'pin', 'lam', 'pan'] },
+          { target: 'pan', spoken: 'pan', choices: ['dom', 'lam', 'pan', 'pin'] },
+          { target: 'dom', spoken: 'dom', choices: ['pin', 'dom', 'ban', 'lam'] },
+        ],
+        buildWords: [
+          {
+            word: 'lampu',
+            syllables: ['lam', 'pu'],
+            distractors: ['pin', 'da'],
+            emoji: '💡',
+            fact: 'Matikan lampu di siang hari supaya kita ikut hemat energi!',
+            stickerId: 'panda',
+          },
+          {
+            word: 'pintu',
+            syllables: ['pin', 'tu'],
+            distractors: ['lam', 'da'],
+            emoji: '🚪',
+            fact: 'Ketuk pintu pelan dan ucapkan salam sebelum masuk ruangan!',
+            stickerId: 'panda',
+          },
+          {
+            word: 'panda',
+            syllables: ['pan', 'da'],
+            distractors: ['lam', 'tu'],
+            emoji: '🐼',
+            fact: 'Panda berbulu hitam putih dan makanan favoritnya adalah bambu!',
+            stickerId: 'panda',
+          },
+        ],
+      },
+      {
+        id: '3.4',
+        islandId: 'pulau-3',
+        islandNumber: 3,
+        title: 'Bunyi Sengau (ng & ny)',
+        shortLabel: 'bu-nga, si-nga, pe-la-ngi',
+        icon: '🌈',
+        introText:
+          'Lihat langit ada pelangi! Dua huruf ng dan ny bergabung menjadi satu bunyi baru yang seru. Yuk kenalan dengan nga, ngi, dan nya!',
+        offlineTip:
+          'Ucapkan bunyi "ng" bersama anak seperti suara lonceng: ting... tong... bu-NGA!',
+        rewardSticker: 'pelangi',
+        type: 'syllables',
+        syllableFamily: {
+          consonant: 'ng',
+          vowels: ['a', 'i', 'u', 'e', 'o'],
+          prompt: 'Sentuh setiap kotak untuk mendengar bunyi sengau ng dan ny!',
+          combos: [
+            { text: 'nga', spoken: 'nga', label: 'ng + a' },
+            { text: 'ngi', spoken: 'ngi', label: 'ng + i' },
+            { text: 'cing', spoken: 'cing', label: 'ci + ng' },
+            { text: 'nyu', spoken: 'nyu', label: 'ny + u' },
+            { text: 'nyi', spoken: 'nyi', label: 'ny + i' },
+          ],
+        },
+        bubbleRounds: [
+          { target: 'nga', spoken: 'nga', choices: ['nga', 'ngi', 'cing', 'nyu'] },
+          { target: 'ngi', spoken: 'ngi', choices: ['nyi', 'ngi', 'nga', 'cing'] },
+          { target: 'cing', spoken: 'cing', choices: ['nyu', 'nga', 'cing', 'ngi'] },
+          { target: 'nyu', spoken: 'nyu', choices: ['ngi', 'nyu', 'nyi', 'nga'] },
+        ],
+        buildWords: [
+          {
+            word: 'bunga',
+            syllables: ['bu', 'nga'],
+            distractors: ['ngi', 'nyu'],
+            emoji: '🌸',
+            fact: 'Bunga warna-warni mengundang kupu-kupu dan lebah!',
+            stickerId: 'pelangi',
+          },
+          {
+            word: 'singa',
+            syllables: ['si', 'nga'],
+            distractors: ['cing', 'nyi'],
+            emoji: '🦁',
+            fact: 'Singa jantan punya surai lebat di sekitar kepalanya!',
+            stickerId: 'pelangi',
+          },
+          {
+            word: 'pelangi',
+            syllables: ['pe', 'la', 'ngi'],
+            distractors: ['nga', 'nyu'],
+            emoji: '🌈',
+            fact: 'Pelangi muncul saat cahaya matahari bertemu rintik air hujan!',
+            stickerId: 'pelangi',
+          },
+        ],
+      },
+      {
+        id: '3.5',
+        islandId: 'pulau-3',
+        islandNumber: 3,
+        title: 'Diftong & Ekosistem',
+        shortLabel: 'pan-tai, pu-lau, tu-pai',
+        icon: '🏖️',
+        introText:
+          'Bab terakhir Pulau 3! Yuk jalan-jalan ke pantai dan pulau sambil melafalkan bunyi diftong ai dan au yang mengalir halus!',
+        offlineTip:
+          'Ajak anak melafalkan diftong mengalir: ai (pan-tai, tu-pai) dan au (pu-lau, ker-bau).',
+        rewardSticker: 'pantai',
+        type: 'syllables',
+        syllableFamily: {
+          consonant: 'ai/au',
+          vowels: ['ai', 'au'],
+          prompt: 'Sentuh setiap suku kata diftong ai dan au untuk mendengar bunyinya yang mengalir!',
+          combos: [
+            { text: 'tai', spoken: 'tai', label: 't + ai' },
+            { text: 'pai', spoken: 'pai', label: 'p + ai' },
+            { text: 'lau', spoken: 'lau', label: 'l + au' },
+            { text: 'mau', spoken: 'mau', label: 'm + au' },
+            { text: 'bau', spoken: 'bau', label: 'b + au' },
+          ],
+        },
+        bubbleRounds: [
+          { target: 'tai', spoken: 'tai', choices: ['tai', 'lau', 'pai', 'mau'] },
+          { target: 'lau', spoken: 'lau', choices: ['bau', 'lau', 'tai', 'pai'] },
+          { target: 'pai', spoken: 'pai', choices: ['mau', 'tai', 'pai', 'lau'] },
+          { target: 'mau', spoken: 'mau', choices: ['lau', 'mau', 'bau', 'tai'] },
+        ],
+        buildWords: [
+          {
+            word: 'pantai',
+            syllables: ['pan', 'tai'],
+            distractors: ['lau', 'mau'],
+            emoji: '🏖️',
+            fact: 'Pantai punya pasir lembut dan ombak laut yang sejuk!',
+            stickerId: 'pantai',
+          },
+          {
+            word: 'pulau',
+            syllables: ['pu', 'lau'],
+            distractors: ['tai', 'pai'],
+            emoji: '🏝️',
+            fact: 'Indonesia adalah negara kepulauan dengan ribuan pulau indah!',
+            stickerId: 'pantai',
+          },
+          {
+            word: 'tupai',
+            syllables: ['tu', 'pai'],
+            distractors: ['lau', 'bau'],
+            emoji: '🐿️',
+            fact: 'Tupai lincah memanjat pohon dan suka menyimpan biji-bijian!',
+            stickerId: 'pantai',
+          },
+        ],
+      },
+    ],
+  },
+
+  /* ===================== PULAU 4 (4 BAB: 4.1 – 4.4) ===================== */
+  {
+    id: 'pulau-4',
+    number: 4,
+    title: 'Pulau 4: Kalimat, Tanda Baca & Cerita',
+    shortTitle: 'Kalimat & Cerita',
+    subtitle: 'Usia 6–7 Tahun • Kelancaran, Intonasi & Pemahaman',
+    ageRange: '6-7',
+    themeColor: '#8B5CF6',
+    lessons: [
+      {
+        id: '4.1',
+        islandId: 'pulau-4',
+        islandNumber: 4,
+        title: 'Kalimat Pendek',
+        shortLabel: 'S-P-O (3 Kata)',
+        icon: '🐱',
+        introText:
+          'Selamat datang di Pulau 4, pulau para pembaca hebat! Yuk rangkai tiga kata menjadi kalimat pendek yang mudah dipahami!',
+        offlineTip:
+          'Setelah anak membaca 1 kalimat pendek, tanya ringan: "Siapa yang ada di kalimat itu dan sedang apa?"',
+        rewardSticker: 'kucing',
+        type: 'syllables',
+        syllableFamily: {
+          consonant: 'S-P-O',
+          vowels: [],
+          prompt: 'Sentuh setiap kata pembentuk kalimat untuk mendengar cara membacanya dengan lancar!',
+          combos: [
+            { text: 'Ibu', spoken: 'Ibu', label: 'Siapa' },
+            { text: 'beli', spoken: 'beli', label: 'Melakukan' },
+            { text: 'apel.', spoken: 'apel', label: 'Apa' },
+            { text: 'Kucing', spoken: 'Kucing', label: 'Siapa' },
+            { text: 'minum', spoken: 'minum', label: 'Melakukan' },
+          ],
+        },
+        bubbleRounds: [
+          { target: 'Ibu', spoken: 'Ibu', choices: ['Ibu', 'beli', 'minum', 'susu.'] },
+          { target: 'beli', spoken: 'beli', choices: ['apel.', 'beli', 'Kucing', 'minum'] },
+          { target: 'Kucing', spoken: 'Kucing', choices: ['Ibu', 'susu.', 'Kucing', 'beli'] },
+          { target: 'minum', spoken: 'minum', choices: ['minum', 'apel.', 'Ibu', 'beli'] },
+        ],
+        buildWords: [
+          {
+            word: 'Ibu beli apel.',
+            syllables: ['Ibu', 'beli', 'apel.'],
+            distractors: ['minum'],
+            emoji: '🍎',
+            fact: 'Kalimat pendek terdiri dari pelaku, kegiatan, dan benda yang jelas!',
+            stickerId: 'apel',
+          },
+          {
+            word: 'Kucing minum susu.',
+            syllables: ['Kucing', 'minum', 'susu.'],
+            distractors: ['beli'],
+            emoji: '🐱',
+            fact: 'Membaca satu kalimat utuh membantu kita memahami maknanya!',
+            stickerId: 'kucing',
+          },
+        ],
+      },
+      {
+        id: '4.2',
+        islandId: 'pulau-4',
+        islandNumber: 4,
+        title: 'Imbuhan & Tempat',
+        shortLabel: 'me-, ber-, di-',
+        icon: '⭐',
+        introText:
+          'Sekarang kita tambahkan kata kerja berimbuhan dan kata tempat seperti bermain dan di sungai agar kalimatmu makin hidup!',
+        offlineTip:
+          'Minta anak membuat 1 kalimat seru tentang kegiatannya hari ini memakai kata "bermain" atau "membaca".',
+        rewardSticker: 'bintang',
+        type: 'syllables',
+        syllableFamily: {
+          consonant: 'ber/di',
+          vowels: [],
+          prompt: 'Sentuh setiap kata berimbuhan dan keterangan tempat berikut!',
+          combos: [
+            { text: 'bermain', spoken: 'bermain', label: 'ber + main' },
+            { text: 'membaca', spoken: 'membaca', label: 'mem + baca' },
+            { text: 'di sungai.', spoken: 'di sungai', label: 'Tempat' },
+            { text: 'Tutu', spoken: 'Tutu', label: 'Siapa' },
+            { text: 'Gajah', spoken: 'Gajah', label: 'Siapa' },
+          ],
+        },
+        bubbleRounds: [
+          { target: 'bermain', spoken: 'bermain', choices: ['bermain', 'membaca', 'Tutu', 'Gajah'] },
+          { target: 'membaca', spoken: 'membaca', choices: ['bola.', 'membaca', 'bermain', 'di sungai.'] },
+          { target: 'di sungai.', spoken: 'di sungai', choices: ['Tutu', 'di sungai.', 'bermain', 'Gajah'] },
+        ],
+        buildWords: [
+          {
+            word: 'Tutu bermain bola.',
+            syllables: ['Tutu', 'bermain', 'bola.'],
+            distractors: ['membaca'],
+            emoji: '⚽',
+            fact: 'Imbuhan "ber-" menceritakan kegiatan yang sedang dilakukan!',
+            stickerId: 'bintang',
+          },
+          {
+            word: 'Gajah minum di sungai.',
+            syllables: ['Gajah', 'minum', 'di sungai.'],
+            distractors: ['bola.'],
+            emoji: '🐘',
+            fact: 'Kata "di sungai" memberi tahu di mana kegiatan berlangsung!',
+            stickerId: 'gajah',
+          },
+        ],
+      },
+      {
+        id: '4.3',
+        islandId: 'pulau-4',
+        islandNumber: 4,
+        title: 'Tanda Baca & Intonasi',
+        shortLabel: 'Titik (.) Tanya (?) Seru (!)',
+        icon: '❓',
+        introText:
+          'Tanda baca membuat cerita jadi seru saat dibaca keras! Yuk bedakan tanda titik, tanda tanya, dan tanda seru bersama Tutu!',
+        offlineTip:
+          'Main ekspresi suara bersama anak: nada naik untuk tanda tanya (?) dan ceria untuk tanda seru (!).',
+        rewardSticker: 'pelangi',
+        type: 'syllables',
+        syllableFamily: {
+          consonant: '. ? !',
+          vowels: [],
+          prompt: 'Sentuh setiap kata dan tanda baca untuk mendengar intonasi yang tepat!',
+          combos: [
+            { text: 'Di mana', spoken: 'Di mana', label: 'Kata Tanya' },
+            { text: 'Tutu?', spoken: 'Tutu?', label: 'Tanda Tanya (?)' },
+            { text: 'Wah,', spoken: 'Wah', label: 'Seruan' },
+            { text: 'indah!', spoken: 'indah!', label: 'Tanda Seru (!)' },
+            { text: 'pelangi', spoken: 'pelangi', label: 'Benda' },
+          ],
+        },
+        bubbleRounds: [
+          { target: 'Di mana', spoken: 'Di mana', choices: ['Di mana', 'Wah,', 'indah!', 'Tutu?'] },
+          { target: 'Tutu?', spoken: 'Tutu?', choices: ['pelangi', 'Tutu?', 'Wah,', 'indah!'] },
+          { target: 'indah!', spoken: 'indah!', choices: ['Di mana', 'Tutu?', 'indah!', 'pelangi'] },
+        ],
+        buildWords: [
+          {
+            word: 'Di mana bola Tutu?',
+            syllables: ['Di mana', 'bola', 'Tutu?'],
+            distractors: ['Wah,'],
+            emoji: '❓',
+            fact: 'Tanda tanya (?) dibaca dengan nada sedikit naik di akhir kalimat!',
+            stickerId: 'pelangi',
+          },
+          {
+            word: 'Wah, pelangi indah!',
+            syllables: ['Wah,', 'pelangi', 'indah!'],
+            distractors: ['Di mana'],
+            emoji: '🌈',
+            fact: 'Tanda seru (!) menunjukkan rasa kagum atau semangat!',
+            stickerId: 'pelangi',
+          },
+        ],
+      },
+      {
+        id: '4.4',
+        islandId: 'pulau-4',
+        islandNumber: 4,
+        title: 'Cerita & Budi Pekerti',
+        shortLabel: 'Paham Alur & Berbagi',
+        icon: '📖',
+        introText:
+          'Selamat! Kamu tiba di bab puncak Pulau 4! Yuk rangkai kalimat penuh pesan baik lalu lanjut membaca koleksi Buku Cerita Tutu!',
+        offlineTip:
+          'Bacalah 1 buku cerita bersama anak sebelum tidur lalu diskusikan pesan baik dari ceritanya.',
+        rewardSticker: 'kue',
+        type: 'syllables',
+        syllableFamily: {
+          consonant: '📖',
+          vowels: [],
+          prompt: 'Sentuh setiap kata pesan baik berikut sebelum merakit kalimat ceritanya!',
+          combos: [
+            { text: 'berbagi', spoken: 'berbagi', label: 'Kebaikan' },
+            { text: 'kue.', spoken: 'kue', label: 'Benda' },
+            { text: 'Ayo', spoken: 'Ayo', label: 'Ajakan' },
+            { text: 'cuci', spoken: 'cuci', label: 'Kebersihan' },
+            { text: 'tangan!', spoken: 'tangan!', label: 'Tanda Seru' },
+          ],
+        },
+        bubbleRounds: [
+          { target: 'berbagi', spoken: 'berbagi', choices: ['berbagi', 'cuci', 'Ayo', 'kue.'] },
+          { target: 'Ayo', spoken: 'Ayo', choices: ['tangan!', 'Ayo', 'berbagi', 'kue.'] },
+          { target: 'tangan!', spoken: 'tangan!', choices: ['cuci', 'berbagi', 'tangan!', 'Ayo'] },
+        ],
+        buildWords: [
+          {
+            word: 'Tutu berbagi kue.',
+            syllables: ['Tutu', 'berbagi', 'kue.'],
+            distractors: ['cuci'],
+            emoji: '🧁',
+            fact: 'Berbagi membuat teman senang dan persahabatan makin hangat!',
+            stickerId: 'kue',
+          },
+          {
+            word: 'Ayo cuci tangan!',
+            syllables: ['Ayo', 'cuci', 'tangan!'],
+            distractors: ['berbagi'],
+            emoji: '🧼',
+            fact: 'Mencuci tangan pakai sabun menjaga tubuh tetap bersih dan sehat!',
+            stickerId: 'bintang',
+          },
+        ],
+      },
     ],
   },
 ];
@@ -523,79 +1511,283 @@ export const PLACEMENT_QUESTIONS: PlacementQuestion[] = [
     ],
   },
   {
-    levelTarget: 'pulau-2-adv',
-    prompt: 'Mana kata su-su?',
-    spoken: 'Satu lagi ya! Mana tulisan su su?',
-    target: 'su-su',
+    levelTarget: 'pulau-3',
+    prompt: 'Mana kata pe-la-ngi?',
+    spoken: 'Satu lagi ya! Mana tulisan pe la ngi?',
+    target: 'pe-la-ngi',
     options: [
-      { value: 'su-su', display: 'su-su' },
-      { value: 'bu-ku', display: 'bu-ku' },
-      { value: 'to-pi', display: 'to-pi' },
+      { value: 'pan-tai', display: 'pan-tai' },
+      { value: 'pe-la-ngi', display: 'pe-la-ngi' },
+      { value: 'bu-lan', display: 'bu-lan' },
     ],
   },
 ];
 
-export const STORY_BOOK: StoryBook = {
-  id: 'cerita-tutu-susu',
-  title: 'Tutu Berbagi Susu & Kue',
-  subtitle: 'Cerita Interaktif • Pulau 2',
-  rewardSticker: 'kue',
-  pages: [
-    {
-      bg: 'linear-gradient(180deg, #FEF08A 0%, #DCFCE7 100%)',
-      sceneItems: [
-        { emoji: '☀️', label: 'Matahari pagi bersinar hangat di Pulau Kata!', x: 18, y: 20, size: 58 },
-        { emoji: '🐢', label: 'Halo! Aku Tutu, yuk baca cerita bersama!', x: 48, y: 50, size: 78 },
-        { emoji: '🥛', label: 'Susu segar hangat dari peternakan!', x: 76, y: 56, size: 58 },
-      ],
-      words: [
-        { text: 'Pagi', syllables: 'pa - gi' },
-        { text: 'ini', syllables: 'i - ni' },
-        { text: 'Tutu', syllables: 'tu - tu' },
-        { text: 'bawa', syllables: 'ba - wa' },
-        { text: 'susu.', syllables: 'su - su' },
-      ],
-    },
-    {
-      bg: 'linear-gradient(180deg, #BAE6FD 0%, #BBF7D0 100%)',
-      sceneItems: [
-        { emoji: '🐄', label: 'Moo! Sapi menyapa Tutu dengan ceria di taman.', x: 24, y: 50, size: 78 },
-        { emoji: '⚽', label: 'Boing! Bola memantul di atas rumput hijau.', x: 54, y: 62, size: 58 },
-        { emoji: '🧁', label: 'Kue manis buatan Tutu untuk dibagi bersama!', x: 78, y: 48, size: 62 },
-      ],
-      words: [
-        { text: 'Sapi', syllables: 'sa - pi' },
-        { text: 'suka', syllables: 'su - ka' },
-        { text: 'main', syllables: 'ma - in' },
-        { text: 'bola', syllables: 'bo - la' },
-        { text: 'dan', syllables: 'dan' },
-        { text: 'kue.', syllables: 'ku - e' },
-      ],
-    },
-    {
-      bg: 'linear-gradient(180deg, #FBCFE8 0%, #DCFCE7 100%)',
-      sceneItems: [
-        { emoji: '🐢', label: 'Tutu senang sekali bisa berbagi!', x: 34, y: 52, size: 76 },
-        { emoji: '🧁', label: 'Nyam nyam, terima kasih Tutu!', x: 52, y: 60, size: 54 },
-        { emoji: '🐄', label: 'Moo! Berbagi dengan teman bikin hati gembira!', x: 70, y: 50, size: 76 },
-      ],
-      words: [
-        { text: 'Tutu', syllables: 'tu - tu' },
-        { text: 'dan', syllables: 'dan' },
-        { text: 'Sapi', syllables: 'sa - pi' },
-        { text: 'hati', syllables: 'ha - ti' },
-        { text: 'ceria!', syllables: 'ce - ri - a' },
-      ],
-    },
-  ],
-  quiz: {
-    question: 'Tadi Tutu membawa minuman apa untuk Sapi?',
-    spoken: 'Hebat! Sekarang tebak ya: tadi Tutu membawa minuman apa untuk Sapi?',
-    correct: 'susu',
-    options: [
-      { id: 'susu', emoji: '🥛', label: 'Susu' },
-      { id: 'bola', emoji: '⚽', label: 'Bola' },
-      { id: 'topi', emoji: '👒', label: 'Topi' },
+/**
+ * Offline-first mirror of `packages/curriculum/stories.json`.
+ * At runtime, `/story` fetches live from `GET /api/v1/curriculum/stories` and falls back here seamlessly.
+ */
+export const STORY_BOOKS: StoryBook[] = [
+  {
+    id: 'cerita-tutu-susu',
+    islandNumber: 2,
+    coverEmoji: '🥛',
+    title: 'Tutu Berbagi Susu & Kue',
+    subtitle: 'Cerita Interaktif • Pulau 2 (Suku Kata Terbuka)',
+    rewardSticker: 'kue',
+    pages: [
+      {
+        bg: 'linear-gradient(180deg, #FEF08A 0%, #DCFCE7 100%)',
+        sceneItems: [
+          { emoji: '☀️', label: 'Matahari pagi bersinar hangat di Pulau Kata!', x: 18, y: 20, size: 58 },
+          { emoji: '🐢', label: 'Halo! Aku Tutu, yuk baca cerita bersama!', x: 48, y: 50, size: 78 },
+          { emoji: '🥛', label: 'Susu segar hangat dari peternakan!', x: 76, y: 56, size: 58 },
+        ],
+        words: [
+          { text: 'Pagi', syllables: 'pa - gi' },
+          { text: 'ini', syllables: 'i - ni' },
+          { text: 'Tutu', syllables: 'tu - tu' },
+          { text: 'bawa', syllables: 'ba - wa' },
+          { text: 'susu.', syllables: 'su - su' },
+        ],
+      },
+      {
+        bg: 'linear-gradient(180deg, #BAE6FD 0%, #BBF7D0 100%)',
+        sceneItems: [
+          { emoji: '🐄', label: 'Moo! Sapi menyapa Tutu dengan ceria di taman.', x: 24, y: 50, size: 78 },
+          { emoji: '⚽', label: 'Boing! Bola memantul di atas rumput hijau.', x: 54, y: 62, size: 58 },
+          { emoji: '🧁', label: 'Kue manis buatan Tutu untuk dibagi bersama!', x: 78, y: 48, size: 62 },
+        ],
+        words: [
+          { text: 'Sapi', syllables: 'sa - pi' },
+          { text: 'suka', syllables: 'su - ka' },
+          { text: 'main', syllables: 'ma - in' },
+          { text: 'bola', syllables: 'bo - la' },
+          { text: 'dan', syllables: 'dan' },
+          { text: 'kue.', syllables: 'ku - e' },
+        ],
+      },
+      {
+        bg: 'linear-gradient(180deg, #FBCFE8 0%, #DCFCE7 100%)',
+        sceneItems: [
+          { emoji: '🐢', label: 'Tutu senang sekali bisa berbagi!', x: 34, y: 52, size: 76 },
+          { emoji: '🧁', label: 'Nyam nyam, terima kasih Tutu!', x: 52, y: 60, size: 54 },
+          { emoji: '🐄', label: 'Moo! Berbagi dengan teman bikin hati gembira!', x: 70, y: 50, size: 76 },
+        ],
+        words: [
+          { text: 'Tutu', syllables: 'tu - tu' },
+          { text: 'dan', syllables: 'dan' },
+          { text: 'Sapi', syllables: 'sa - pi' },
+          { text: 'hati', syllables: 'ha - ti' },
+          { text: 'ceria!', syllables: 'ce - ri - a' },
+        ],
+      },
     ],
+    quiz: {
+      question: 'Tadi Tutu membawa minuman apa untuk Sapi?',
+      spoken: 'Hebat! Sekarang tebak ya: tadi Tutu membawa minuman apa untuk Sapi?',
+      correct: 'susu',
+      options: [
+        { id: 'susu', emoji: '🥛', label: 'Susu' },
+        { id: 'bola', emoji: '⚽', label: 'Bola' },
+        { id: 'topi', emoji: '👒', label: 'Topi' },
+      ],
+    },
   },
-};
+  {
+    id: 'cerita-cuci-tangan',
+    islandNumber: 3,
+    coverEmoji: '🧼',
+    title: 'Ayo Cuci Tangan!',
+    subtitle: 'Cerita Interaktif • Pulau 3 (Kebersihan & Kebiasaan Baik)',
+    rewardSticker: 'roti',
+    pages: [
+      {
+        bg: 'linear-gradient(180deg, #DBEAFE 0%, #DCFCE7 100%)',
+        sceneItems: [
+          { emoji: '⚽', label: 'Habis main bola di taman, tangan penuh debu!', x: 24, y: 58, size: 60 },
+          { emoji: '🐢', label: 'Ayo kita cuci tangan dulu sebelum makan roti!', x: 52, y: 50, size: 78 },
+          { emoji: '🐼', label: 'Panda ikut antre cuci tangan pakai sabun!', x: 78, y: 54, size: 68 },
+        ],
+        words: [
+          { text: 'Habis', syllables: 'ha - bis' },
+          { text: 'main', syllables: 'ma - in' },
+          { text: 'bola,', syllables: 'bo - la' },
+          { text: 'tangan', syllables: 'ta - ngan' },
+          { text: 'kotor.', syllables: 'ko - tor' },
+        ],
+      },
+      {
+        bg: 'linear-gradient(180deg, #BAE6FD 0%, #E0F2FE 100%)',
+        sceneItems: [
+          { emoji: '💧', label: 'Air mengalir jernih membilas busa sabun!', x: 28, y: 40, size: 62 },
+          { emoji: '🧼', label: 'Gosok telapak tangan dan sela jari sampai bersih!', x: 52, y: 56, size: 70 },
+          { emoji: '✨', label: 'Kuman pergi, tangan wangi dan bersih!', x: 76, y: 42, size: 62 },
+        ],
+        words: [
+          { text: 'Tutu', syllables: 'tu - tu' },
+          { text: 'cuci', syllables: 'cu - ci' },
+          { text: 'tangan', syllables: 'ta - ngan' },
+          { text: 'pakai', syllables: 'pa - kai' },
+          { text: 'sabun.', syllables: 'sa - bun' },
+        ],
+      },
+      {
+        bg: 'linear-gradient(180deg, #FEF3C7 0%, #DCFCE7 100%)',
+        sceneItems: [
+          { emoji: '🍞', label: 'Roti keju hangat siap disantap bersama!', x: 32, y: 56, size: 64 },
+          { emoji: '🐢', label: 'Tangan bersih bikin perut selalu sehat!', x: 56, y: 50, size: 76 },
+          { emoji: '🐼', label: 'Nyam nyam, enak sekali!', x: 78, y: 54, size: 68 },
+        ],
+        words: [
+          { text: 'Tangan', syllables: 'ta - ngan' },
+          { text: 'bersih,', syllables: 'ber - sih' },
+          { text: 'ayo', syllables: 'a - yo' },
+          { text: 'makan', syllables: 'ma - kan' },
+          { text: 'roti!', syllables: 'ro - ti' },
+        ],
+      },
+    ],
+    quiz: {
+      question: 'Sebelum makan roti, apa yang dipakai Tutu untuk mencuci tangan?',
+      spoken: 'Hebat! Sebelum makan roti, apa yang dipakai Tutu untuk mencuci tangan?',
+      correct: 'sabun',
+      options: [
+        { id: 'sabun', emoji: '🧼', label: 'Sabun' },
+        { id: 'sepeda', emoji: '🚲', label: 'Sepeda' },
+        { id: 'buku', emoji: '📘', label: 'Buku' },
+      ],
+    },
+  },
+  {
+    id: 'cerita-pelangi-pantai',
+    islandNumber: 3,
+    coverEmoji: '🌈',
+    title: 'Pelangi di Pantai Pulau Kata',
+    subtitle: 'Cerita Interaktif • Pulau 3 (Sengau ng & Diftong)',
+    rewardSticker: 'pelangi',
+    pages: [
+      {
+        bg: 'linear-gradient(180deg, #CBD5E1 0%, #BAE6FD 100%)',
+        sceneItems: [
+          { emoji: '☁️', label: 'Awan menurunkan hujan rintik-rintik di pantai!', x: 26, y: 24, size: 68 },
+          { emoji: '🌴', label: 'Pohon kelapa bergoyang ditiup angin pantai.', x: 74, y: 48, size: 72 },
+          { emoji: '🐢', label: 'Tutu berteduh sambil melihat ombak laut.', x: 48, y: 60, size: 74 },
+        ],
+        words: [
+          { text: 'Hujan', syllables: 'hu - jan' },
+          { text: 'turun', syllables: 'tu - run' },
+          { text: 'di', syllables: 'di' },
+          { text: 'pantai', syllables: 'pan - tai' },
+          { text: 'pulau.', syllables: 'pu - lau' },
+        ],
+      },
+      {
+        bg: 'linear-gradient(180deg, #BAE6FD 0%, #FEF08A 100%)',
+        sceneItems: [
+          { emoji: '☀️', label: 'Matahari muncul kembali dengan cerah!', x: 20, y: 22, size: 62 },
+          { emoji: '🌈', label: 'Wah! Pelangi tujuh warna melengkung indah!', x: 54, y: 36, size: 88 },
+          { emoji: '🐸', label: 'Krok! Katak ikut melompat kagum melihat pelangi.', x: 76, y: 64, size: 60 },
+        ],
+        words: [
+          { text: 'Wah,', syllables: 'wah' },
+          { text: 'pelangi', syllables: 'pe - la - ngi' },
+          { text: 'muncul', syllables: 'mun - cul' },
+          { text: 'sangat', syllables: 'sa - ngat' },
+          { text: 'indah!', syllables: 'in - dah' },
+        ],
+      },
+      {
+        bg: 'linear-gradient(180deg, #E0F2FE 0%, #DCFCE7 100%)',
+        sceneItems: [
+          { emoji: '🌸', label: 'Bunga di tepi pantai mekar segar sesudah hujan!', x: 26, y: 62, size: 58 },
+          { emoji: '🐢', label: 'Tutu bersyukur melihat alam yang indah!', x: 52, y: 54, size: 76 },
+          { emoji: '🌈', label: 'Pelangi punya warna merah, jingga, kuning, hijau, biru!', x: 76, y: 32, size: 68 },
+        ],
+        words: [
+          { text: 'Tutu', syllables: 'tu - tu' },
+          { text: 'dan', syllables: 'dan' },
+          { text: 'Katak', syllables: 'ka - tak' },
+          { text: 'sangat', syllables: 'sa - ngat' },
+          { text: 'senang!', syllables: 'se - nang' },
+        ],
+      },
+    ],
+    quiz: {
+      question: 'Apa yang muncul indah di langit pantai setelah hujan reda?',
+      spoken: 'Keren! Apa yang muncul indah di langit pantai setelah hujan reda?',
+      correct: 'pelangi',
+      options: [
+        { id: 'pelangi', emoji: '🌈', label: 'Pelangi' },
+        { id: 'ember', emoji: '🪣', label: 'Ember' },
+        { id: 'lampu', emoji: '💡', label: 'Lampu' },
+      ],
+    },
+  },
+  {
+    id: 'cerita-kebun-tutu',
+    islandNumber: 4,
+    coverEmoji: '🐘',
+    title: 'Petualangan ke Kebun Gajah',
+    subtitle: 'Cerita Interaktif • Pulau 4 (Kalimat & Tanda Baca)',
+    rewardSticker: 'bintang',
+    pages: [
+      {
+        bg: 'linear-gradient(180deg, #DCFCE7 0%, #FEF9C3 100%)',
+        sceneItems: [
+          { emoji: '🐘', label: 'Gajah besar sedang menyiram kebun apel dengan belalainya!', x: 30, y: 50, size: 84 },
+          { emoji: '🍎', label: 'Buah apel merah siap dipetik di kebun!', x: 62, y: 42, size: 58 },
+          { emoji: '🐢', label: 'Halo Gajah! Boleh Tutu bantu memetik buah?', x: 76, y: 60, size: 70 },
+        ],
+        words: [
+          { text: 'Gajah', syllables: 'ga - jah' },
+          { text: 'besar', syllables: 'be - sar' },
+          { text: 'menyiram', syllables: 'me - nyi - ram' },
+          { text: 'kebun', syllables: 'ke - bun' },
+          { text: 'apel.', syllables: 'a - pel' },
+        ],
+      },
+      {
+        bg: 'linear-gradient(180deg, #BAE6FD 0%, #DCFCE7 100%)',
+        sceneItems: [
+          { emoji: '🚲', label: 'Tutu membawa keranjang apel dengan sepeda!', x: 32, y: 58, size: 68 },
+          { emoji: '🦓', label: 'Zebra bertanya: Di mana keranjang buah kita?', x: 68, y: 50, size: 76 },
+        ],
+        words: [
+          { text: 'Di mana', syllables: 'di ma - na' },
+          { text: 'keranjang', syllables: 'ke - ran - jang' },
+          { text: 'apel', syllables: 'a - pel' },
+          { text: 'merah', syllables: 'me - rah' },
+          { text: 'itu?', syllables: 'i - tu' },
+        ],
+      },
+      {
+        bg: 'linear-gradient(180deg, #FDE68A 0%, #BBF7D0 100%)',
+        sceneItems: [
+          { emoji: '🐘', label: 'Terima kasih Tutu dan Zebra sudah membantu!', x: 28, y: 50, size: 80 },
+          { emoji: '⭐', label: 'Bekerja sama membuat pekerjaan cepat selesai!', x: 54, y: 28, size: 62 },
+          { emoji: '🐢', label: 'Hore! Bekerja sama itu seru sekali!', x: 74, y: 58, size: 72 },
+        ],
+        words: [
+          { text: 'Wah,', syllables: 'wah' },
+          { text: 'bekerja', syllables: 'be - ker - ja' },
+          { text: 'sama', syllables: 'sa - ma' },
+          { text: 'sungguh', syllables: 'sung - guh' },
+          { text: 'seru!', syllables: 'se - ru' },
+        ],
+      },
+    ],
+    quiz: {
+      question: 'Siapa yang menyiram kebun apel dengan belalainya?',
+      spoken: 'Luar biasa! Siapa yang menyiram kebun apel dengan belalainya?',
+      correct: 'gajah',
+      options: [
+        { id: 'gajah', emoji: '🐘', label: 'Gajah' },
+        { id: 'ikan', emoji: '🐠', label: 'Ikan' },
+        { id: 'kuda', emoji: '🐴', label: 'Kuda' },
+      ],
+    },
+  },
+];
+
+export const STORY_BOOK: StoryBook = STORY_BOOKS[0];
