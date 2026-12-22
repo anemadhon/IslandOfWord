@@ -42,7 +42,7 @@ export function OnboardingView({ initialStep = 'welcome', onDone }: OnboardingVi
 
   const finishWithIsland = (islandId: string, speakLine: string) => {
     const cleanName = name.trim() || 'Penjelajah';
-    completeOnboarding({ name: cleanName, avatarId, ageRange }, islandId);
+    completeOnboarding({ name: cleanName, avatarId, ageRange, gender: 'girl' }, islandId);
     sound.speak(speakLine.replace('{name}', cleanName));
     onDone?.();
   };

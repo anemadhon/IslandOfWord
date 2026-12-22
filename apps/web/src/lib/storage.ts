@@ -1,13 +1,21 @@
-// Offline-first state persistence + full REST sync with Rust Axum API (JSON file store)
+// Offline-first state persistence + full REST sync with Rust Axum API
+// and federated shared child profiles / TV QR device pairing (edtech-identity-service :8786)
 import { ISLANDS } from './curriculum';
 
 export const STORAGE_KEY = 'island_of_word_state_v1';
+
+export type ChildGender = 'boy' | 'girl';
+export type UiLocale = 'id' | 'en';
+export type AudioMode = 'id' | 'en' | 'bilingual';
 
 export interface ChildProfile {
   remoteId?: string;
   name: string;
   avatarId: string;
   ageRange: '3-4' | '4-5' | '5-6' | '6-7';
+  gender: ChildGender;
+  uiLocale?: UiLocale;
+  audioMode?: AudioMode;
 }
 
 export interface PlacedSticker {
@@ -49,6 +57,11 @@ export interface ApiProfileResponse {
   name: string;
   avatar_id: string;
   age_range: ChildProfile['ageRange'];
+  age_years?: number;
+  gender?: ChildGender | string;
+  ui_locale?: UiLocale | string;
+  audio_mode?: AudioMode | string;
+  profile_completed?: boolean;
   active_island: string;
   screen_time_limit_min: number;
   completed_lessons: Record<string, number>;
@@ -70,12 +83,42 @@ export interface ApiParentReportResponse {
   child_id: string;
   name: string;
   age_range: string;
+  gender?: string;
   completed_count: number;
   total_stars: number;
   unlocked_stickers_count: number;
   screen_time_limit_min: number;
   mastery: ApiMasterySummary;
   offline_tip: string;
+}
+
+export interface DeviceCodeData {
+  device_code: string;
+  user_code: string;
+  verification_uri: string;
+  verification_uri_complete: string;
+  expires_in: number;
+  interval_seconds: number;
+}
+
+export interface DeviceApproveResponse {
+  approved: boolean;
+  device_name: string;
+}
+
+export interface DeviceTokenResponse {
+  access_token: string;
+  refresh_token: string;
+  expires_in: number;
+  parent: {
+    id: string;
+    email: string;
+    preferred_locale: string;
+  };
+}
+
+export function normalizeGender(raw?: string): ChildGender {
+  return raw?.toLowerCase() === 'boy' ? 'boy' : 'girl';
 }
 
 export function createDefaultState(): AppState {
@@ -86,6 +129,9 @@ export function createDefaultState(): AppState {
       name: '',
       avatarId: 'turtle',
       ageRange: '4-5',
+      gender: 'girl',
+      uiLocale: 'id',
+      audioMode: 'id',
     },
     activeIslandId: 'pulau-1',
     completedLessons: {},
@@ -120,7 +166,11 @@ export function loadLocalState(): AppState {
       ...base,
       ...parsed,
       profileSet: inferredProfileSet,
-      profile: { ...base.profile, ...(parsed.profile || {}) },
+      profile: {
+        ...base.profile,
+        ...(parsed.profile || {}),
+        gender: normalizeGender(parsed.profile?.gender),
+      },
       mastery: {
         good: parsed.mastery?.good || [],
         practice: parsed.mastery?.practice || [],
@@ -159,6 +209,12 @@ export function apiProfileToAppState(remote: ApiProfileResponse, current: AppSta
   for (const [lessonId, stars] of Object.entries(remote.completed_lessons || {})) {
     completedLessons[lessonId] = { stars };
   }
+  const validRange = (['3-4', '4-5', '5-6', '6-7'] as const).includes(
+    remote.age_range as ChildProfile['ageRange']
+  )
+    ? (remote.age_range as ChildProfile['ageRange'])
+    : '4-5';
+
   return {
     ...current,
     onboarded: true,
@@ -167,7 +223,13 @@ export function apiProfileToAppState(remote: ApiProfileResponse, current: AppSta
       remoteId: remote.id,
       name: remote.name,
       avatarId: remote.avatar_id || 'turtle',
-      ageRange: remote.age_range || '4-5',
+      ageRange: validRange,
+      gender: normalizeGender(remote.gender),
+      uiLocale: remote.ui_locale === 'en' ? 'en' : 'id',
+      audioMode:
+        remote.audio_mode === 'en' || remote.audio_mode === 'bilingual'
+          ? remote.audio_mode
+          : 'id',
     },
     activeIslandId: remote.active_island || 'pulau-1',
     screenTimeLimit: remote.screen_time_limit_min || 15,
@@ -183,7 +245,8 @@ export function apiProfileToAppState(remote: ApiProfileResponse, current: AppSta
 }
 
 // Relative origin by default so browser requests flow through Next.js rewrites
-// (/api/v1/* -> BACKEND_INTERNAL_URL), keeping Mobile/Tablet/Android TV LAN access seamless.
+// (/api/v1/* -> BACKEND_INTERNAL_URL, /api/v1/auth/device/* -> IDENTITY_SERVICE_URL),
+// keeping Mobile/Tablet/Android TV LAN access seamless.
 const API_BASE = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/+$/, '');
 
 export async function checkApiHealth(): Promise<boolean> {
@@ -198,6 +261,17 @@ export async function checkApiHealth(): Promise<boolean> {
     return res.ok;
   } catch {
     return false;
+  }
+}
+
+export async function fetchProfilesFromApi(): Promise<ApiProfileResponse[]> {
+  try {
+    const res = await fetch(`${API_BASE}/api/v1/profiles`, { cache: 'no-store' });
+    if (!res.ok) return [];
+    const data = await res.json();
+    return Array.isArray(data) ? (data as ApiProfileResponse[]) : [];
+  } catch {
+    return [];
   }
 }
 
@@ -222,6 +296,9 @@ export async function createProfileInApi(
         name: profile.name || 'Penjelajah',
         avatar_id: profile.avatarId || 'turtle',
         age_range: profile.ageRange,
+        gender: normalizeGender(profile.gender),
+        ui_locale: profile.uiLocale || 'id',
+        audio_mode: profile.audioMode || 'id',
       }),
     });
     if (!res.ok) return null;
@@ -237,6 +314,9 @@ export async function updateProfileInApi(
     name?: string;
     avatar_id?: string;
     age_range?: string;
+    gender?: ChildGender;
+    ui_locale?: UiLocale;
+    audio_mode?: AudioMode;
     active_island?: string;
     screen_time_limit_min?: number;
   }
@@ -324,11 +404,68 @@ export async function fetchParentReportFromApi(
   }
 }
 
-export async function deleteProfileInApi(remoteId: string | undefined): Promise<void> {
-  if (!remoteId) return;
+export async function deleteProfileInApi(remoteId: string | undefined): Promise<boolean> {
+  if (!remoteId) return false;
   try {
-    await fetch(`${API_BASE}/api/v1/profiles/${remoteId}`, { method: 'DELETE' });
+    const res = await fetch(`${API_BASE}/api/v1/profiles/${remoteId}`, { method: 'DELETE' });
+    return res.ok;
   } catch {
-    // ignore
+    return false;
   }
+}
+
+/* -------------------- TV QR Device Pairing (edtech-identity-service :8786) -------------------- */
+
+export async function requestDeviceCode(
+  deviceName = 'IslandOfWord TV / Tablet',
+  pairBaseUrl?: string
+): Promise<DeviceCodeData> {
+  const res = await fetch(`${API_BASE}/api/v1/auth/device/code`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      device_name: deviceName,
+      ...(pairBaseUrl ? { pair_base_url: pairBaseUrl } : {}),
+    }),
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(json?.error?.message || `Gagal membuat kode QR TV (HTTP ${res.status})`);
+  }
+  return json.data as DeviceCodeData;
+}
+
+export async function approveDeviceCode(
+  userCode: string,
+  email: string
+): Promise<DeviceApproveResponse> {
+  const res = await fetch(`${API_BASE}/api/v1/auth/device/approve`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ user_code: userCode, email }),
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(json?.error?.message || 'Kode pairing tidak valid atau sudah kedaluwarsa');
+  }
+  return json.data as DeviceApproveResponse;
+}
+
+export async function pollDeviceToken(
+  deviceCode: string
+): Promise<{ status: 'pending' | 'approved' | 'expired'; data?: DeviceTokenResponse }> {
+  const res = await fetch(`${API_BASE}/api/v1/auth/device/token`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ device_code: deviceCode }),
+  });
+  const json = await res.json().catch(() => ({}));
+  if (res.ok) {
+    return { status: 'approved', data: json.data as DeviceTokenResponse };
+  }
+  const code = json?.error?.code;
+  if (code === 'AUTHORIZATION_PENDING') {
+    return { status: 'pending' };
+  }
+  return { status: 'expired' };
 }

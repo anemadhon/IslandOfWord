@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { AVATARS } from '@/lib/curriculum';
 import { sound } from '@/lib/audio';
-import { ChildProfile } from '@/lib/storage';
+import { ChildGender, ChildProfile } from '@/lib/storage';
 import { useAppState } from '@/context/AppStateContext';
 import { TutuExpression, TutuMascot } from '../mascot/TutuMascot';
 
@@ -23,6 +23,11 @@ const AGE_OPTIONS: { id: ChildProfile['ageRange']; label: string }[] = [
   { id: '6-7', label: '6–7 Thn' },
 ];
 
+const GENDER_OPTIONS: { id: ChildGender; emoji: string; label: string; voiceHint: string }[] = [
+  { id: 'girl', emoji: '👧', label: 'Perempuan', voiceHint: 'Suara Bu Guru' },
+  { id: 'boy', emoji: '👦', label: 'Laki-laki', voiceHint: 'Suara Pak Guru' },
+];
+
 export function ProfileSetupModal({
   open,
   onClose,
@@ -31,30 +36,66 @@ export function ProfileSetupModal({
   submitLabel = 'Simpan & Mulai Main ▶',
   canClose = true,
 }: ProfileSetupModalProps) {
-  const { state, completeOnboarding } = useAppState();
+  const { state, allProfiles, completeOnboarding, switchProfile } = useAppState();
 
+  const [mode, setMode] = useState<'edit' | 'create'>('edit');
   const [name, setName] = useState('');
   const [avatarId, setAvatarId] = useState('turtle');
   const [ageRange, setAgeRange] = useState<ChildProfile['ageRange']>('4-5');
+  const [gender, setGender] = useState<ChildGender>('girl');
   const [nameError, setNameError] = useState(false);
+  const [switchingId, setSwitchingId] = useState<string | null>(null);
   const [tutuMood, setTutuMood] = useState<TutuExpression>('happy');
 
   // Sync modal fields whenever opened
   useEffect(() => {
     if (!open) return;
+    const isEditingExisting = state.profileSet;
+    setMode(isEditingExisting ? 'edit' : 'create');
     setName(state.profile.name === 'Penjelajah' ? '' : state.profile.name || '');
     setAvatarId(state.profile.avatarId || 'turtle');
     setAgeRange(state.profile.ageRange || '4-5');
+    setGender(state.profile.gender || 'girl');
     setNameError(false);
+    setSwitchingId(null);
     setTutuMood('happy');
     if (!state.profileSet) {
       sound.speak(
-        'Halo! Sebelum mulai bermain, kenalan dulu yuk bersama Tutu! Isi nama anak dulu ya.'
+        allProfiles.length > 0
+          ? 'Halo! Pilih nama anak atau buat profil baru dulu yuk bersama Tutu!'
+          : 'Halo! Sebelum mulai bermain, kenalan dulu yuk bersama Tutu! Isi nama anak dulu ya.'
       );
     }
-  }, [open, state.profile.name, state.profile.avatarId, state.profile.ageRange, state.profileSet]);
+  }, [
+    open,
+    state.profile.name,
+    state.profile.avatarId,
+    state.profile.ageRange,
+    state.profile.gender,
+    state.profileSet,
+    allProfiles.length,
+  ]);
 
   if (!open) return null;
+
+  const handleSelectExisting = async (childId: string, childName: string) => {
+    setSwitchingId(childId);
+    sound.playSuccess();
+    await switchProfile(childId);
+    sound.speak(`Halo ${childName}! Yuk lanjutkan petualangan bersama Tutu!`);
+    setSwitchingId(null);
+    onSaved?.();
+  };
+
+  const handleStartCreateNew = () => {
+    sound.playTap();
+    setMode('create');
+    setName('');
+    setAvatarId('turtle');
+    setAgeRange('4-5');
+    setGender('girl');
+    setNameError(false);
+  };
 
   const handleSave = () => {
     const clean = name.trim();
@@ -66,8 +107,12 @@ export function ProfileSetupModal({
       return;
     }
     sound.playSuccess();
-    // Always preserve step-by-step progression (keep current unlocked island or start at pulau-1)
-    completeOnboarding({ name: clean, avatarId, ageRange }, state.activeIslandId || 'pulau-1');
+    sound.setVoiceProfile({ gender, ageRange });
+    completeOnboarding(
+      { name: clean, avatarId, ageRange, gender },
+      state.activeIslandId || 'pulau-1',
+      { createNew: mode === 'create' }
+    );
     sound.speak(`Halo ${clean}! Yuk kita mulai petualangan selangkah demi selangkah bersama Tutu!`);
     onSaved?.();
   };
@@ -99,13 +144,71 @@ export function ProfileSetupModal({
           <TutuMascot size={76} expression={tutuMood} />
           <div>
             <h2 className="font-display text-2xl font-bold text-slate-800 md:text-3xl">
-              {title}
+              {mode === 'create' && state.profileSet ? 'Tambah Profil Anak Baru' : title}
             </h2>
             <p className="text-xs font-bold text-slate-500 md:text-sm">
-              Biar Tutu bisa menyapa dan menyimpan bintang serta stiker belajarmu!
+              Profil anak tersinkron lintas aplikasi EdTech Studio (Pulau Kata &amp; Keliling Dunia).
             </p>
           </div>
         </div>
+
+        {/* Multi-Child Switcher (synced via edtech-identity-service :8786) */}
+        {allProfiles.length > 0 && (
+          <div className="mt-4 rounded-2xl border-2 border-sky-100 bg-sky-50/70 p-3.5">
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <span className="text-xs font-extrabold tracking-wide text-sky-900 uppercase">
+                👨‍👩‍👧‍👦 Pilih Profil Anak ({allProfiles.length})
+              </span>
+              {mode !== 'create' && (
+                <button
+                  type="button"
+                  onClick={handleStartCreateNew}
+                  className="rounded-full bg-white px-3 py-1 text-xs font-extrabold text-emerald-700 shadow-xs transition hover:bg-emerald-50"
+                >
+                  + Tambah Anak Baru
+                </button>
+              )}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {allProfiles.map((p) => {
+                const isActive = state.profileSet && state.profile.remoteId === p.id;
+                const av = AVATARS.find((a) => a.id === p.avatar_id) || AVATARS[0];
+                const stars = Object.values(p.completed_lessons || {}).reduce(
+                  (sum, s) => sum + (s || 0),
+                  0
+                );
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    disabled={switchingId === p.id}
+                    onClick={() => handleSelectExisting(p.id, p.name)}
+                    className={`flex items-center gap-2 rounded-2xl border-2 px-3 py-2 text-left transition ${
+                      isActive
+                        ? 'border-emerald-500 bg-emerald-50 shadow-sm'
+                        : 'border-white bg-white hover:border-sky-300'
+                    }`}
+                  >
+                    <span
+                      className="flex h-8 w-8 items-center justify-center rounded-full text-lg"
+                      style={{ backgroundColor: av.bg }}
+                    >
+                      {av.emoji}
+                    </span>
+                    <div>
+                      <div className="text-xs font-extrabold text-slate-800">
+                        {p.name} {isActive ? '✓' : ''}
+                      </div>
+                      <div className="text-[11px] font-bold text-slate-500">
+                        {p.age_range} Thn • ⭐ {stars}
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         <div className="mt-5 space-y-4">
           <div>
@@ -143,6 +246,38 @@ export function ProfileSetupModal({
                 Yuk isi nama panggilan anak dulu ya!
               </p>
             )}
+          </div>
+
+          <div>
+            <span className="mb-1.5 block text-sm font-extrabold text-slate-700">
+              Jenis Kelamin &amp; Suara Guru
+            </span>
+            <div className="grid grid-cols-2 gap-2.5">
+              {GENDER_OPTIONS.map((g) => {
+                const selected = gender === g.id;
+                return (
+                  <button
+                    key={g.id}
+                    type="button"
+                    onClick={() => {
+                      sound.playTap();
+                      setGender(g.id);
+                    }}
+                    className={`flex items-center gap-2.5 rounded-2xl border-3 px-3.5 py-2.5 text-left transition-all ${
+                      selected
+                        ? 'scale-[1.02] border-sky-500 bg-sky-50 shadow-md'
+                        : 'border-slate-200 bg-white hover:border-sky-300'
+                    }`}
+                  >
+                    <span className="text-2xl">{g.emoji}</span>
+                    <div>
+                      <div className="text-sm font-extrabold text-slate-800">{g.label}</div>
+                      <div className="text-[11px] font-bold text-slate-500">{g.voiceHint}</div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <div>
@@ -207,13 +342,29 @@ export function ProfileSetupModal({
             </div>
           </div>
 
-          <div className="flex justify-end pt-2">
+          <div className="flex flex-wrap items-center justify-end gap-2 pt-2">
+            {mode === 'create' && state.profileSet && (
+              <button
+                type="button"
+                onClick={() => {
+                  sound.playTap();
+                  setMode('edit');
+                  setName(state.profile.name || '');
+                  setAvatarId(state.profile.avatarId || 'turtle');
+                  setAgeRange(state.profile.ageRange || '4-5');
+                  setGender(state.profile.gender || 'girl');
+                }}
+                className="rounded-full border-2 border-slate-200 bg-white px-4 py-3 text-sm font-extrabold text-slate-600 hover:bg-slate-50"
+              >
+                Batal Tambah
+              </button>
+            )}
             <button
               type="button"
               onClick={handleSave}
               className="w-full rounded-full bg-emerald-500 px-6 py-3.5 text-base font-extrabold text-white shadow-[0_5px_0_#15803d] transition hover:brightness-105 active:translate-y-0.5 sm:w-auto"
             >
-              {submitLabel}
+              {mode === 'create' && state.profileSet ? 'Simpan Anak Baru ✓' : submitLabel}
             </button>
           </div>
         </div>
