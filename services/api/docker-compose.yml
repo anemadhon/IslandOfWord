@@ -12,6 +12,9 @@ services:
       PORT: "${PORT:-4000}"
       STORAGE_BACKEND: "${STORAGE_BACKEND:-json}"
       STATE_FILE_PATH: "/data/store.json"
+      IDENTITY_SERVICE_URL: "${IDENTITY_SERVICE_URL:-http://host.docker.internal:8786}"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - api_data:/data
 

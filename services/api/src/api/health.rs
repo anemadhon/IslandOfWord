@@ -12,6 +12,7 @@ pub async fn health(State(state): State<Arc<AppState>>) -> Json<Value> {
         "mascot": "tutu",
         "storage": state.state_repo.backend_name(),
         "store_path": state.state_repo.storage_location(),
+        "identity_federation": state.identity_service_url.is_some(),
         "profiles_count": profiles_count
     }))
 }
@@ -26,6 +27,7 @@ pub async fn ready(State(state): State<Arc<AppState>>) -> Json<Value> {
         "islands_loaded": state.catalog_repo.island_count(),
         "storage_backend": state.state_repo.backend_name(),
         "ephemeral_storage": state.state_repo.is_ephemeral(),
+        "identity_federation": state.identity_service_url.is_some(),
         "profiles_count": profiles_count
     }))
 }

@@ -260,3 +260,110 @@ async fn full_profile_session_pulauku_and_parent_report_lifecycle() {
         .unwrap();
     assert_eq!(missing_res.status(), StatusCode::NOT_FOUND);
 }
+
+#[tokio::test]
+async fn multi_child_profiles_bind_independent_progress_and_gender() {
+    let app = test_app();
+
+    let create_girl = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method("POST")
+                .uri("/api/v1/profiles")
+                .header("content-type", "application/json")
+                .body(Body::from(
+                    json!({
+                        "name": "Nadia",
+                        "avatar_id": "turtle",
+                        "age_range": "3-4",
+                        "gender": "girl"
+                    })
+                    .to_string(),
+                ))
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(create_girl.status(), StatusCode::CREATED);
+    let girl = json_body(create_girl).await;
+    let girl_id = girl["id"].as_str().unwrap().to_string();
+    assert_eq!(girl["gender"], "girl");
+    assert_eq!(girl["age_years"], 4);
+
+    let create_boy = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method("POST")
+                .uri("/api/v1/profiles")
+                .header("content-type", "application/json")
+                .body(Body::from(
+                    json!({
+                        "name": "Rafa",
+                        "avatar_id": "dolphin",
+                        "age_range": "5-6",
+                        "gender": "boy"
+                    })
+                    .to_string(),
+                ))
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(create_boy.status(), StatusCode::CREATED);
+    let boy = json_body(create_boy).await;
+    let boy_id = boy["id"].as_str().unwrap().to_string();
+    assert_eq!(boy["gender"], "boy");
+    assert_eq!(boy["age_years"], 6);
+
+    // Submit session only for girl
+    let _ = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method("POST")
+                .uri(format!("/api/v1/profiles/{girl_id}/sessions"))
+                .header("content-type", "application/json")
+                .body(Body::from(
+                    json!({
+                        "lesson_id": "1.1",
+                        "reward_sticker": "ikan",
+                        "attempts": [{ "symbol": "a", "correct": true }]
+                    })
+                    .to_string(),
+                ))
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+
+    // Boy's report must remain completely isolated (0 stars, 0 completed)
+    let boy_report = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .uri(format!("/api/v1/profiles/{boy_id}/parent-report"))
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    let boy_json = json_body(boy_report).await;
+    assert_eq!(boy_json["gender"], "boy");
+    assert_eq!(boy_json["completed_count"], 0);
+    assert_eq!(boy_json["total_stars"], 0);
+
+    // Deleting guest-default must be rejected
+    let del_default = app
+        .oneshot(
+            Request::builder()
+                .method("DELETE")
+                .uri("/api/v1/profiles/guest-default")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(del_default.status(), StatusCode::BAD_REQUEST);
+}
