@@ -11,10 +11,12 @@ import {
   isLessonUnlocked,
 } from '@/lib/curriculum';
 import { sound } from '@/lib/audio';
+import { bi, getWordBilingual, primaryLang, secondaryLang } from '@/lib/i18n';
 import { SymbolAttemptLog } from '@/lib/storage';
 import { useAppState } from '@/context/AppStateContext';
 import { TutuExpression, TutuMascot } from '../mascot/TutuMascot';
 import { HomeButton } from '../ui/HomeButton';
+import { LanguageModeSwitch } from '../ui/LanguageModeSwitch';
 import { ProfileSetupModal } from '../onboarding/ProfileSetupModal';
 import { LetterTracerCanvas } from './LetterTracerCanvas';
 
@@ -120,6 +122,7 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
   const prereqLesson = getPrerequisiteLesson(lesson.id);
   const nextLesson = getNextLesson(lesson.id);
   const currentActive = getCurrentActiveLesson(state.completedLessons);
+  const langMode = state.profile.audioMode || 'id';
 
   // Trigger voice narration when entering each phase/round (wait until child profile is set & lesson is unlocked)
   useEffect(() => {
@@ -155,7 +158,11 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
     } else if (phase === 'discovery' && discovery) {
       setTutuMood('celebrate');
       burstConfetti(24);
-      speakPrompt(`Yeay! ${discovery.word}! ${discovery.fact}`);
+      const b = getWordBilingual(discovery.word);
+      const idLine = `Yeay! ${discovery.word}! ${discovery.fact}`;
+      const enLine = b ? `Yay! ${b.wordEn}! ${b.factEn}` : idLine;
+      lastSpokenRef.current = idLine;
+      sound.speakBilingual(idLine, enLine, langMode);
     } else if (phase === 'celebration') {
       setTutuMood('celebrate');
       if (!giftOpened) {
@@ -166,7 +173,11 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
         );
       } else {
         const reward = STICKER_CATALOG[lesson.rewardSticker] || STICKER_CATALOG.apel;
-        speakPrompt(`Hore! Kamu mendapat stiker ${reward.word}! ${reward.soundText}`);
+        const b = getWordBilingual(reward.word);
+        const idLine = `Hore! Kamu mendapat stiker ${reward.word}! ${reward.soundText}`;
+        const enLine = b ? `Hooray! You unlocked the ${b.wordEn} sticker! ${b.soundTextEn}` : idLine;
+        lastSpokenRef.current = idLine;
+        sound.speakBilingual(idLine, enLine, langMode);
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -371,17 +382,29 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
             })}
           </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              sound.playTap();
-              if (lastSpokenRef.current) sound.speak(lastSpokenRef.current);
-            }}
-            title="Dengar suara lagi"
-            className="flex h-12 w-12 items-center justify-center rounded-full bg-amber-400 text-xl shadow-[0_4px_0_#d97706] transition active:translate-y-0.5"
-          >
-            🔊
-          </button>
+          <div className="flex items-center gap-2">
+            <LanguageModeSwitch compact />
+            <button
+              type="button"
+              onClick={() => {
+                sound.playTap();
+                if (phase === 'discovery' && discovery) {
+                  const b = getWordBilingual(discovery.word);
+                  sound.speakBilingual(
+                    `${discovery.word}! ${discovery.fact}`,
+                    b ? `${b.wordEn}! ${b.factEn}` : `${discovery.word}! ${discovery.fact}`,
+                    langMode
+                  );
+                } else if (lastSpokenRef.current) {
+                  sound.speak(lastSpokenRef.current);
+                }
+              }}
+              title="Dengar suara lagi"
+              className="flex h-12 w-12 items-center justify-center rounded-full bg-amber-400 text-xl shadow-[0_4px_0_#d97706] transition active:translate-y-0.5"
+            >
+              🔊
+            </button>
+          </div>
         </header>
 
         {/* Stage Content */}
@@ -438,10 +461,20 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
                         setVisitedLearn((prev) =>
                           prev.includes(item.symbol) ? prev : [...prev, item.symbol]
                         );
-                        sound.playClip(
-                          `card_${item.symbol}`,
-                          `${item.spoken}! ${item.anchorWord}!`
-                        );
+                        const b = getWordBilingual(item.anchorWord);
+                        if (langMode === 'id' || !b) {
+                          sound.playClip(
+                            `card_${item.symbol}`,
+                            `${item.spoken}! ${item.anchorWord}!`
+                          );
+                        } else {
+                          sound.speakBilingual(
+                            `${item.spoken}! ${item.anchorWord}!`,
+                            `${b.wordEn}!`,
+                            langMode,
+                            { clipKey: `card_${item.symbol}` }
+                          );
+                        }
                         setTimeout(() => {
                           setActiveLearnBounce(null);
                           setTutuMood('happy');
@@ -460,6 +493,11 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
                       <span className="mt-1 text-sm font-extrabold text-slate-700">
                         {item.anchorWord}
                       </span>
+                      {langMode !== 'id' && getWordBilingual(item.anchorWord) && (
+                        <span className="text-[11px] font-bold text-sky-700">
+                          {getWordBilingual(item.anchorWord)?.wordEn}
+                        </span>
+                      )}
                       {visited && (
                         <span className="mt-1 text-xs font-extrabold text-emerald-600">✓ Sudah</span>
                       )}
@@ -772,31 +810,53 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
             );
           })()}
 
-          {/* 6. KARTU "SEKALIAN BELAJAR" (DISCOVERY CARD) */}
-          {phase === 'discovery' && discovery && (
-            <div className="pop-in flex w-full max-w-lg flex-col items-center gap-4 rounded-[32px] border-4 border-emerald-300 bg-gradient-to-b from-emerald-50 to-white p-7 shadow-xl">
-              <div className="flex items-center gap-2">
-                <TutuMascot size={74} expression="celebrate" />
-                <span className="rounded-full bg-amber-300 px-4 py-1.5 text-sm font-extrabold text-amber-950">
-                  ✨ Sekalian Belajar!
-                </span>
+          {/* 6. KARTU "SEKALIAN BELAJAR" (DISCOVERY CARD — BILINGUAL ID / EN / ID+EN) */}
+          {phase === 'discovery' && discovery && (() => {
+            const b = getWordBilingual(discovery.word);
+            const enWord = b?.wordEn || discovery.word;
+            const enFact = b?.factEn || discovery.fact;
+            const secondaryFact = secondaryLang(langMode, discovery.fact, enFact);
+            return (
+              <div className="pop-in flex w-full max-w-lg flex-col items-center gap-4 rounded-[32px] border-4 border-emerald-300 bg-gradient-to-b from-emerald-50 to-white p-7 shadow-xl">
+                <div className="flex items-center gap-2">
+                  <TutuMascot size={74} expression="celebrate" />
+                  <span className="rounded-full bg-amber-300 px-4 py-1.5 text-sm font-extrabold text-amber-950">
+                    ✨ {bi(langMode, 'Sekalian Belajar!', 'Fun Fact!')}
+                  </span>
+                </div>
+                <div className="text-8xl leading-none">{discovery.emoji}</div>
+                <div className="flex flex-col items-center gap-1">
+                  <div className="font-display text-4xl font-bold tracking-wider text-emerald-700">
+                    {discovery.displayWord}
+                  </div>
+                  {langMode !== 'id' && b && (
+                    <span className="rounded-full bg-sky-100 px-3.5 py-1 text-sm font-extrabold text-sky-800">
+                      🇬🇧 {enWord}
+                    </span>
+                  )}
+                </div>
+                <div className="space-y-1.5">
+                  <p className="text-base font-bold leading-relaxed text-slate-700 md:text-lg">
+                    {primaryLang(langMode, discovery.fact, enFact)}
+                  </p>
+                  {secondaryFact && (
+                    <p className="text-sm font-bold leading-relaxed text-sky-700">
+                      {secondaryFact}
+                    </p>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={handleNextAfterDiscovery}
+                  className="mt-2 rounded-full bg-emerald-500 px-8 py-4 text-lg font-extrabold text-white shadow-[0_6px_0_#15803d] transition hover:brightness-105 active:translate-y-0.5"
+                >
+                  {discovery.isLast
+                    ? primaryLang(langMode, 'Buka Hadiah! 🎁', 'Open Gift! 🎁')
+                    : primaryLang(langMode, 'Kata Berikutnya ▶', 'Next Word ▶')}
+                </button>
               </div>
-              <div className="text-8xl leading-none">{discovery.emoji}</div>
-              <div className="font-display text-4xl font-bold tracking-wider text-emerald-700">
-                {discovery.displayWord}
-              </div>
-              <p className="text-base font-bold leading-relaxed text-slate-700 md:text-lg">
-                {discovery.fact}
-              </p>
-              <button
-                type="button"
-                onClick={handleNextAfterDiscovery}
-                className="mt-2 rounded-full bg-emerald-500 px-8 py-4 text-lg font-extrabold text-white shadow-[0_6px_0_#15803d] transition hover:brightness-105 active:translate-y-0.5"
-              >
-                {discovery.isLast ? 'Buka Hadiah! 🎁' : 'Kata Berikutnya ▶'}
-              </button>
-            </div>
-          )}
+            );
+          })()}
 
           {/* 7. PERAYAAN & KOTAK HADIAH */}
           {phase === 'celebration' && !giftOpened && (
@@ -837,8 +897,18 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
               <div className="font-display text-4xl font-bold text-slate-800">
                 {rewardStickerInfo.label}
               </div>
+              {langMode !== 'id' && getWordBilingual(rewardStickerInfo.word) && (
+                <span className="rounded-full bg-sky-100 px-3.5 py-1 text-sm font-extrabold text-sky-800">
+                  🇬🇧 {getWordBilingual(rewardStickerInfo.word)?.wordEn}
+                </span>
+              )}
               <p className="text-base font-bold text-slate-600">
-                {rewardStickerInfo.soundText}
+                {primaryLang(
+                  langMode,
+                  rewardStickerInfo.soundText,
+                  getWordBilingual(rewardStickerInfo.word)?.soundTextEn ||
+                    rewardStickerInfo.soundText
+                )}
               </p>
               <div className="mt-3 flex flex-wrap justify-center gap-3">
                 {nextLesson && (

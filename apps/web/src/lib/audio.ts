@@ -105,6 +105,7 @@ class SoundManager {
   private activePlaybackCleanup: (() => void) | null = null;
   private activeUtterance: SpeechSynthesisUtterance | null = null;
   private speakTimer: ReturnType<typeof setTimeout> | null = null;
+  private sequenceGapTimer: ReturnType<typeof setTimeout> | null = null;
 
   private voiceGender: 'boy' | 'girl' = 'girl';
   private voiceSpeed: 'slow' | 'normal' = 'slow';
@@ -267,6 +268,11 @@ class SoundManager {
     if (this.speakTimer) {
       clearTimeout(this.speakTimer);
       this.speakTimer = null;
+    }
+
+    if (this.sequenceGapTimer) {
+      clearTimeout(this.sequenceGapTimer);
+      this.sequenceGapTimer = null;
     }
 
     if (this.cancelActiveWait) {
@@ -590,6 +596,87 @@ class SoundManager {
     this.stopSpeech();
     const token = this.sequenceToken;
     void this.speakViaTtsThenFallback(clean, opts, token);
+  }
+
+  /**
+   * Speaks content according to active language mode:
+   * - `id`: Indonesian only (prefers local clip when `clipKey` is supplied)
+   * - `en`: English Neural TTS (`lang=en`, `app=islandofword`)
+   * - `bilingual`: Indonesian first, 450ms pause, then English (prefetched in background)
+   */
+  public speakBilingual(
+    idText: string,
+    enText: string,
+    mode: 'id' | 'en' | 'bilingual',
+    opts: SpeakOptions & { clipKey?: string } = {}
+  ) {
+    if (typeof window === 'undefined') return;
+    if (!this.voiceEnabled) {
+      if (opts.onEnd) setTimeout(opts.onEnd, 300);
+      return;
+    }
+
+    const { clipKey, onEnd, ...rest } = opts;
+
+    if (mode === 'en') {
+      this.speak(enText, { ...rest, lang: 'en', preferTts: true, onEnd });
+      return;
+    }
+
+    if (mode === 'id' || !enText.trim()) {
+      if (clipKey) {
+        this.playClip(clipKey, idText, { ...rest, lang: 'id', onEnd });
+      } else {
+        this.speak(idText, { ...rest, lang: 'id', onEnd });
+      }
+      return;
+    }
+
+    // Bilingual mode: prefetch English audio while Indonesian plays so the handoff is seamless
+    this.prefetchText(enText, 'en');
+
+    const playEnglishAfterGap = (parentToken: number) => {
+      if (parentToken !== this.sequenceToken || !this.voiceEnabled) return;
+      this.sequenceGapTimer = setTimeout(() => {
+        this.sequenceGapTimer = null;
+        if (parentToken !== this.sequenceToken || !this.voiceEnabled) return;
+        void this.speakViaTtsThenFallback(
+          enText.trim(),
+          { ...rest, lang: 'en', preferTts: true, onEnd },
+          parentToken
+        );
+      }, 450);
+    };
+
+    this.stopSpeech();
+    const token = this.sequenceToken;
+
+    if (clipKey) {
+      this.playUrlOnPersistentPlayer(`/audio/id/${clipKey}.m4a`, token)
+        .then(() => playEnglishAfterGap(token))
+        .catch(() => {
+          if (token !== this.sequenceToken || !this.voiceEnabled) return;
+          void this.speakViaTtsThenFallback(
+            idText.trim(),
+            {
+              ...rest,
+              lang: 'id',
+              onEnd: () => playEnglishAfterGap(token),
+            },
+            token
+          );
+        });
+    } else {
+      void this.speakViaTtsThenFallback(
+        idText.trim(),
+        {
+          ...rest,
+          lang: 'id',
+          onEnd: () => playEnglishAfterGap(token),
+        },
+        token
+      );
+    }
   }
 
   private async speakViaTtsThenFallback(
