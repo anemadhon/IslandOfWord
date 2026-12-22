@@ -13,10 +13,12 @@ import {
   isLessonUnlocked,
 } from '@/lib/curriculum';
 import { sound } from '@/lib/audio';
+import { bi, primaryLang } from '@/lib/i18n';
 import { useAppState } from '@/context/AppStateContext';
 import { TutuMascot } from '../mascot/TutuMascot';
 import { ProfileSetupModal } from '../onboarding/ProfileSetupModal';
 import { ParentalGateModal } from '../parent/ParentalGateModal';
+import { LanguageModeSwitch } from '../ui/LanguageModeSwitch';
 
 export function IslandMap({ initialApiStatus }: { initialApiStatus?: string }) {
   const router = useRouter();
@@ -137,6 +139,7 @@ export function IslandMap({ initialApiStatus }: { initialApiStatus?: string }) {
   }
 
   const avatar = getAvatar();
+  const mode = state.profile.audioMode || 'id';
   const statusBadge = apiOnline
     ? 'Rust API Online'
     : initialApiStatus === 'Rust Online'
@@ -197,6 +200,8 @@ export function IslandMap({ initialApiStatus }: { initialApiStatus?: string }) {
           >
             {state.soundEnabled ? '🔊' : '🔇'}
           </button>
+
+          <LanguageModeSwitch compact />
         </div>
 
         <div className="font-display hidden items-center gap-2 rounded-full border-2 border-amber-200 bg-white/95 px-6 py-2 text-lg font-bold text-slate-800 shadow md:flex">
@@ -215,7 +220,7 @@ export function IslandMap({ initialApiStatus }: { initialApiStatus?: string }) {
             }}
             className="rounded-full border-2 border-slate-200 bg-white/95 px-4 py-2 text-sm font-extrabold text-slate-700 shadow-sm transition hover:bg-white active:scale-95"
           >
-            🔒 Orang Tua
+            🔒 {primaryLang(mode, 'Orang Tua', 'Parents')}
           </button>
         </div>
       </header>
@@ -287,7 +292,7 @@ export function IslandMap({ initialApiStatus }: { initialApiStatus?: string }) {
             onClick={() => startLesson(focusedLesson)}
             className="shrink-0 rounded-full bg-orange-500 px-5 py-3 text-sm font-extrabold text-white shadow-[0_5px_0_#c2410c] transition hover:brightness-105 active:translate-y-0.5 md:px-6 md:text-base"
           >
-            MAIN ▶
+            {primaryLang(mode, 'MAIN ▶', 'PLAY ▶')}
           </button>
         ) : (
           <button
@@ -456,9 +461,9 @@ export function IslandMap({ initialApiStatus }: { initialApiStatus?: string }) {
           onClick={() => requireProfileThen('/pulauku')}
           className="flex w-full items-center justify-center gap-2 rounded-full border-3 border-white bg-emerald-500 px-6 py-3 text-base font-extrabold text-white shadow-[0_5px_0_#15803d] transition hover:brightness-105 active:translate-y-0.5 md:w-auto"
         >
-          <span>🏝️ Pulauku</span>
+          <span>🏝️ {bi(mode, 'Pulauku', 'My Island', ' / ')}</span>
           <span className="rounded-full bg-white/25 px-2.5 py-0.5 text-xs font-black">
-            {state.unlockedStickers.length} Stiker
+            {state.unlockedStickers.length} {primaryLang(mode, 'Stiker', 'Stickers')}
           </span>
         </button>
 
@@ -471,7 +476,7 @@ export function IslandMap({ initialApiStatus }: { initialApiStatus?: string }) {
           onClick={() => requireProfileThen('/story')}
           className="flex w-full items-center justify-center gap-2 rounded-full border-3 border-white bg-violet-500 px-6 py-3 text-base font-extrabold text-white shadow-[0_5px_0_#6d28d9] transition hover:brightness-105 active:translate-y-0.5 md:w-auto"
         >
-          <span>📖 Buku Cerita</span>
+          <span>📖 {bi(mode, 'Buku Cerita', 'Story Book', ' / ')}</span>
         </button>
       </footer>
 

@@ -6,9 +6,11 @@ import { sound } from '@/lib/audio';
 import {
   ApiProfileResponse,
   AppState,
+  AudioMode,
   ChildProfile,
   PlacedSticker,
   SymbolAttemptLog,
+  UiLocale,
   apiProfileToAppState,
   checkApiHealth,
   clearLocalState,
@@ -50,6 +52,7 @@ interface AppStateContextValue {
   deleteChildProfile: (childId: string) => Promise<void>;
   refreshProfiles: () => Promise<void>;
   updateProfile: (patch: Partial<ChildProfile>) => void;
+  setLanguageMode: (mode: AudioMode) => void;
   setActiveIsland: (islandId: string) => void;
   recordMastery: (symbol: string, wasCorrect: boolean) => void;
   unlockSticker: (stickerId: string) => void;
@@ -288,6 +291,14 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     [refreshProfiles, updateState]
   );
 
+  const setLanguageMode = useCallback(
+    (mode: AudioMode) => {
+      const uiLocale: UiLocale = mode === 'en' ? 'en' : 'id';
+      updateProfile({ audioMode: mode, uiLocale });
+    },
+    [updateProfile]
+  );
+
   const setActiveIsland = useCallback(
     (islandId: string) => {
       updateState((prev) => ({ ...prev, activeIslandId: islandId }));
@@ -499,6 +510,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         deleteChildProfile,
         refreshProfiles,
         updateProfile,
+        setLanguageMode,
         setActiveIsland,
         recordMastery,
         unlockSticker,

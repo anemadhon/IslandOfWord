@@ -3,9 +3,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { STICKER_CATALOG } from '@/lib/curriculum';
 import { sound } from '@/lib/audio';
+import { bi, getWordBilingual, primaryLang } from '@/lib/i18n';
 import { useAppState } from '@/context/AppStateContext';
 import { TutuMascot } from '@/components/mascot/TutuMascot';
 import { HomeButton } from '@/components/ui/HomeButton';
+import { LanguageModeSwitch } from '@/components/ui/LanguageModeSwitch';
 import { ProfileGuard } from '@/components/onboarding/ProfileGuard';
 
 function PulaukuContent() {
@@ -30,6 +32,17 @@ function PulaukuContent() {
   }, []);
 
   const allKeys = Object.keys(STICKER_CATALOG);
+  const langMode = state.profile.audioMode || 'id';
+
+  const speakSticker = (info: (typeof STICKER_CATALOG)[string]) => {
+    const b = getWordBilingual(info.word);
+    sound.speakBilingual(
+      `${info.word}! ${info.soundText}`,
+      b ? `${b.wordEn}! ${b.soundTextEn}` : `${info.word}! ${info.soundText}`,
+      langMode,
+      { clipKey: `word_${info.id}` }
+    );
+  };
 
   const handleStickerPointerDown = (
     e: React.PointerEvent<HTMLDivElement>,
@@ -60,8 +73,11 @@ function PulaukuContent() {
       if (!info) return;
       sound.playPop();
       setBouncingUid(uid);
-      sound.playClip(`word_${info.id}`, `${info.word}! ${info.soundText}`);
-      showToast(`${info.emoji} ${info.label} — ${info.soundText}`);
+      speakSticker(info);
+      const b = getWordBilingual(info.word);
+      const label = b ? bi(langMode, info.label, b.wordEn) : info.label;
+      const desc = b ? primaryLang(langMode, info.soundText, b.soundTextEn) : info.soundText;
+      showToast(`${info.emoji} ${label} — ${desc}`);
       setTimeout(() => setBouncingUid(null), 420);
     }
   };
@@ -75,24 +91,28 @@ function PulaukuContent() {
 
           <div className="flex items-center gap-2">
             <h1 className="font-display text-2xl font-bold text-slate-800 md:text-3xl">
-              🏝️ Pulauku
+              🏝️ {bi(langMode, 'Pulauku', 'My Island', ' / ')}
             </h1>
             <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-extrabold text-emerald-800">
-              {state.unlockedStickers.length}/{allKeys.length} Stiker
+              {state.unlockedStickers.length}/{allKeys.length}{' '}
+              {primaryLang(langMode, 'Stiker', 'Stickers')}
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              sound.playTap();
-              clearPlacedStickers();
-              showToast('Pulau sudah dirapikan! Yuk hias lagi!');
-            }}
-            className="rounded-full border-2 border-amber-200 bg-amber-50 px-4 py-2 text-sm font-extrabold text-amber-800 hover:bg-amber-100"
-          >
-            🧹 Rapikan
-          </button>
+          <div className="flex items-center gap-2">
+            <LanguageModeSwitch compact />
+            <button
+              type="button"
+              onClick={() => {
+                sound.playTap();
+                clearPlacedStickers();
+                showToast('Pulau sudah dirapikan! Yuk hias lagi!');
+              }}
+              className="rounded-full border-2 border-amber-200 bg-amber-50 px-4 py-2 text-sm font-extrabold text-amber-800 hover:bg-amber-100"
+            >
+              🧹 {primaryLang(langMode, 'Rapikan', 'Clear')}
+            </button>
+          </div>
         </header>
 
         {/* Interactive Island Sandbox Canvas */}
@@ -168,7 +188,9 @@ function PulaukuContent() {
               >
                 <span className="text-5xl drop-shadow-md md:text-6xl">{info.emoji}</span>
                 <span className="mt-0.5 rounded-full border border-amber-300 bg-white/95 px-2.5 py-0.5 text-[11px] font-black text-slate-800 shadow">
-                  {info.label}
+                  {getWordBilingual(info.word)
+                    ? bi(langMode, info.label, getWordBilingual(info.word)!.wordEn, ' / ')
+                    : info.label}
                 </span>
               </div>
             );
@@ -190,7 +212,7 @@ function PulaukuContent() {
                     if (!unlocked) return;
                     placeSticker(key);
                     sound.playPop();
-                    sound.playClip(`word_${s.id}`, `${s.word}! ${s.soundText}`);
+                    speakSticker(s);
                   }}
                   className={`flex min-w-[92px] shrink-0 flex-col items-center gap-1 rounded-2xl border-3 px-3 py-2.5 transition ${
                     unlocked

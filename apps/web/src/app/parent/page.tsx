@@ -15,6 +15,7 @@ import {
 } from '@/lib/storage';
 import { useAppState } from '@/context/AppStateContext';
 import { HomeButton } from '@/components/ui/HomeButton';
+import { LanguageModeSwitch } from '@/components/ui/LanguageModeSwitch';
 import { ProfileSetupModal } from '@/components/onboarding/ProfileSetupModal';
 
 const TIME_OPTIONS = [10, 15, 20, 30];
@@ -119,7 +120,8 @@ export default function ParentZonePage() {
             </h1>
             <p className="text-xs font-bold text-slate-500">
               Profil: {state.profile.name || 'Penjelajah'} ({state.profile.ageRange} Thn •{' '}
-              {state.profile.gender === 'boy' ? 'Pak Guru' : 'Bu Guru'}) •{' '}
+              {state.profile.gender === 'boy' ? 'Pak Guru' : 'Bu Guru'} •{' '}
+              {(state.profile.audioMode || 'id').toUpperCase()}) •{' '}
               {remoteReport
                 ? '🦀 Terhubung ke Rust API + Shared Identity'
                 : apiOnline
@@ -128,17 +130,20 @@ export default function ParentZonePage() {
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              resetAllData();
-              showToast('Data profil lokal berhasil direset!');
-              router.push('/');
-            }}
-            className="rounded-full border-2 border-rose-200 bg-rose-50 px-4 py-2 text-sm font-extrabold text-rose-700 hover:bg-rose-100"
-          >
-            🗑️ Reset Data
-          </button>
+          <div className="flex items-center gap-2">
+            <LanguageModeSwitch compact />
+            <button
+              type="button"
+              onClick={() => {
+                resetAllData();
+                showToast('Data profil lokal berhasil direset!');
+                router.push('/');
+              }}
+              className="rounded-full border-2 border-rose-200 bg-rose-50 px-4 py-2 text-sm font-extrabold text-rose-700 hover:bg-rose-100"
+            >
+              🗑️ Reset Data
+            </button>
+          </div>
         </header>
 
         {/* Dashboard Cards */}
