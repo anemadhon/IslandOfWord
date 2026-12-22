@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { getLessonById } from '@/lib/curriculum';
 import { LessonPlayer } from '@/components/games/LessonPlayer';
 import { TutuMascot } from '@/components/mascot/TutuMascot';
+import { ProfileGuard } from '@/components/onboarding/ProfileGuard';
 
 export default async function PlayLessonPage({
   params,
@@ -35,5 +36,9 @@ export default async function PlayLessonPage({
     );
   }
 
-  return <LessonPlayer lesson={lesson} />;
+  return (
+    <ProfileGuard>
+      <LessonPlayer lesson={lesson} />
+    </ProfileGuard>
+  );
 }

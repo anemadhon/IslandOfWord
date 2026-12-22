@@ -7,8 +7,9 @@ import { sound } from '@/lib/audio';
 import { useAppState } from '@/context/AppStateContext';
 import { TutuExpression, TutuMascot } from '@/components/mascot/TutuMascot';
 import { HomeButton } from '@/components/ui/HomeButton';
+import { ProfileGuard } from '@/components/onboarding/ProfileGuard';
 
-export default function StoryPage() {
+function StoryContent() {
   const router = useRouter();
   const { unlockSticker, showToast, burstConfetti } = useAppState();
 
@@ -258,5 +259,13 @@ export default function StoryPage() {
         )}
       </div>
     </main>
+  );
+}
+
+export default function StoryPage() {
+  return (
+    <ProfileGuard>
+      <StoryContent />
+    </ProfileGuard>
   );
 }

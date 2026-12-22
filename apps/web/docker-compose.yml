@@ -6,6 +6,7 @@ services:
       args:
         BACKEND_INTERNAL_URL: "${BACKEND_INTERNAL_URL:-http://host.docker.internal:4000}"
         AUDIO_SERVICE_URL: "${AUDIO_SERVICE_URL:-http://host.docker.internal:8788}"
+        IDENTITY_SERVICE_URL: "${IDENTITY_SERVICE_URL:-http://host.docker.internal:8786}"
     image: islandofword-web:latest
     container_name: islandofword-web
     restart: unless-stopped
@@ -16,5 +17,6 @@ services:
       HOSTNAME: "0.0.0.0"
       BACKEND_INTERNAL_URL: "${BACKEND_INTERNAL_URL:-http://host.docker.internal:4000}"
       AUDIO_SERVICE_URL: "${AUDIO_SERVICE_URL:-http://host.docker.internal:8788}"
+      IDENTITY_SERVICE_URL: "${IDENTITY_SERVICE_URL:-http://host.docker.internal:8786}"
     extra_hosts:
       - "host.docker.internal:host-gateway"

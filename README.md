@@ -83,20 +83,25 @@ cargo test
 - **API (`services/api`)**: `cd services/api && docker compose up --build` *(tambahkan `--profile postgres` untuk PostgreSQL lokal di port `5433`)*
 - **Web (`apps/web`)**: `cd apps/web && docker compose up --build`
 
-### 2. Menjalankan Shared Audio Service (`edtech-audio-service`, Opsional tapi Direkomendasikan)
+### 2. Menjalankan Shared Platform Services *(Opsional tapi Direkomendasikan)*
 ```bash
+# Shared Identity Service (Profil Anak lintas app & TV QR Pairing, port 8786)
+cd ../edtech-identity-service
+PORT=8786 PAIR_BASE_URL="http://localhost:3000/pair" go run ./cmd/server
+
+# Shared Audio Service (Neural TTS kalimat panduan, fakta & buku cerita, port 8788)
 cd ../edtech-audio-service
 .venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8788
-# Berjalan di http://127.0.0.1:8788 (Neural TTS untuk kalimat panduan, fakta & buku cerita)
 ```
-*(Jika tidak dijalankan, klip fonik `.m4a` tetap aktif dan kalimat otomatis fallback ke Web Speech API browser.)*
+*(Jika tidak dijalankan, profil otomatis fallback ke penyimpanan lokal `services/api`, klip fonik `.m4a` tetap aktif, dan kalimat fallback ke Web Speech API browser.)*
 
 ### 3. Menjalankan Frontend Next.js (`apps/web`)
 ```bash
 cd apps/web
 npm install
 npm run dev
-# Buka http://localhost:3000 (rewrite otomatis /api/v1/tts -> :8788 dan /api/v1/* -> :4000)
+# Buka http://localhost:3000 (rewrite otomatis /api/v1/tts -> :8788, /api/v1/auth/device/* -> :8786, & /api/v1/* -> :4000)
+# Halaman pairing TV orang tua: http://localhost:3000/pair
 # Gunakan tombol Panah Kiri/Kanan + Enter untuk uji navigasi D-Pad Android TV
 ```
 

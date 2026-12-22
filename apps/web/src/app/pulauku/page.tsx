@@ -6,8 +6,9 @@ import { sound } from '@/lib/audio';
 import { useAppState } from '@/context/AppStateContext';
 import { TutuMascot } from '@/components/mascot/TutuMascot';
 import { HomeButton } from '@/components/ui/HomeButton';
+import { ProfileGuard } from '@/components/onboarding/ProfileGuard';
 
-export default function PulaukuPage() {
+function PulaukuContent() {
   const {
     state,
     placeSticker,
@@ -208,5 +209,13 @@ export default function PulaukuPage() {
         </section>
       </div>
     </main>
+  );
+}
+
+export default function PulaukuPage() {
+  return (
+    <ProfileGuard>
+      <PulaukuContent />
+    </ProfileGuard>
   );
 }

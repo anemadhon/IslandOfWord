@@ -1,5 +1,6 @@
 pub mod curriculum;
 pub mod health;
+pub mod identity_client;
 pub mod profiles;
 
 use crate::state::AppState;

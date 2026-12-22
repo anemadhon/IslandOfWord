@@ -26,9 +26,13 @@ async fn main() {
     let app = build_router(state.clone());
     let addr = SocketAddr::from(([0, 0, 0, 0], port));
     println!(
-        "IslandOfWord Rust API listening on http://{addr} (catalog={}, storage={}, location={})",
+        "IslandOfWord Rust API listening on http://{addr} (catalog={}, storage={}, identity={}, location={})",
         state.catalog_repo.backend_name(),
         state.state_repo.backend_name(),
+        state
+            .identity_service_url
+            .as_deref()
+            .unwrap_or("disabled"),
         state.state_repo.storage_location(),
     );
 

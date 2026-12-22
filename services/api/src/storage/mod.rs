@@ -39,7 +39,7 @@ pub fn build_state_repository_from_env(default_json_path: PathBuf) -> Arc<dyn St
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::models::{ChildProfile, PlacedSticker, StoreData};
+    use crate::models::StoreData;
     use std::collections::HashMap;
 
     #[test]
@@ -65,27 +65,20 @@ mod tests {
         assert!(repo.load().expect("default load").profiles.is_empty());
 
         let mut data = StoreData::default();
-        data.profiles.insert(
+        let mut p1 = crate::models::new_default_profile(
             "child-1".into(),
-            ChildProfile {
-                id: "child-1".into(),
-                name: "Rara".into(),
-                avatar_id: "turtle".into(),
-                age_range: "4-5".into(),
-                active_island: "pulau-1".into(),
-                screen_time_limit_min: 15,
-                completed_lessons: HashMap::from([("1.1".into(), 3)]),
-                unlocked_stickers: vec!["apel".into()],
-                placed_stickers: vec![PlacedSticker {
-                    uid: "s1".into(),
-                    id: "apel".into(),
-                    x: 24,
-                    y: 66,
-                }],
-                symbol_stats: HashMap::new(),
-                last_offline_tip: "Tips offline".into(),
-            },
+            "Rara".into(),
+            "turtle".into(),
+            "4-5".into(),
+            5,
+            "girl".into(),
+            "id".into(),
+            "id".into(),
+            15,
         );
+        p1.completed_lessons = HashMap::from([("1.1".into(), 3)]);
+        p1.last_offline_tip = "Tips offline".into();
+        data.profiles.insert("child-1".into(), p1);
 
         repo.save(&data).expect("atomic save ok");
         let reloaded = repo.load().expect("reload ok");
@@ -105,22 +98,23 @@ mod tests {
         assert!(repo.is_ephemeral());
 
         let mut data = StoreData::default();
-        data.profiles.insert(
+        let mut p_mem = crate::models::new_default_profile(
             "child-mem".into(),
-            ChildProfile {
-                id: "child-mem".into(),
-                name: "Bima".into(),
-                avatar_id: "dolphin".into(),
-                age_range: "5-6".into(),
-                active_island: "pulau-2".into(),
-                screen_time_limit_min: 20,
-                completed_lessons: HashMap::from([("1.1".into(), 3), ("1.2".into(), 2)]),
-                unlocked_stickers: vec!["apel".into(), "ikan".into()],
-                placed_stickers: vec![],
-                symbol_stats: HashMap::new(),
-                last_offline_tip: "Tip".into(),
-            },
+            "Bima".into(),
+            "dolphin".into(),
+            "5-6".into(),
+            6,
+            "boy".into(),
+            "id".into(),
+            "bilingual".into(),
+            20,
         );
+        p_mem.active_island = "pulau-2".into();
+        p_mem.completed_lessons = HashMap::from([("1.1".into(), 3), ("1.2".into(), 2)]);
+        p_mem.unlocked_stickers = vec!["apel".into(), "ikan".into()];
+        p_mem.placed_stickers = vec![];
+        p_mem.last_offline_tip = "Tip".into();
+        data.profiles.insert("child-mem".into(), p_mem);
 
         repo.save(&data).expect("save ok");
         let reloaded = repo.load().expect("load ok");

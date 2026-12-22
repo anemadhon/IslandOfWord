@@ -1,3 +1,4 @@
+use crate::api::identity_client::resolve_identity_service_url;
 use crate::models::StoreData;
 use crate::storage::{
     CatalogRepository, EmbeddedCurriculumRepository, JsonFileStateRepository, StateRepository,
@@ -8,6 +9,7 @@ use std::sync::{Arc, RwLock};
 pub struct AppState {
     pub catalog_repo: Arc<dyn CatalogRepository>,
     pub state_repo: Arc<dyn StateRepository>,
+    pub identity_service_url: Option<String>,
     pub data: RwLock<StoreData>,
 }
 
@@ -16,6 +18,15 @@ impl AppState {
         catalog_repo: Arc<dyn CatalogRepository>,
         state_repo: Arc<dyn StateRepository>,
     ) -> Self {
+        let identity_service_url = resolve_identity_service_url(state_repo.backend_name());
+        Self::with_identity_url(catalog_repo, state_repo, identity_service_url)
+    }
+
+    pub fn with_identity_url(
+        catalog_repo: Arc<dyn CatalogRepository>,
+        state_repo: Arc<dyn StateRepository>,
+        identity_service_url: Option<String>,
+    ) -> Self {
         let loaded = state_repo.load().unwrap_or_else(|err| {
             eprintln!("Warning: failed to load state repository, starting empty: {err}");
             StoreData::default()
@@ -23,6 +34,7 @@ impl AppState {
         Self {
             catalog_repo,
             state_repo,
+            identity_service_url,
             data: RwLock::new(loaded),
         }
     }

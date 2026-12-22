@@ -1,12 +1,21 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ALL_LESSONS, ISLANDS, isIslandUnlocked } from '@/lib/curriculum';
+import { QRCodeSVG } from 'qrcode.react';
+import { ALL_LESSONS, AVATARS, ISLANDS, isIslandUnlocked } from '@/lib/curriculum';
 import { sound } from '@/lib/audio';
-import { ApiParentReportResponse, fetchParentReportFromApi } from '@/lib/storage';
+import {
+  ApiParentReportResponse,
+  DeviceCodeData,
+  fetchParentReportFromApi,
+  pollDeviceToken,
+  requestDeviceCode,
+} from '@/lib/storage';
 import { useAppState } from '@/context/AppStateContext';
 import { HomeButton } from '@/components/ui/HomeButton';
+import { ProfileSetupModal } from '@/components/onboarding/ProfileSetupModal';
 
 const TIME_OPTIONS = [10, 15, 20, 30];
 
@@ -14,14 +23,25 @@ export default function ParentZonePage() {
   const router = useRouter();
   const {
     state,
+    allProfiles,
     apiOnline,
     setScreenTimeLimit,
     setActiveIsland,
+    switchProfile,
+    deleteChildProfile,
     resetAllData,
     showToast,
   } = useAppState();
 
   const [remoteReport, setRemoteReport] = useState<ApiParentReportResponse | null>(null);
+  const [profileModalOpen, setProfileModalOpen] = useState(false);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+
+  // TV QR Device Pairing state (edtech-identity-service :8786)
+  const [deviceData, setDeviceData] = useState<DeviceCodeData | null>(null);
+  const [pairLoading, setPairLoading] = useState(false);
+  const [pairError, setPairError] = useState<string | null>(null);
+  const [pairedEmail, setPairedEmail] = useState<string | null>(null);
 
   useEffect(() => {
     if (!apiOnline || !state.profile.remoteId) return;
@@ -29,6 +49,51 @@ export default function ParentZonePage() {
       if (rep) setRemoteReport(rep);
     });
   }, [apiOnline, state.profile.remoteId, state.completedLessons, state.screenTimeLimit]);
+
+  // Poll device pairing token every 5 seconds while QR code is active
+  useEffect(() => {
+    if (!deviceData || pairedEmail) return;
+    const intervalMs = Math.max(3, deviceData.interval_seconds || 5) * 1000;
+    const timer = window.setInterval(async () => {
+      try {
+        const res = await pollDeviceToken(deviceData.device_code);
+        if (res.status === 'approved' && res.data) {
+          setPairedEmail(res.data.parent.email);
+          sound.playSuccess();
+          showToast(`TV terhubung ke ${res.data.parent.email}!`);
+        } else if (res.status === 'expired') {
+          setDeviceData(null);
+          setPairError('Kode QR kedaluwarsa. Klik buat kode baru.');
+        }
+      } catch {
+        // Keep polling until expiry
+      }
+    }, intervalMs);
+
+    return () => window.clearInterval(timer);
+  }, [deviceData, pairedEmail, showToast]);
+
+  const handleGenerateQr = async () => {
+    sound.playTap();
+    setPairLoading(true);
+    setPairError(null);
+    setPairedEmail(null);
+    try {
+      const origin = typeof window !== 'undefined' ? window.location.origin : '';
+      const data = await requestDeviceCode(
+        'IslandOfWord Android TV',
+        origin ? `${origin}/pair` : undefined
+      );
+      setDeviceData(data);
+    } catch (err) {
+      setPairError(
+        (err as Error).message ||
+          'Shared Identity Service (:8786) belum menyala. Jalankan edtech-identity-service dulu.'
+      );
+    } finally {
+      setPairLoading(false);
+    }
+  };
 
   const completedCount = remoteReport?.completed_count ?? Object.keys(state.completedLessons).length;
   const totalLessons = ALL_LESSONS.length;
@@ -53,9 +118,10 @@ export default function ParentZonePage() {
               👨‍👩‍👧 Parent Zone — Pulau Kata
             </h1>
             <p className="text-xs font-bold text-slate-500">
-              Profil: {state.profile.name || 'Penjelajah'} ({state.profile.ageRange} Thn) •{' '}
+              Profil: {state.profile.name || 'Penjelajah'} ({state.profile.ageRange} Thn •{' '}
+              {state.profile.gender === 'boy' ? 'Pak Guru' : 'Bu Guru'}) •{' '}
               {remoteReport
-                ? '🦀 Terhubung ke Rust API (JSON Store)'
+                ? '🦀 Terhubung ke Rust API + Shared Identity'
                 : apiOnline
                 ? '🦀 Rust API Online'
                 : 'Mode Offline Lokal'}
@@ -66,7 +132,7 @@ export default function ParentZonePage() {
             type="button"
             onClick={() => {
               resetAllData();
-              showToast('Data prototipe berhasil direset!');
+              showToast('Data profil lokal berhasil direset!');
               router.push('/');
             }}
             className="rounded-full border-2 border-rose-200 bg-rose-50 px-4 py-2 text-sm font-extrabold text-rose-700 hover:bg-rose-100"
@@ -77,6 +143,198 @@ export default function ParentZonePage() {
 
         {/* Dashboard Cards */}
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+          {/* Multi-Child Profile Manager */}
+          <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="font-display text-lg font-bold text-slate-800">
+                👨‍👩‍👧‍👦 Profil Anak (Lintas App)
+              </h2>
+              <button
+                type="button"
+                onClick={() => {
+                  sound.playTap();
+                  setProfileModalOpen(true);
+                }}
+                className="rounded-full bg-emerald-500 px-3.5 py-1.5 text-xs font-extrabold text-white shadow-[0_3px_0_#15803d] hover:brightness-105"
+              >
+                + Kelola / Tambah
+              </button>
+            </div>
+            <p className="mt-1 text-xs font-semibold text-slate-500">
+              Profil anak tersinkron otomatis dengan AroundTheWorld lewat Shared Identity (:8786),
+              sementara progres membaca &amp; stiker Pulauku terikat rapi per anak.
+            </p>
+
+            <div className="mt-4 space-y-2">
+              {allProfiles.length > 0 ? (
+                allProfiles.map((p) => {
+                  const isActive = state.profile.remoteId === p.id;
+                  const av = AVATARS.find((a) => a.id === p.avatar_id) || AVATARS[0];
+                  const stars = Object.values(p.completed_lessons || {}).reduce(
+                    (sum, s) => sum + (s || 0),
+                    0
+                  );
+                  return (
+                    <div
+                      key={p.id}
+                      className={`flex items-center justify-between gap-2 rounded-2xl border-2 px-3.5 py-2.5 ${
+                        isActive
+                          ? 'border-emerald-400 bg-emerald-50/70'
+                          : 'border-slate-200 bg-slate-50/60'
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          sound.playTap();
+                          await switchProfile(p.id);
+                          showToast(`Berpindah ke profil ${p.name}`);
+                        }}
+                        className="flex flex-1 items-center gap-3 text-left"
+                      >
+                        <span
+                          className="flex h-10 w-10 items-center justify-center rounded-full text-xl"
+                          style={{ backgroundColor: av.bg }}
+                        >
+                          {av.emoji}
+                        </span>
+                        <div>
+                          <div className="text-sm font-extrabold text-slate-800">
+                            {p.name}{' '}
+                            {isActive && (
+                              <span className="ml-1 rounded-full bg-emerald-200 px-2 py-0.5 text-[10px] text-emerald-900">
+                                Aktif
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-xs font-bold text-slate-500">
+                            {p.age_range} Thn • {p.gender === 'boy' ? '👦 Laki-laki' : '👧 Perempuan'} • ⭐{' '}
+                            {stars}
+                          </div>
+                        </div>
+                      </button>
+
+                      {confirmDeleteId === p.id ? (
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              sound.playTap();
+                              await deleteChildProfile(p.id);
+                              setConfirmDeleteId(null);
+                              showToast(`Profil ${p.name} dihapus`);
+                            }}
+                            className="rounded-full bg-rose-600 px-2.5 py-1 text-xs font-extrabold text-white"
+                          >
+                            Ya, Hapus
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteId(null)}
+                            className="rounded-full bg-slate-200 px-2.5 py-1 text-xs font-extrabold text-slate-700"
+                          >
+                            Batal
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            sound.playTap();
+                            setConfirmDeleteId(p.id);
+                          }}
+                          title={`Hapus profil ${p.name}`}
+                          className="rounded-full border border-rose-200 bg-white px-2.5 py-1 text-xs font-extrabold text-rose-600 hover:bg-rose-50"
+                        >
+                          Hapus
+                        </button>
+                      )}
+                    </div>
+                  );
+                })
+              ) : (
+                <div className="rounded-2xl bg-slate-50 p-4 text-sm font-semibold text-slate-500">
+                  Belum ada profil tersimpan di server. Ketuk tombol{' '}
+                  <strong>+ Kelola / Tambah</strong> untuk membuat profil anak.
+                </div>
+              )}
+            </div>
+          </section>
+
+          {/* TV QR Device Pairing Card */}
+          <section className="flex flex-col justify-between rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="font-display text-lg font-bold text-slate-800">
+                  📺 Pairing Android TV (QR Code)
+                </h2>
+                <Link
+                  href="/pair"
+                  className="text-xs font-extrabold text-sky-700 underline hover:text-sky-900"
+                >
+                  Buka /pair ↗
+                </Link>
+              </div>
+              <p className="mt-1 text-xs font-semibold text-slate-500">
+                Scan QR di TV menggunakan HP orang tua untuk menghubungkan akun tanpa mengetik di
+                remote TV.
+              </p>
+
+              {pairedEmail ? (
+                <div className="mt-4 rounded-2xl border-2 border-emerald-200 bg-emerald-50 p-4 text-center">
+                  <div className="text-3xl">✅</div>
+                  <div className="mt-1 text-sm font-extrabold text-emerald-900">
+                    TV Terhubung ke {pairedEmail}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleGenerateQr}
+                    className="mt-3 rounded-full bg-white px-4 py-1.5 text-xs font-extrabold text-emerald-700 shadow-xs"
+                  >
+                    Buat Kode Baru
+                  </button>
+                </div>
+              ) : deviceData ? (
+                <div className="mt-4 flex flex-col items-center gap-3 rounded-2xl border-2 border-sky-100 bg-sky-50/70 p-4 sm:flex-row">
+                  <div className="rounded-2xl bg-white p-2.5 shadow-xs">
+                    <QRCodeSVG value={deviceData.verification_uri_complete} size={112} />
+                  </div>
+                  <div className="flex-1 text-center sm:text-left">
+                    <div className="text-xs font-extrabold text-slate-500 uppercase">
+                      Kode Pairing TV
+                    </div>
+                    <div className="font-display mt-0.5 text-2xl font-bold tracking-widest text-sky-800">
+                      {deviceData.user_code}
+                    </div>
+                    <div className="mt-1 text-[11px] font-bold break-all text-slate-500">
+                      {deviceData.verification_uri_complete}
+                    </div>
+                    <div className="mt-2 text-xs font-extrabold text-amber-700">
+                      ⏳ Menunggu persetujuan dari HP orang tua...
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="mt-4">
+                  <button
+                    type="button"
+                    disabled={pairLoading}
+                    onClick={handleGenerateQr}
+                    className="rounded-full bg-sky-600 px-5 py-2.5 text-sm font-extrabold text-white shadow-[0_4px_0_#0369a1] transition hover:brightness-110 disabled:opacity-60"
+                  >
+                    {pairLoading ? 'Membuat Kode QR...' : '📱 Tampilkan QR Pairing TV'}
+                  </button>
+                </div>
+              )}
+
+              {pairError && (
+                <p className="mt-3 rounded-xl bg-rose-50 px-3 py-2 text-xs font-extrabold text-rose-600">
+                  {pairError}
+                </p>
+              )}
+            </div>
+          </section>
+
           {/* Adaptive Progress Card */}
           <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
             <h2 className="font-display text-lg font-bold text-slate-800">
@@ -266,6 +524,14 @@ export default function ParentZonePage() {
           </section>
         </div>
       </div>
+
+      <ProfileSetupModal
+        open={profileModalOpen}
+        title="Kelola Profil Anak"
+        submitLabel="Simpan Profil ✓"
+        onClose={() => setProfileModalOpen(false)}
+        onSaved={() => setProfileModalOpen(false)}
+      />
     </main>
   );
 }

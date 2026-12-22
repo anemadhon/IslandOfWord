@@ -32,7 +32,8 @@ RUN apt-get update && \
 
 ENV PORT=4000 \
     STORAGE_BACKEND=json \
-    STATE_FILE_PATH=/data/store.json
+    STATE_FILE_PATH=/data/store.json \
+    IDENTITY_SERVICE_URL=http://edtech-identity-service:8786
 
 WORKDIR /app
 COPY --from=builder /workspace/services/api/target/release/island-of-word-api /usr/local/bin/island-of-word-api

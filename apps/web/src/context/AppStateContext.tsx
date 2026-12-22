@@ -4,6 +4,7 @@ import React, { createContext, useCallback, useContext, useEffect, useRef, useSt
 import { AVATARS, STICKER_CATALOG } from '@/lib/curriculum';
 import { sound } from '@/lib/audio';
 import {
+  ApiProfileResponse,
   AppState,
   ChildProfile,
   PlacedSticker,
@@ -15,7 +16,9 @@ import {
   createProfileInApi,
   deleteProfileInApi,
   fetchProfileFromApi,
+  fetchProfilesFromApi,
   loadLocalState,
+  normalizeGender,
   saveLocalState,
   savePulaukuToApi,
   submitSessionToApi,
@@ -30,6 +33,7 @@ interface ConfettiBurst {
 
 interface AppStateContextValue {
   state: AppState;
+  allProfiles: ApiProfileResponse[];
   hydrated: boolean;
   apiOnline: boolean;
   toastMessage: string | null;
@@ -37,7 +41,14 @@ interface AppStateContextValue {
   showToast: (msg: string) => void;
   burstConfetti: (count?: number) => void;
   toggleSound: () => void;
-  completeOnboarding: (profile: ChildProfile, activeIslandId: string) => void;
+  completeOnboarding: (
+    profile: ChildProfile,
+    activeIslandId: string,
+    options?: { createNew?: boolean }
+  ) => void;
+  switchProfile: (childId: string) => Promise<void>;
+  deleteChildProfile: (childId: string) => Promise<void>;
+  refreshProfiles: () => Promise<void>;
   updateProfile: (patch: Partial<ChildProfile>) => void;
   setActiveIsland: (islandId: string) => void;
   recordMastery: (symbol: string, wasCorrect: boolean) => void;
@@ -61,6 +72,7 @@ const AppStateContext = createContext<AppStateContextValue | null>(null);
 
 export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<AppState>(createDefaultState);
+  const [allProfiles, setAllProfiles] = useState<ApiProfileResponse[]>([]);
   const [hydrated, setHydrated] = useState(false);
   const [apiOnline, setApiOnline] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -80,18 +92,31 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
-  // Hydrate from localStorage first, then sync with Rust JSON API if online
+  const refreshProfiles = useCallback(async () => {
+    const list = await fetchProfilesFromApi();
+    setAllProfiles(list);
+  }, []);
+
+  // Hydrate from localStorage first, then sync with Rust API & federated shared profiles (:8786)
   useEffect(() => {
     const loaded = loadLocalState();
     stateRef.current = loaded;
     setState(loaded);
     sound.setEnabled(loaded.soundEnabled);
-    sound.setVoiceProfile({ ageRange: loaded.profile.ageRange });
+    sound.setVoiceProfile({
+      gender: normalizeGender(loaded.profile.gender),
+      ageRange: loaded.profile.ageRange,
+    });
     setHydrated(true);
 
     checkApiHealth().then(async (online) => {
       setApiOnline(online);
-      if (!online || !loaded.profileSet) return;
+      if (!online) return;
+
+      const list = await fetchProfilesFromApi();
+      setAllProfiles(list);
+
+      if (!loaded.profileSet) return;
 
       if (loaded.profile.remoteId) {
         const remote = await fetchProfileFromApi(loaded.profile.remoteId);
@@ -101,26 +126,30 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         }
       }
 
-      // Profile existed locally (offline) or server store.json was fresh -> create in Rust API
+      // Profile existed locally (offline) or server store.json was fresh -> create in API
       const created = await createProfileInApi(loaded.profile);
       if (created) {
         updateState((prev) => ({
           ...prev,
           profile: { ...prev.profile, remoteId: created.id },
         }));
-        // Push local placed stickers & settings so JSON store matches
         await updateProfileInApi(created.id, {
           active_island: loaded.activeIslandId,
           screen_time_limit_min: loaded.screenTimeLimit,
         });
         await savePulaukuToApi(created.id, loaded.placedStickers);
+        const refreshed = await fetchProfilesFromApi();
+        setAllProfiles(refreshed);
       }
     });
   }, [updateState]);
 
   useEffect(() => {
-    sound.setVoiceProfile({ ageRange: state.profile.ageRange });
-  }, [state.profile.ageRange]);
+    sound.setVoiceProfile({
+      gender: normalizeGender(state.profile.gender),
+      ageRange: state.profile.ageRange,
+    });
+  }, [state.profile.gender, state.profile.ageRange]);
 
   const showToast = useCallback((msg: string) => {
     setToastMessage(msg);
@@ -145,43 +174,92 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     });
   }, [updateState]);
 
+  const switchProfile = useCallback(
+    async (childId: string) => {
+      const remote = await fetchProfileFromApi(childId);
+      if (remote) {
+        setApiOnline(true);
+        updateState((prev) => apiProfileToAppState(remote, prev));
+        setAllProfiles((prev) => {
+          const exists = prev.some((p) => p.id === remote.id);
+          return exists ? prev.map((p) => (p.id === remote.id ? remote : p)) : [...prev, remote];
+        });
+        return;
+      }
+      const fallback = allProfiles.find((p) => p.id === childId);
+      if (fallback) {
+        updateState((prev) => apiProfileToAppState(fallback, prev));
+      }
+    },
+    [allProfiles, updateState]
+  );
+
   const completeOnboarding = useCallback(
-    (profile: ChildProfile, activeIslandId: string) => {
-      const existingRemoteId = stateRef.current.profile.remoteId;
+    (profile: ChildProfile, activeIslandId: string, options?: { createNew?: boolean }) => {
+      const createNew = Boolean(options?.createNew);
+      const existingRemoteId = createNew ? undefined : stateRef.current.profile.remoteId;
       const cleanProfile: ChildProfile = {
         ...profile,
         remoteId: existingRemoteId,
         name: profile.name.trim() || 'Penjelajah',
+        gender: normalizeGender(profile.gender),
       };
 
-      updateState((prev) => ({
-        ...prev,
-        onboarded: true,
-        profileSet: true,
-        profile: cleanProfile,
-        activeIslandId,
-      }));
+      updateState((prev) => {
+        const base = createNew
+          ? { ...createDefaultState(), soundEnabled: prev.soundEnabled }
+          : prev;
+        return {
+          ...base,
+          onboarded: true,
+          profileSet: true,
+          profile: cleanProfile,
+          activeIslandId: createNew ? 'pulau-1' : activeIslandId,
+        };
+      });
 
-      // Sync create or update to Rust JSON API
       if (existingRemoteId) {
         updateProfileInApi(existingRemoteId, {
           name: cleanProfile.name,
           avatar_id: cleanProfile.avatarId,
           age_range: cleanProfile.ageRange,
+          gender: cleanProfile.gender,
           active_island: activeIslandId,
-        }).then((updated) => {
-          if (updated) setApiOnline(true);
-        });
-      } else {
-        createProfileInApi(cleanProfile).then((created) => {
-          if (created) {
+        }).then(async (updated) => {
+          if (updated) {
             setApiOnline(true);
-            updateState((prev) => ({
-              ...prev,
-              profile: { ...prev.profile, remoteId: created.id },
-            }));
+            await refreshProfiles();
           }
         });
+      } else {
+        createProfileInApi(cleanProfile).then(async (created) => {
+          if (created) {
+            setApiOnline(true);
+            updateState((prev) => apiProfileToAppState(created, prev));
+            await refreshProfiles();
+          }
+        });
+      }
+    },
+    [refreshProfiles, updateState]
+  );
+
+  const deleteChildProfile = useCallback(
+    async (childId: string) => {
+      await deleteProfileInApi(childId);
+      const remaining = await fetchProfilesFromApi();
+      setAllProfiles(remaining);
+
+      if (stateRef.current.profile.remoteId === childId) {
+        if (remaining.length > 0) {
+          updateState((prev) => apiProfileToAppState(remaining[0], prev));
+        } else {
+          clearLocalState();
+          const fresh = createDefaultState();
+          fresh.soundEnabled = stateRef.current.soundEnabled;
+          stateRef.current = fresh;
+          setState(fresh);
+        }
       }
     },
     [updateState]
@@ -199,10 +277,15 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
           name: patch.name,
           avatar_id: patch.avatarId,
           age_range: patch.ageRange,
+          gender: patch.gender,
+          ui_locale: patch.uiLocale,
+          audio_mode: patch.audioMode,
+        }).then((updated) => {
+          if (updated) void refreshProfiles();
         });
       }
     },
-    [updateState]
+    [refreshProfiles, updateState]
   );
 
   const setActiveIsland = useCallback(
@@ -284,7 +367,6 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         };
       });
 
-      // Submit full attempt log to Rust Adaptive Mastery Engine and reconcile server summary
       submitSessionToApi(remoteId, {
         lesson_id: lessonId,
         reward_sticker: rewardSticker,
@@ -310,9 +392,10 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
             },
           };
         });
+        void refreshProfiles();
       });
     },
-    [updateState]
+    [refreshProfiles, updateState]
   );
 
   const schedulePulaukuSync = useCallback((stickers: PlacedSticker[]) => {
@@ -386,14 +469,14 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const resetAllData = useCallback(() => {
     const remoteId = stateRef.current.profile.remoteId;
     if (remoteId) {
-      deleteProfileInApi(remoteId);
+      void deleteProfileInApi(remoteId).then(() => refreshProfiles());
     }
     clearLocalState();
     const fresh = createDefaultState();
     stateRef.current = fresh;
     setState(fresh);
     sound.setEnabled(true);
-  }, []);
+  }, [refreshProfiles]);
 
   const getAvatar = useCallback(() => {
     return AVATARS.find((a) => a.id === state.profile.avatarId) || AVATARS[0];
@@ -403,6 +486,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     <AppStateContext.Provider
       value={{
         state,
+        allProfiles,
         hydrated,
         apiOnline,
         toastMessage,
@@ -411,6 +495,9 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         burstConfetti,
         toggleSound,
         completeOnboarding,
+        switchProfile,
+        deleteChildProfile,
+        refreshProfiles,
         updateProfile,
         setActiveIsland,
         recordMastery,
