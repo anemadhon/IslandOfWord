@@ -2,7 +2,7 @@
   "id": "pulau-1",
   "number": 1,
   "title": "Pulau 1: Bunyi & Huruf",
-  "subtitle": "Usia 3–4 Tahun • Kenal Vokal & Konsonan",
+  "subtitle": "Usia 3–4 Tahun • Kenal Vokal & Konsonan Bertahap",
   "lessons": [
     {
       "id": "1.1",
@@ -30,6 +30,57 @@
         { "symbol": "p", "anchorWord": "pisang", "fact": "Pisang memberi energi alami untuk bermain!" },
         { "symbol": "s", "anchorWord": "sapi", "fact": "Moo! Sapi makan rumput segar dan menghasilkan susu!" },
         { "symbol": "k", "anchorWord": "kucing", "fact": "Kucing punya kumis peka untuk merasakan sekitar!" }
+      ]
+    },
+    {
+      "id": "1.3",
+      "title": "Konsonan Petualang",
+      "shortLabel": "l t n d",
+      "rewardSticker": "domba",
+      "offlineTip": "Latih bedakan bunyi 'b' dan 'd' secara santai lewat benda nyata: bola (b) dan domba (d).",
+      "targets": [
+        { "symbol": "l", "anchorWord": "lampu", "fact": "Lampu menerangi kamar saat malam tiba!" },
+        { "symbol": "t", "anchorWord": "topi", "fact": "Topi melindungi kepala kita dari panas matahari!" },
+        { "symbol": "n", "anchorWord": "nanas", "fact": "Nanas punya mahkota daun di atasnya dan rasanya segar!" },
+        { "symbol": "d", "anchorWord": "domba", "fact": "Mbek! Domba punya bulu tebal dan lembut seperti kapas!" }
+      ]
+    },
+    {
+      "id": "1.4",
+      "title": "Konsonan Ceria",
+      "shortLabel": "g r c j",
+      "rewardSticker": "gajah",
+      "offlineTip": "Saat melihat buah di meja, sebut bunyi awalnya bersama anak: ceri (c), jeruk (j)!",
+      "targets": [
+        { "symbol": "g", "anchorWord": "gajah", "fact": "Gajah punya belalai panjang untuk mengambil makanan dan minum!" },
+        { "symbol": "r", "anchorWord": "roda", "fact": "Roda berbentuk lingkaran supaya sepeda dan mobil bisa melaju!" },
+        { "symbol": "c", "anchorWord": "ceri", "fact": "Buah ceri berwarna merah cerah dan manis segar!" },
+        { "symbol": "j", "anchorWord": "jeruk", "fact": "Jeruk kaya vitamin C agar tubuh kita tetap bugar!" }
+      ]
+    },
+    {
+      "id": "1.5",
+      "title": "Konsonan Hutan",
+      "shortLabel": "h w y",
+      "rewardSticker": "harimau",
+      "offlineTip": "Ajak anak makan sayur warna oranye seperti wortel sambil mengeja huruf awalnya: W!",
+      "targets": [
+        { "symbol": "h", "anchorWord": "harimau", "fact": "Harimau punya corak loreng unik, tidak ada dua harimau yang sama!" },
+        { "symbol": "w", "anchorWord": "wortel", "fact": "Wortel kaya vitamin A yang baik untuk kesehatan mata!" },
+        { "symbol": "y", "anchorWord": "yoyo", "fact": "Yoyo naik turun mengikuti tali dan melatih ketangkasan tangan!" }
+      ]
+    },
+    {
+      "id": "1.6",
+      "title": "Huruf Spesial & Kapital",
+      "shortLabel": "f v z q x • Aa–Zz",
+      "rewardSticker": "zebra",
+      "offlineTip": "Tunjukkan huruf besar di awal nama anak (misalnya A pada Aira) lalu pasangkan dengan huruf kecilnya.",
+      "targets": [
+        { "symbol": "f", "anchorWord": "foto", "fact": "Foto menyimpan kenangan indah bersama keluarga!" },
+        { "symbol": "v", "anchorWord": "vas", "fact": "Vas bunga menjaga bunga segar tetap berdiri rapi di meja!" },
+        { "symbol": "z", "anchorWord": "zebra", "fact": "Zebra punya garis hitam putih yang membantunya berkamuflase di padang rumput!" },
+        { "symbol": "A", "anchorWord": "Apel", "fact": "Huruf kapital dipakai di awal nama orang dan awal kalimat!" }
       ]
     }
   ]

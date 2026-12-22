@@ -135,7 +135,8 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
       const prompt =
         lesson.type === 'letters'
           ? 'Sentuh setiap huruf untuk mendengar bunyi dan benda temannya!'
-          : `Sentuh setiap kotak untuk menggabungkan huruf ${lesson.syllableFamily.consonant} dengan vokal!`;
+          : lesson.syllableFamily.prompt ||
+            `Sentuh setiap kotak untuk menggabungkan huruf ${lesson.syllableFamily.consonant} dengan vokal!`;
       speakPrompt(prompt);
     } else if (phase === 'trace' && lesson.type === 'letters') {
       const letter = lesson.traceTargets[traceIdx];
@@ -531,16 +532,22 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
               <div className="flex items-center gap-3">
                 <TutuMascot size={76} expression={tutuMood} />
                 <div className="rounded-3xl border-2 border-sky-200 bg-sky-50 px-5 py-3 text-left text-base font-extrabold text-slate-800 md:text-lg">
-                  Sentuh setiap kotak untuk menggabungkan huruf{' '}
-                  <span className="text-orange-600">
-                    &ldquo;{lesson.syllableFamily.consonant}&rdquo;
-                  </span>{' '}
-                  dengan vokal!
+                  {lesson.syllableFamily.prompt ? (
+                    lesson.syllableFamily.prompt
+                  ) : (
+                    <>
+                      Sentuh setiap kotak untuk menggabungkan huruf{' '}
+                      <span className="text-orange-600">
+                        &ldquo;{lesson.syllableFamily.consonant}&rdquo;
+                      </span>{' '}
+                      dengan vokal!
+                    </>
+                  )}
                 </div>
               </div>
 
               <div className="flex flex-col items-center gap-4 md:flex-row">
-                <div className="font-display flex h-24 w-24 items-center justify-center rounded-3xl border-4 border-orange-400 bg-orange-500 text-5xl font-bold text-white shadow-lg">
+                <div className="font-display flex h-24 min-w-[96px] items-center justify-center rounded-3xl border-4 border-orange-400 bg-orange-500 px-3 text-3xl font-bold text-white shadow-lg md:text-4xl">
                   {lesson.syllableFamily.consonant}
                 </div>
                 <span className="text-4xl font-black text-amber-500">+</span>
@@ -572,9 +579,9 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
                         } ${bouncing ? 'scale-110' : ''}`}
                       >
                         <span className="text-xs font-extrabold text-slate-400">
-                          {lesson.syllableFamily.consonant} + {c.text[1]}
+                          {c.label ?? `${lesson.syllableFamily.consonant} + ${c.text[1] ?? ''}`}
                         </span>
-                        <span className="font-display text-3xl font-bold text-slate-800">
+                        <span className="font-display text-2xl font-bold text-slate-800 md:text-3xl">
                           {c.text}
                         </span>
                       </button>
@@ -744,7 +751,7 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
                 </div>
 
                 {/* Target Slots */}
-                <div className="flex items-center justify-center gap-3">
+                <div className="flex flex-wrap items-center justify-center gap-3">
                   {buildSlots.map((val, idx) => {
                     const filled = val !== null;
                     const active = idx === nextSlotIdx;

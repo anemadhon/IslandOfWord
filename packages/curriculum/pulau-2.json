@@ -27,6 +27,42 @@
         { "word": "kuda", "syllables": ["ku", "da"], "fact": "Hiii! Kuda punya kaki kuat dan bisa berlari kencang!" },
         { "word": "topi", "syllables": ["to", "pi"], "fact": "Topi melindungi kepala dan wajah dari panas matahari!" }
       ]
+    },
+    {
+      "id": "2.3",
+      "title": "Dapur & Kebersihan",
+      "shortLabel": "gi-gi, ro-ti, ke-ju",
+      "rewardSticker": "roti",
+      "offlineTip": "Saat menyikat gigi malam, ajak anak membaca pelan: GI-GI dan CU-CI!",
+      "words": [
+        { "word": "gigi", "syllables": ["gi", "gi"], "fact": "Menyikat gigi dua kali sehari menjaga senyum tetap sehat!" },
+        { "word": "roti", "syllables": ["ro", "ti"], "fact": "Roti terbuat dari gandum yang memberi tenaga untuk belajar!" },
+        { "word": "keju", "syllables": ["ke", "ju"], "fact": "Keju dibuat dari susu yang gurih dan kaya kalsium!" }
+      ]
+    },
+    {
+      "id": "2.4",
+      "title": "Kebun & Rumah Ceria",
+      "shortLabel": "ha-ti, ka-yu, yo-yo",
+      "rewardSticker": "yoyo",
+      "offlineTip": "Ajak anak mencari benda dari kayu di rumah lalu mengeja suku katanya: KA-YU!",
+      "words": [
+        { "word": "hati", "syllables": ["ha", "ti"], "fact": "Hati yang ramah dan suka berbagi membuat teman selalu senang!" },
+        { "word": "kayu", "syllables": ["ka", "yu"], "fact": "Kayu berasal dari pohon yang kuat untuk membuat meja dan rumah!" },
+        { "word": "yoyo", "syllables": ["yo", "yo"], "fact": "Main yoyo melatih koordinasi mata dan jari tangan!" }
+      ]
+    },
+    {
+      "id": "2.5",
+      "title": "Kata 3 Suku Kata",
+      "shortLabel": "se-pe-da, ke-la-pa, pe-ra-hu",
+      "rewardSticker": "sepeda",
+      "offlineTip": "Tepuk 3 ketukan saat mengeja kata panjang: SE - PE - DA!",
+      "words": [
+        { "word": "sepeda", "syllables": ["se", "pe", "da"], "fact": "Bersepeda membuat kaki kuat dan ramah lingkungan!" },
+        { "word": "kelapa", "syllables": ["ke", "la", "pa"], "fact": "Pohon kelapa tumbuh di pantai dan airnya sangat menyegarkan!" },
+        { "word": "perahu", "syllables": ["pe", "ra", "hu"], "fact": "Perahu mengapung di atas air untuk menyeberangi laut dan sungai!" }
+      ]
     }
   ]
 }

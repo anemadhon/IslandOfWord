@@ -69,7 +69,8 @@ async fn health_and_ready_report_catalog_and_storage() {
     assert_eq!(ready_res.status(), StatusCode::OK);
     let ready = json_body(ready_res).await;
     assert_eq!(ready["status"], "ready");
-    assert_eq!(ready["islands_loaded"], 2);
+    assert_eq!(ready["islands_loaded"], 4);
+    assert_eq!(ready["stories_loaded"], 4);
     assert_eq!(ready["catalog_backend"], "embedded-curriculum");
     assert_eq!(ready["storage_backend"], "memory");
 }
@@ -91,19 +92,35 @@ async fn curriculum_manifest_and_islands_endpoints() {
     assert_eq!(manifest_res.status(), StatusCode::OK);
     let manifest = json_body(manifest_res).await;
     assert_eq!(manifest["mascot"], "tutu");
-    assert_eq!(manifest["islands"].as_array().unwrap().len(), 2);
+    assert_eq!(manifest["totalLessons"], 20);
+    assert_eq!(manifest["islands"].as_array().unwrap().len(), 4);
 
-    let p1_res = app
+    for island_id in ["pulau-1", "pulau-2", "pulau-3", "pulau-4"] {
+        let res = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .uri(format!("/api/v1/curriculum/islands/{island_id}"))
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(res.status(), StatusCode::OK);
+    }
+
+    let stories_res = app
         .clone()
         .oneshot(
             Request::builder()
-                .uri("/api/v1/curriculum/islands/pulau-1")
+                .uri("/api/v1/curriculum/stories")
                 .body(Body::empty())
                 .unwrap(),
         )
         .await
         .unwrap();
-    assert_eq!(p1_res.status(), StatusCode::OK);
+    assert_eq!(stories_res.status(), StatusCode::OK);
+    assert_eq!(json_body(stories_res).await.as_array().unwrap().len(), 4);
 
     let missing_res = app
         .oneshot(

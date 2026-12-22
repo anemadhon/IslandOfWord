@@ -46,10 +46,14 @@ mod tests {
     fn embedded_curriculum_repository_loads_manifest_and_islands() {
         let repo = EmbeddedCurriculumRepository::load_embedded();
         assert_eq!(repo.backend_name(), "embedded-curriculum");
-        assert_eq!(repo.island_count(), 2);
+        assert_eq!(repo.island_count(), 4);
+        assert_eq!(repo.stories_count(), 4);
         assert_eq!(repo.manifest()["mascot"], "tutu");
+        assert_eq!(repo.manifest()["totalLessons"], 20);
         assert!(repo.find_island("pulau-1").is_some());
         assert!(repo.find_island("pulau-2").is_some());
+        assert!(repo.find_island("pulau-3").is_some());
+        assert!(repo.find_island("pulau-4").is_some());
         assert!(repo.find_island("pulau-99").is_none());
     }
 

@@ -1,7 +1,10 @@
 {
-  "version": "1.0.0",
+  "version": "2.0.0",
   "locale": "id-ID",
   "mascot": "tutu",
+  "totalLessons": 20,
+  "storiesFile": "stories.json",
+  "storiesCount": 4,
   "islands": [
     {
       "id": "pulau-1",
@@ -9,7 +12,7 @@
       "title": "Pulau 1: Bunyi & Huruf",
       "ageRange": "3-4",
       "file": "pulau-1.json",
-      "lessonsCount": 2
+      "lessonsCount": 6
     },
     {
       "id": "pulau-2",
@@ -17,7 +20,23 @@
       "title": "Pulau 2: Suku Kata Terbuka",
       "ageRange": "4-5",
       "file": "pulau-2.json",
-      "lessonsCount": 2
+      "lessonsCount": 5
+    },
+    {
+      "id": "pulau-3",
+      "number": 3,
+      "title": "Pulau 3: Kata Lengkap & Bunyi Gabungan",
+      "ageRange": "5-6",
+      "file": "pulau-3.json",
+      "lessonsCount": 5
+    },
+    {
+      "id": "pulau-4",
+      "number": 4,
+      "title": "Pulau 4: Kalimat, Tanda Baca & Cerita",
+      "ageRange": "6-7",
+      "file": "pulau-4.json",
+      "lessonsCount": 4
     }
   ]
 }

@@ -225,11 +225,15 @@ export function IslandMap({ initialApiStatus }: { initialApiStatus?: string }) {
         </div>
       </header>
 
-      {/* Mobile Island Switcher Tabs */}
-      <div className="relative z-10 mt-3 flex justify-center gap-2 md:hidden">
+      {/* 4-Island Selector Bar (Mobile, Tablet & Android TV) */}
+      <nav
+        aria-label="Pilih Pulau"
+        className="relative z-10 mx-auto mt-3 flex w-full max-w-4xl flex-wrap justify-center gap-2"
+      >
         {ISLANDS.map((isl) => {
           const active = state.activeIslandId === isl.id;
           const unlocked = isIslandUnlocked(isl.id, state.completedLessons);
+          const doneCount = isl.lessons.filter((l) => state.completedLessons[l.id]).length;
           return (
             <button
               key={isl.id}
@@ -240,17 +244,25 @@ export function IslandMap({ initialApiStatus }: { initialApiStatus?: string }) {
                 const firstIdx = ALL_LESSONS.findIndex((l) => l.islandId === isl.id);
                 if (firstIdx >= 0) setFocusedIndex(firstIdx);
               }}
-              className={`rounded-full px-4 py-2 text-sm font-extrabold transition ${
+              className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-extrabold transition md:text-sm ${
                 active
                   ? 'bg-amber-400 text-slate-900 shadow-[0_3px_0_#d97706]'
-                  : 'bg-white/85 text-slate-700'
+                  : unlocked
+                  ? 'bg-white/90 text-slate-700 hover:bg-white'
+                  : 'bg-white/65 text-slate-500 hover:bg-white/85'
               }`}
             >
-              {unlocked ? '🏝️' : '🔒'} Pulau {isl.number}: {isl.shortTitle}
+              <span>{unlocked ? '🏝️' : '🔒'}</span>
+              <span>
+                Pulau {isl.number}: {isl.shortTitle}
+              </span>
+              <span className="rounded-full bg-slate-900/10 px-2 py-0.5 text-[11px] font-black">
+                {doneCount}/{isl.lessons.length}
+              </span>
             </button>
           );
         })}
-      </div>
+      </nav>
 
       {/* Focused Lesson Callout Banner (Super clear for Mobile & Android TV 10-foot UI) */}
       <section
@@ -311,148 +323,129 @@ export function IslandMap({ initialApiStatus }: { initialApiStatus?: string }) {
         )}
       </section>
 
-      {/* Illustrated Tropical Archipelago Stage */}
-      <section className="relative z-10 mx-auto my-4 flex w-full max-w-6xl flex-1 flex-col items-center justify-center gap-8 md:flex-row md:gap-4">
-        {ISLANDS.map((island, islandIdx) => {
-          const isMobileHidden = state.activeIslandId !== island.id;
-          return (
-            <React.Fragment key={island.id}>
-              {/* Wooden Bridge between Pulau 1 & Pulau 2 on Tablet / TV */}
-              {islandIdx > 0 && (
-                <div
-                  aria-hidden="true"
-                  className="hidden shrink-0 flex-col items-center md:flex"
-                >
-                  <div className="flex items-center gap-1 rounded-full border-2 border-amber-900/30 bg-amber-700 px-2 py-2 shadow-md">
-                    <span className="h-5 w-3 rounded-xs bg-amber-400" />
-                    <span className="h-5 w-3 rounded-xs bg-amber-300" />
-                    <span className="h-5 w-3 rounded-xs bg-amber-400" />
-                    <span className="h-5 w-3 rounded-xs bg-amber-300" />
-                  </div>
-                </div>
-              )}
+      {/* Illustrated Tropical Archipelago Stage (Active Island Panorama for 4 Islands / 20 Lessons) */}
+      {(() => {
+        const island =
+          ISLANDS.find((isl) => isl.id === state.activeIslandId) || ISLANDS[0];
+        const islandGradient =
+          island.number === 1
+            ? 'bg-gradient-to-b from-emerald-400 via-emerald-500 to-green-600'
+            : island.number === 2
+            ? 'bg-gradient-to-b from-lime-400 via-emerald-500 to-teal-600'
+            : island.number === 3
+            ? 'bg-gradient-to-b from-cyan-400 via-sky-500 to-blue-600'
+            : 'bg-gradient-to-b from-violet-400 via-purple-500 to-indigo-600';
 
-              <div
-                className={`${
-                  isMobileHidden ? 'hidden md:flex' : 'flex'
-                } relative w-full max-w-md flex-col items-center rounded-[48%] border-8 border-amber-200 px-6 pt-14 pb-9 shadow-[0_16px_0_rgba(103,232,249,0.52)] transition-all md:w-1/2 ${
-                  island.number === 1
-                    ? 'bg-gradient-to-b from-emerald-400 via-emerald-500 to-green-600'
-                    : 'bg-gradient-to-b from-lime-400 via-emerald-500 to-teal-600'
-                }`}
-              >
-                {/* Island Decor */}
-                <span aria-hidden="true" className="pointer-events-none absolute top-4 left-8 text-3xl">
-                  🌴
-                </span>
-                <span aria-hidden="true" className="pointer-events-none absolute top-5 right-9 text-2xl">
-                  🌺
-                </span>
+        return (
+          <section className="relative z-10 mx-auto my-4 flex w-full max-w-5xl flex-1 flex-col items-center justify-center">
+            <div
+              className={`relative flex w-full flex-col items-center rounded-[52px] border-8 border-amber-200 px-6 pt-16 pb-9 shadow-[0_16px_0_rgba(103,232,249,0.52)] transition-all md:px-10 ${islandGradient}`}
+            >
+              {/* Island Decor */}
+              <span aria-hidden="true" className="pointer-events-none absolute top-4 left-7 text-3xl">
+                🌴
+              </span>
+              <span aria-hidden="true" className="pointer-events-none absolute top-5 right-8 text-2xl">
+                {island.number === 4 ? '✨' : island.number === 3 ? '🌈' : '🌺'}
+              </span>
 
-                {/* Lesson Path Nodes */}
-                <div className="relative mb-6 flex w-full items-center justify-around gap-4">
-                  {/* Dotted Path Line */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute top-11 right-16 left-16 border-t-4 border-dashed border-amber-100/80"
-                  />
+              {/* Lesson Path Nodes */}
+              <div className="relative mb-6 grid w-full grid-cols-2 gap-x-4 gap-y-12 sm:grid-cols-3 md:gap-x-6">
+                {island.lessons.map((lesson) => {
+                  const globalIdx = ALL_LESSONS.findIndex((l) => l.id === lesson.id);
+                  const isFocused = globalIdx === focusedIndex;
+                  const done = state.completedLessons[lesson.id];
+                  const unlocked = isLessonUnlocked(lesson.id, state.completedLessons);
+                  const isCurrentStep = lesson.id === currentActiveLesson.id;
+                  const stars = done ? done.stars : 0;
+                  const isWiggling = wiggleLessonId === lesson.id;
 
-                  {island.lessons.map((lesson) => {
-                    const globalIdx = ALL_LESSONS.findIndex((l) => l.id === lesson.id);
-                    const isFocused = globalIdx === focusedIndex;
-                    const done = state.completedLessons[lesson.id];
-                    const unlocked = isLessonUnlocked(lesson.id, state.completedLessons);
-                    const isCurrentStep = lesson.id === currentActiveLesson.id;
-                    const stars = done ? done.stars : 0;
-                    const isWiggling = wiggleLessonId === lesson.id;
+                  const circleStyle = !unlocked
+                    ? 'bg-slate-400/95 border-white/75 opacity-90'
+                    : done
+                    ? 'bg-emerald-500 border-white'
+                    : isCurrentStep
+                    ? 'bg-orange-500 border-white soft-pulse'
+                    : 'bg-amber-500 border-white/90';
 
-                    const circleStyle = !unlocked
-                      ? 'bg-slate-400/95 border-white/75 opacity-90'
-                      : done
-                      ? 'bg-emerald-500 border-white'
-                      : isCurrentStep
-                      ? 'bg-orange-500 border-white soft-pulse'
-                      : 'bg-amber-500 border-white/90';
+                  return (
+                    <button
+                      key={lesson.id}
+                      type="button"
+                      onClick={() => {
+                        if (!unlocked) {
+                          setFocusedIndex(globalIdx);
+                          setActiveIsland(lesson.islandId);
+                          notifyLockedLesson(lesson);
+                          return;
+                        }
+                        if (isFocused) {
+                          startLesson(lesson);
+                        } else {
+                          sound.playTap();
+                          setFocusedIndex(globalIdx);
+                          setActiveIsland(lesson.islandId);
+                          sound.speak(`Bab ${lesson.id}, ${lesson.title}! Ketuk lagi untuk mulai bermain!`);
+                        }
+                      }}
+                      className={`group relative z-10 flex flex-col items-center gap-2 transition-transform ${
+                        unlocked ? 'hover:scale-105' : 'cursor-not-allowed'
+                      } ${isWiggling ? 'wiggle' : ''}`}
+                    >
+                      {isFocused && unlocked && (
+                        <div className="pointer-events-none absolute -top-20 z-20">
+                          <TutuMascot
+                            size={82}
+                            expression={done ? 'happy' : 'celebrate'}
+                          />
+                        </div>
+                      )}
 
-                    return (
-                      <button
-                        key={lesson.id}
-                        type="button"
-                        onClick={() => {
-                          if (!unlocked) {
-                            setFocusedIndex(globalIdx);
-                            setActiveIsland(lesson.islandId);
-                            notifyLockedLesson(lesson);
-                            return;
-                          }
-                          if (isFocused) {
-                            startLesson(lesson);
-                          } else {
-                            sound.playTap();
-                            setFocusedIndex(globalIdx);
-                            setActiveIsland(lesson.islandId);
-                            sound.speak(`Bab ${lesson.id}, ${lesson.title}! Ketuk lagi untuk mulai bermain!`);
-                          }
-                        }}
-                        className={`group relative z-10 flex flex-col items-center gap-2 transition-transform ${
-                          unlocked ? 'hover:scale-105' : 'cursor-not-allowed'
-                        } ${isWiggling ? 'wiggle' : ''}`}
+                      <div
+                        className={`flex h-22 w-22 flex-col items-center justify-center rounded-full border-4 text-white shadow-xl transition-all ${circleStyle} ${
+                          isFocused ? 'tv-focus-ring' : ''
+                        }`}
                       >
-                        {isFocused && unlocked && (
-                          <div className="pointer-events-none absolute -top-20 z-20">
-                            <TutuMascot
-                              size={84}
-                              expression={done ? 'happy' : 'celebrate'}
-                            />
-                          </div>
-                        )}
+                        <span className="text-2xl leading-none">
+                          {unlocked ? lesson.icon : '🔒'}
+                        </span>
+                        <span className="mt-0.5 text-sm font-black">{lesson.id}</span>
+                      </div>
 
-                        <div
-                          className={`flex h-22 w-22 flex-col items-center justify-center rounded-full border-4 text-white shadow-xl transition-all ${circleStyle} ${
-                            isFocused ? 'tv-focus-ring' : ''
+                      <div className="flex flex-col items-center">
+                        <span
+                          className={`rounded-full px-3 py-1 text-center text-xs font-extrabold shadow ${
+                            unlocked
+                              ? 'bg-white/95 text-slate-800'
+                              : 'bg-slate-100/90 text-slate-500'
                           }`}
                         >
-                          <span className="text-2xl leading-none">
-                            {unlocked ? lesson.icon : '🔒'}
-                          </span>
-                          <span className="mt-0.5 text-sm font-black">{lesson.id}</span>
-                        </div>
-
-                        <div className="flex flex-col items-center">
-                          <span
-                            className={`rounded-full px-3 py-1 text-xs font-extrabold shadow ${
-                              unlocked
-                                ? 'bg-white/95 text-slate-800'
-                                : 'bg-slate-100/90 text-slate-500'
-                            }`}
-                          >
-                            {lesson.title}
-                          </span>
-                          <span className="mt-1 text-sm tracking-widest drop-shadow">
-                            {!unlocked
-                              ? '🔒'
-                              : stars > 0
-                              ? '⭐'.repeat(stars) + '☆'.repeat(3 - stars)
-                              : '☆☆☆'}
-                          </span>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Island Name Sign */}
-                <div className="rounded-full border-2 border-amber-400 bg-amber-50 px-5 py-1.5 text-center shadow-md">
-                  <div className="font-display text-sm font-bold text-amber-900 md:text-base">
-                    {island.title}
-                  </div>
-                  <div className="text-[11px] font-bold text-amber-700">{island.subtitle}</div>
-                </div>
+                          {lesson.title}
+                        </span>
+                        <span className="mt-1 text-sm tracking-widest drop-shadow">
+                          {!unlocked
+                            ? '🔒'
+                            : stars > 0
+                            ? '⭐'.repeat(stars) + '☆'.repeat(3 - stars)
+                            : '☆☆☆'}
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
-            </React.Fragment>
-          );
-        })}
-      </section>
+
+              {/* Island Name Sign */}
+              <div className="rounded-full border-2 border-amber-400 bg-amber-50 px-6 py-2 text-center shadow-md">
+                <div className="font-display text-sm font-bold text-amber-900 md:text-base">
+                  {island.title}
+                </div>
+                <div className="text-[11px] font-bold text-amber-700">{island.subtitle}</div>
+              </div>
+            </div>
+          </section>
+        );
+      })()}
 
       {/* Bottom Dock + Android TV Remote Legend */}
       <footer className="relative z-10 mt-2 flex flex-col items-center justify-between gap-3 md:flex-row">

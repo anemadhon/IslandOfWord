@@ -22,3 +22,7 @@ pub async fn curriculum_island(
         .map(Json)
         .ok_or(StatusCode::NOT_FOUND)
 }
+
+pub async fn curriculum_stories(State(state): State<Arc<AppState>>) -> Json<Value> {
+    Json(state.catalog_repo.stories().clone())
+}

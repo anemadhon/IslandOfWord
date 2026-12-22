@@ -32,6 +32,10 @@ pub fn build_router(state: Arc<AppState>) -> Router {
             get(curriculum::curriculum_island),
         )
         .route(
+            "/api/v1/curriculum/stories",
+            get(curriculum::curriculum_stories),
+        )
+        .route(
             "/api/v1/profiles",
             get(profiles::list_profiles).post(profiles::create_profile),
         )
