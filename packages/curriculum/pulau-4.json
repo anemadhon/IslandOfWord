@@ -1,0 +1,52 @@
+{
+  "id": "pulau-4",
+  "number": 4,
+  "title": "Pulau 4: Kalimat, Tanda Baca & Cerita",
+  "subtitle": "Usia 6–7 Tahun • Kelancaran, Intonasi & Pemahaman",
+  "lessons": [
+    {
+      "id": "4.1",
+      "title": "Kalimat Pendek",
+      "shortLabel": "S-P-O (3 Kata)",
+      "rewardSticker": "kucing",
+      "offlineTip": "Setelah anak membaca 1 kalimat pendek, tanya ringan: 'Siapa yang ada di kalimat itu?'",
+      "words": [
+        { "word": "Ibu beli apel.", "syllables": ["Ibu", "beli", "apel."], "fact": "Kalimat pendek terdiri dari pelaku, kegiatan, dan benda!" },
+        { "word": "Kucing minum susu.", "syllables": ["Kucing", "minum", "susu."], "fact": "Membaca satu kalimat utuh membantu kita memahami maknanya!" }
+      ]
+    },
+    {
+      "id": "4.2",
+      "title": "Imbuhan & Tempat",
+      "shortLabel": "me-, ber-, di-",
+      "rewardSticker": "bintang",
+      "offlineTip": "Minta anak membuat 1 kalimat seru tentang kegiatannya hari ini memakai kata 'bermain' atau 'membaca'.",
+      "words": [
+        { "word": "Tutu bermain bola.", "syllables": ["Tutu", "bermain", "bola."], "fact": "Imbuhan 'ber-' menceritakan kegiatan yang sedang dilakukan!" },
+        { "word": "Gajah minum di sungai.", "syllables": ["Gajah", "minum", "di", "sungai."], "fact": "Kata 'di sungai' memberi tahu di mana kegiatan berlangsung!" }
+      ]
+    },
+    {
+      "id": "4.3",
+      "title": "Tanda Baca & Intonasi",
+      "shortLabel": "Titik (.) Tanya (?) Seru (!)",
+      "rewardSticker": "pelangi",
+      "offlineTip": "Main ekspresi suara bersama anak: suara naik untuk tanda tanya (?) dan ceria untuk tanda seru (!).",
+      "words": [
+        { "word": "Di mana bola Tutu?", "syllables": ["Di mana", "bola", "Tutu?"], "fact": "Tanda tanya (?) dibaca dengan nada sedikit naik di akhir kalimat!" },
+        { "word": "Wah, pelangi indah!", "syllables": ["Wah,", "pelangi", "indah!"], "fact": "Tanda seru (!) menunjukkan rasa kagum atau semangat!" }
+      ]
+    },
+    {
+      "id": "4.4",
+      "title": "Cerita & Budi Pekerti",
+      "shortLabel": "Paham Alur & Berbagi",
+      "rewardSticker": "kue",
+      "offlineTip": "Bacalah 1 buku cerita bersama anak sebelum tidur lalu diskusikan pesan baik dari ceritanya.",
+      "words": [
+        { "word": "Tutu berbagi kue.", "syllables": ["Tutu", "berbagi", "kue."], "fact": "Berbagi membuat teman senang dan persahabatan makin hangat!" },
+        { "word": "Ayo cuci tangan!", "syllables": ["Ayo", "cuci", "tangan!"], "fact": "Mencuci tangan pakai sabun menjaga tubuh tetap bersih dan sehat!" }
+      ]
+    }
+  ]
+}

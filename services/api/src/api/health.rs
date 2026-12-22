@@ -25,6 +25,7 @@ pub async fn ready(State(state): State<Arc<AppState>>) -> Json<Value> {
         "service": "island-of-word-api",
         "catalog_backend": state.catalog_repo.backend_name(),
         "islands_loaded": state.catalog_repo.island_count(),
+        "stories_loaded": state.catalog_repo.stories_count(),
         "storage_backend": state.state_repo.backend_name(),
         "ephemeral_storage": state.state_repo.is_ephemeral(),
         "identity_federation": state.identity_service_url.is_some(),

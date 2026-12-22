@@ -1,0 +1,68 @@
+{
+  "id": "pulau-3",
+  "number": 3,
+  "title": "Pulau 3: Kata Lengkap & Bunyi Gabungan",
+  "subtitle": "Usia 5–6 Tahun • Suku Kata Tertutup, Digraf & Diftong",
+  "lessons": [
+    {
+      "id": "3.1",
+      "title": "Akhiran Bunyi Mulus",
+      "shortLabel": "-n, -m, -l, -r, -s",
+      "rewardSticker": "awan",
+      "offlineTip": "Tunjuk langit sore bersama anak lalu eja pelan: A-WAN dan BU-LAN!",
+      "words": [
+        { "word": "awan", "syllables": ["a", "wan"], "fact": "Awan terbentuk dari titik-titik air halus yang berkumpul di langit!" },
+        { "word": "bulan", "syllables": ["bu", "lan"], "fact": "Bulan bersinar di malam hari karena memantulkan cahaya matahari!" },
+        { "word": "kapal", "syllables": ["ka", "pal"], "fact": "Kapal besar berlayar jauh melintasi samudra luas!" }
+      ]
+    },
+    {
+      "id": "3.2",
+      "title": "Akhiran Bunyi Tegas",
+      "shortLabel": "-k, -t, -p, -h",
+      "rewardSticker": "katak",
+      "offlineTip": "Latih akhiran huruf tegas dengan suara ceria: ka-TAK, be-BEK, ru-MAH!",
+      "words": [
+        { "word": "katak", "syllables": ["ka", "tak"], "fact": "Krok! Katak bisa hidup di air dan di darat serta melompat jauh!" },
+        { "word": "bebek", "syllables": ["be", "bek"], "fact": "Kwek! Kaki bebek berselaput agar mudah mendayung di air!" },
+        { "word": "rumah", "syllables": ["ru", "mah"], "fact": "Rumah melindungi keluarga kita dari hujan dan panas!" }
+      ]
+    },
+    {
+      "id": "3.3",
+      "title": "Suku Kata Tertutup",
+      "shortLabel": "lam-pu, pin-tu, pan-da",
+      "rewardSticker": "panda",
+      "offlineTip": "Beri jeda tipis di suku kata tengah: LAM - PU, PIN - TU, PAN - DA.",
+      "words": [
+        { "word": "lampu", "syllables": ["lam", "pu"], "fact": "Matikan lampu di siang hari supaya kita ikut hemat energi!" },
+        { "word": "pintu", "syllables": ["pin", "tu"], "fact": "Ketuk pintu pelan dan ucapkan salam sebelum masuk ruangan!" },
+        { "word": "panda", "syllables": ["pan", "da"], "fact": "Panda berbulu hitam putih dan makanan favoritnya adalah bambu!" }
+      ]
+    },
+    {
+      "id": "3.4",
+      "title": "Bunyi Sengau (ng & ny)",
+      "shortLabel": "bu-nga, si-nga, pe-la-ngi",
+      "rewardSticker": "pelangi",
+      "offlineTip": "Ucapkan bunyi 'ng' bersama anak seperti suara lonceng: ting... tong... bu-NGA!",
+      "words": [
+        { "word": "bunga", "syllables": ["bu", "nga"], "fact": "Bunga warna-warni mengundang kupu-kupu dan lebah!" },
+        { "word": "singa", "syllables": ["si", "nga"], "fact": "Singa jantan punya surai lebat di sekitar kepalanya!" },
+        { "word": "pelangi", "syllables": ["pe", "la", "ngi"], "fact": "Pelangi muncul saat cahaya matahari bertemu rintik hujan!" }
+      ]
+    },
+    {
+      "id": "3.5",
+      "title": "Diftong & Ekosistem",
+      "shortLabel": "pan-tai, pu-lau, ha-ri-mau",
+      "rewardSticker": "pantai",
+      "offlineTip": "Ajak anak melafalkan diftong mengalir: ai (pan-tai) dan au (pu-lau, ker-bau).",
+      "words": [
+        { "word": "pantai", "syllables": ["pan", "tai"], "fact": "Pantai punya pasir lembut dan ombak laut yang sejuk!" },
+        { "word": "pulau", "syllables": ["pu", "lau"], "fact": "Indonesia adalah negara kepulauan dengan ribuan pulau indah!" },
+        { "word": "tupai", "syllables": ["tu", "pai"], "fact": "Tupai lincah memanjat pohon dan suka menyimpan biji-bijian!" }
+      ]
+    }
+  ]
+}

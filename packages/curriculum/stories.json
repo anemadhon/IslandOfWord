@@ -1,0 +1,262 @@
+[
+  {
+    "id": "cerita-tutu-susu",
+    "islandNumber": 2,
+    "title": "Tutu Berbagi Susu & Kue",
+    "subtitle": "Cerita Interaktif • Pulau 2 (Suku Kata Terbuka)",
+    "coverEmoji": "🥛",
+    "rewardSticker": "kue",
+    "pages": [
+      {
+        "bg": "linear-gradient(180deg, #FEF08A 0%, #DCFCE7 100%)",
+        "sceneItems": [
+          { "emoji": "☀️", "label": "Matahari pagi bersinar hangat di Pulau Kata!", "x": 18, "y": 20, "size": 58 },
+          { "emoji": "🐢", "label": "Halo! Aku Tutu, yuk baca cerita bersama!", "x": 48, "y": 50, "size": 78 },
+          { "emoji": "🥛", "label": "Susu segar hangat dari peternakan!", "x": 76, "y": 56, "size": 58 }
+        ],
+        "words": [
+          { "text": "Pagi", "syllables": "pa - gi" },
+          { "text": "ini", "syllables": "i - ni" },
+          { "text": "Tutu", "syllables": "tu - tu" },
+          { "text": "bawa", "syllables": "ba - wa" },
+          { "text": "susu.", "syllables": "su - su" }
+        ]
+      },
+      {
+        "bg": "linear-gradient(180deg, #BAE6FD 0%, #BBF7D0 100%)",
+        "sceneItems": [
+          { "emoji": "🐄", "label": "Moo! Sapi menyapa Tutu dengan ceria di taman.", "x": 24, "y": 50, "size": 78 },
+          { "emoji": "⚽", "label": "Boing! Bola memantul di atas rumput hijau.", "x": 54, "y": 62, "size": 58 },
+          { "emoji": "🧁", "label": "Kue manis buatan Tutu untuk dibagi bersama!", "x": 78, "y": 48, "size": 62 }
+        ],
+        "words": [
+          { "text": "Sapi", "syllables": "sa - pi" },
+          { "text": "suka", "syllables": "su - ka" },
+          { "text": "main", "syllables": "ma - in" },
+          { "text": "bola", "syllables": "bo - la" },
+          { "text": "dan", "syllables": "dan" },
+          { "text": "kue.", "syllables": "ku - e" }
+        ]
+      },
+      {
+        "bg": "linear-gradient(180deg, #FBCFE8 0%, #DCFCE7 100%)",
+        "sceneItems": [
+          { "emoji": "🐢", "label": "Tutu senang sekali bisa berbagi!", "x": 34, "y": 52, "size": 76 },
+          { "emoji": "🧁", "label": "Nyam nyam, terima kasih Tutu!", "x": 52, "y": 60, "size": 54 },
+          { "emoji": "🐄", "label": "Moo! Berbagi dengan teman bikin hati gembira!", "x": 70, "y": 50, "size": 76 }
+        ],
+        "words": [
+          { "text": "Tutu", "syllables": "tu - tu" },
+          { "text": "dan", "syllables": "dan" },
+          { "text": "Sapi", "syllables": "sa - pi" },
+          { "text": "hati", "syllables": "ha - ti" },
+          { "text": "ceria!", "syllables": "ce - ri - a" }
+        ]
+      }
+    ],
+    "quiz": {
+      "question": "Tadi Tutu membawa minuman apa untuk Sapi?",
+      "spoken": "Hebat! Sekarang tebak ya: tadi Tutu membawa minuman apa untuk Sapi?",
+      "correct": "susu",
+      "options": [
+        { "id": "susu", "emoji": "🥛", "label": "Susu" },
+        { "id": "bola", "emoji": "⚽", "label": "Bola" },
+        { "id": "topi", "emoji": "👒", "label": "Topi" }
+      ]
+    }
+  },
+  {
+    "id": "cerita-cuci-tangan",
+    "islandNumber": 3,
+    "title": "Ayo Cuci Tangan!",
+    "subtitle": "Cerita Interaktif • Pulau 3 (Kebersihan & Kebiasaan Baik)",
+    "coverEmoji": "🧼",
+    "rewardSticker": "roti",
+    "pages": [
+      {
+        "bg": "linear-gradient(180deg, #DBEAFE 0%, #DCFCE7 100%)",
+        "sceneItems": [
+          { "emoji": "⚽", "label": "Habis main bola di taman, tangan penuh debu!", "x": 24, "y": 58, "size": 60 },
+          { "emoji": "🐢", "label": "Ayo kita cuci tangan dulu sebelum makan roti!", "x": 52, "y": 50, "size": 78 },
+          { "emoji": "🐼", "label": "Panda ikut antre cuci tangan pakai sabun!", "x": 78, "y": 54, "size": 68 }
+        ],
+        "words": [
+          { "text": "Habis", "syllables": "ha - bis" },
+          { "text": "main", "syllables": "ma - in" },
+          { "text": "bola,", "syllables": "bo - la" },
+          { "text": "tangan", "syllables": "ta - ngan" },
+          { "text": "kotor.", "syllables": "ko - tor" }
+        ]
+      },
+      {
+        "bg": "linear-gradient(180deg, #BAE6FD 0%, #E0F2FE 100%)",
+        "sceneItems": [
+          { "emoji": "💧", "label": "Air mengalir jernih membilas busa sabun!", "x": 28, "y": 40, "size": 62 },
+          { "emoji": "🧼", "label": "Gosok telapak tangan dan sela jari sampai bersih!", "x": 52, "y": 56, "size": 70 },
+          { "emoji": "✨", "label": "Kuman pergi, tangan wangi dan bersih!", "x": 76, "y": 42, "size": 62 }
+        ],
+        "words": [
+          { "text": "Tutu", "syllables": "tu - tu" },
+          { "text": "cuci", "syllables": "cu - ci" },
+          { "text": "tangan", "syllables": "ta - ngan" },
+          { "text": "pakai", "syllables": "pa - kai" },
+          { "text": "sabun.", "syllables": "sa - bun" }
+        ]
+      },
+      {
+        "bg": "linear-gradient(180deg, #FEF3C7 0%, #DCFCE7 100%)",
+        "sceneItems": [
+          { "emoji": "🍞", "label": "Roti keju hangat siap disantap bersama!", "x": 32, "y": 56, "size": 64 },
+          { "emoji": "🐢", "label": "Tangan bersih bikin perut selalu sehat!", "x": 56, "y": 50, "size": 76 },
+          { "emoji": "🐼", "label": "Nyam nyam, enak sekali!", "x": 78, "y": 54, "size": 68 }
+        ],
+        "words": [
+          { "text": "Tangan", "syllables": "ta - ngan" },
+          { "text": "bersih,", "syllables": "ber - sih" },
+          { "text": "ayo", "syllables": "a - yo" },
+          { "text": "makan", "syllables": "ma - kan" },
+          { "text": "roti!", "syllables": "ro - ti" }
+        ]
+      }
+    ],
+    "quiz": {
+      "question": "Sebelum makan roti, apa yang dipakai Tutu untuk mencuci tangan?",
+      "spoken": "Hebat! Sebelum makan roti, apa yang dipakai Tutu untuk mencuci tangan?",
+      "correct": "sabun",
+      "options": [
+        { "id": "sabun", "emoji": "🧼", "label": "Sabun" },
+        { "id": "sepeda", "emoji": "🚲", "label": "Sepeda" },
+        { "id": "buku", "emoji": "📘", "label": "Buku" }
+      ]
+    }
+  },
+  {
+    "id": "cerita-pelangi-pantai",
+    "islandNumber": 3,
+    "title": "Pelangi di Pantai Pulau Kata",
+    "subtitle": "Cerita Interaktif • Pulau 3 (Sengau ng & Diftong)",
+    "coverEmoji": "🌈",
+    "rewardSticker": "pelangi",
+    "pages": [
+      {
+        "bg": "linear-gradient(180deg, #CBD5E1 0%, #BAE6FD 100%)",
+        "sceneItems": [
+          { "emoji": "☁️", "label": "Awan menurunkan hujan rintik-rintik di pantai!", "x": 26, "y": 24, "size": 68 },
+          { "emoji": "🌴", "label": "Pohon kelapa bergoyang ditiup angin pantai.", "x": 74, "y": 48, "size": 72 },
+          { "emoji": "🐢", "label": "Tutu berteduh sambil melihat ombak laut.", "x": 48, "y": 60, "size": 74 }
+        ],
+        "words": [
+          { "text": "Hujan", "syllables": "hu - jan" },
+          { "text": "turun", "syllables": "tu - run" },
+          { "text": "di", "syllables": "di" },
+          { "text": "pantai", "syllables": "pan - tai" },
+          { "text": "pulau.", "syllables": "pu - lau" }
+        ]
+      },
+      {
+        "bg": "linear-gradient(180deg, #BAE6FD 0%, #FEF08A 100%)",
+        "sceneItems": [
+          { "emoji": "☀️", "label": "Matahari muncul kembali dengan cerah!", "x": 20, "y": 22, "size": 62 },
+          { "emoji": "🌈", "label": "Wah! Pelangi tujuh warna melengkung indah!", "x": 54, "y": 36, "size": 88 },
+          { "emoji": "🐸", "label": "Krok! Katak ikut melompat kagum melihat pelangi.", "x": 76, "y": 64, "size": 60 }
+        ],
+        "words": [
+          { "text": "Wah,", "syllables": "wah" },
+          { "text": "pelangi", "syllables": "pe - la - ngi" },
+          { "text": "muncul", "syllables": "mun - cul" },
+          { "text": "sangat", "syllables": "sa - ngat" },
+          { "text": "indah!", "syllables": "in - dah" }
+        ]
+      },
+      {
+        "bg": "linear-gradient(180deg, #E0F2FE 0%, #DCFCE7 100%)",
+        "sceneItems": [
+          { "emoji": "🌸", "label": "Bunga di tepi pantai mekar segar sesudah hujan!", "x": 26, "y": 62, "size": 58 },
+          { "emoji": "🐢", "label": "Tutu bersyukur melihat alam yang indah!", "x": 52, "y": 54, "size": 76 },
+          { "emoji": "🌈", "label": "Pelangi punya warna merah, jingga, kuning, hijau, biru!", "x": 76, "y": 32, "size": 68 }
+        ],
+        "words": [
+          { "text": "Tutu", "syllables": "tu - tu" },
+          { "text": "dan", "syllables": "dan" },
+          { "text": "Katak", "syllables": "ka - tak" },
+          { "text": "sangat", "syllables": "sa - ngat" },
+          { "text": "senang!", "syllables": "se - nang" }
+        ]
+      }
+    ],
+    "quiz": {
+      "question": "Apa yang muncul indah di langit pantai setelah hujan reda?",
+      "spoken": "Keren! Apa yang muncul indah di langit pantai setelah hujan reda?",
+      "correct": "pelangi",
+      "options": [
+        { "id": "pelangi", "emoji": "🌈", "label": "Pelangi" },
+        { "id": "ember", "emoji": "🪣", "label": "Ember" },
+        { "id": "lampu", "emoji": "💡", "label": "Lampu" }
+      ]
+    }
+  },
+  {
+    "id": "cerita-kebun-tutu",
+    "islandNumber": 4,
+    "title": "Petualangan ke Kebun Gajah",
+    "subtitle": "Cerita Interaktif • Pulau 4 (Kalimat & Tanda Baca)",
+    "coverEmoji": "🐘",
+    "rewardSticker": "bintang",
+    "pages": [
+      {
+        "bg": "linear-gradient(180deg, #DCFCE7 0%, #FEF9C3 100%)",
+        "sceneItems": [
+          { "emoji": "🐘", "label": "Gajah besar sedang menyiram kebun apel dengan belalainya!", "x": 30, "y": 50, "size": 84 },
+          { "emoji": "🍎", "label": "Buah apel merah siap dipetik di kebun!", "x": 62, "y": 42, "size": 58 },
+          { "emoji": "🐢", "label": "Halo Gajah! Boleh Tutu bantu memetik buah?", "x": 76, "y": 60, "size": 70 }
+        ],
+        "words": [
+          { "text": "Gajah", "syllables": "ga - jah" },
+          { "text": "besar", "syllables": "be - sar" },
+          { "text": "menyiram", "syllables": "me - nyi - ram" },
+          { "text": "kebun", "syllables": "ke - bun" },
+          { "text": "apel.", "syllables": "a - pel" }
+        ]
+      },
+      {
+        "bg": "linear-gradient(180deg, #BAE6FD 0%, #DCFCE7 100%)",
+        "sceneItems": [
+          { "emoji": "🚲", "label": "Tutu membawa keranjang apel dengan sepeda!", "x": 32, "y": 58, "size": 68 },
+          { "emoji": "🦓", "label": "Zebra bertanya: Di mana keranjang buah kita?", "x": 68, "y": 50, "size": 76 }
+        ],
+        "words": [
+          { "text": "Di mana", "syllables": "di ma - na" },
+          { "text": "keranjang", "syllables": "ke - ran - jang" },
+          { "text": "apel", "syllables": "a - pel" },
+          { "text": "merah", "syllables": "me - rah" },
+          { "text": "itu?", "syllables": "i - tu" }
+        ]
+      },
+      {
+        "bg": "linear-gradient(180deg, #FDE68A 0%, #BBF7D0 100%)",
+        "sceneItems": [
+          { "emoji": "🐘", "label": "Terima kasih Tutu dan Zebra sudah membantu!", "x": 28, "y": 50, "size": 80 },
+          { "emoji": "⭐", "label": "Bekerja sama membuat pekerjaan cepat selesai!", "x": 54, "y": 28, "size": 62 },
+          { "emoji": "🐢", "label": "Hore! Bekerja sama itu seru sekali!", "x": 74, "y": 58, "size": 72 }
+        ],
+        "words": [
+          { "text": "Wah,", "syllables": "wah" },
+          { "text": "bekerja", "syllables": "be - ker - ja" },
+          { "text": "sama", "syllables": "sa - ma" },
+          { "text": "sungguh", "syllables": "sung - guh" },
+          { "text": "seru!", "syllables": "se - ru" }
+        ]
+      }
+    ],
+    "quiz": {
+      "question": "Siapa yang menyiram kebun apel dengan belalainya?",
+      "spoken": "Luar biasa! Siapa yang menyiram kebun apel dengan belalainya?",
+      "correct": "gajah",
+      "options": [
+        { "id": "gajah", "emoji": "🐘", "label": "Gajah" },
+        { "id": "ikan", "emoji": "🐠", "label": "Ikan" },
+        { "id": "kuda", "emoji": "🐴", "label": "Kuda" }
+      ]
+    }
+  }
+]
