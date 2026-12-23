@@ -1,6 +1,16 @@
 // Offline-first state persistence + full REST sync with Rust Axum API
 // and federated shared child profiles / TV QR device pairing (edtech-identity-service :8786)
 import { ISLANDS, StoryBook } from './curriculum';
+import {
+  approveDeviceCode as sharedApproveDeviceCode,
+  pollDeviceToken as sharedPollDeviceToken,
+  requestDeviceCode as sharedRequestDeviceCode,
+  type DeviceApproveResponse,
+  type DeviceCodeData,
+  type DeviceTokenResponse,
+} from '@edtech/client-kit/device-pairing';
+
+export type { DeviceApproveResponse, DeviceCodeData, DeviceTokenResponse };
 
 export const STORAGE_KEY = 'island_of_word_state_v1';
 
@@ -90,31 +100,6 @@ export interface ApiParentReportResponse {
   screen_time_limit_min: number;
   mastery: ApiMasterySummary;
   offline_tip: string;
-}
-
-export interface DeviceCodeData {
-  device_code: string;
-  user_code: string;
-  verification_uri: string;
-  verification_uri_complete: string;
-  expires_in: number;
-  interval_seconds: number;
-}
-
-export interface DeviceApproveResponse {
-  approved: boolean;
-  device_name: string;
-}
-
-export interface DeviceTokenResponse {
-  access_token: string;
-  refresh_token: string;
-  expires_in: number;
-  parent: {
-    id: string;
-    email: string;
-    preferred_locale: string;
-  };
 }
 
 export function normalizeGender(raw?: string): ChildGender {
@@ -425,58 +410,28 @@ export async function deleteProfileInApi(remoteId: string | undefined): Promise<
   }
 }
 
-/* -------------------- TV QR Device Pairing (edtech-identity-service :8786) -------------------- */
+/* -------------------- TV QR Device Pairing (via @edtech/client-kit) -------------------- */
 
 export async function requestDeviceCode(
   deviceName = 'IslandOfWord TV / Tablet',
   pairBaseUrl?: string
 ): Promise<DeviceCodeData> {
-  const res = await fetch(`${API_BASE}/api/v1/auth/device/code`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      device_name: deviceName,
-      ...(pairBaseUrl ? { pair_base_url: pairBaseUrl } : {}),
-    }),
+  return sharedRequestDeviceCode({
+    apiBase: `${API_BASE}/api/v1`,
+    deviceName,
+    pairBaseUrl,
   });
-  const json = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw new Error(json?.error?.message || `Gagal membuat kode QR TV (HTTP ${res.status})`);
-  }
-  return json.data as DeviceCodeData;
 }
 
 export async function approveDeviceCode(
   userCode: string,
   email: string
 ): Promise<DeviceApproveResponse> {
-  const res = await fetch(`${API_BASE}/api/v1/auth/device/approve`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ user_code: userCode, email }),
-  });
-  const json = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw new Error(json?.error?.message || 'Kode pairing tidak valid atau sudah kedaluwarsa');
-  }
-  return json.data as DeviceApproveResponse;
+  return sharedApproveDeviceCode(userCode, email, `${API_BASE}/api/v1`);
 }
 
 export async function pollDeviceToken(
   deviceCode: string
 ): Promise<{ status: 'pending' | 'approved' | 'expired'; data?: DeviceTokenResponse }> {
-  const res = await fetch(`${API_BASE}/api/v1/auth/device/token`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ device_code: deviceCode }),
-  });
-  const json = await res.json().catch(() => ({}));
-  if (res.ok) {
-    return { status: 'approved', data: json.data as DeviceTokenResponse };
-  }
-  const code = json?.error?.code;
-  if (code === 'AUTHORIZATION_PENDING') {
-    return { status: 'pending' };
-  }
-  return { status: 'expired' };
+  return sharedPollDeviceToken(deviceCode, `${API_BASE}/api/v1`);
 }

@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { generateMathChallenge, type MathChallenge } from '@edtech/client-kit/parental-gate';
 import { sound } from '@/lib/audio';
 
 interface ParentalGateModalProps {
@@ -16,26 +17,17 @@ export function ParentalGateModal({
   onUnlock,
   subtitle = 'Jawab hitungan singkat berikut untuk masuk:',
 }: ParentalGateModalProps) {
-  const [seed, setSeed] = useState(0);
+  const [challenge, setChallenge] = useState<MathChallenge | null>(null);
   const [wrongMsg, setWrongMsg] = useState<string | null>(null);
 
-  const challenge = useMemo(() => {
-    const pairs = [
-      [4, 3],
-      [5, 4],
-      [6, 3],
-      [7, 2],
-      [3, 5],
-    ];
-    const [a, b] = pairs[seed % pairs.length];
-    const answer = a + b;
-    const choices = [answer, answer + 2, Math.max(1, answer - 1)].sort(
-      (x, y) => ((x * 7 + seed) % 5) - ((y * 7 + seed) % 5)
-    );
-    return { a, b, answer, choices };
-  }, [seed]);
+  useEffect(() => {
+    if (open) {
+      setChallenge((prev) => generateMathChallenge(prev?.expression));
+      setWrongMsg(null);
+    }
+  }, [open]);
 
-  if (!open) return null;
+  if (!open || !challenge) return null;
 
   return (
     <div
@@ -54,11 +46,11 @@ export function ParentalGateModal({
         <p className="mt-1 text-sm font-semibold text-slate-500">{subtitle}</p>
 
         <div className="font-display my-5 rounded-2xl bg-sky-50 py-3 text-4xl font-bold text-slate-800">
-          {challenge.a} + {challenge.b} = ?
+          {challenge.expression}
         </div>
 
-        <div className="flex justify-center gap-3">
-          {challenge.choices.map((choice) => (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {challenge.options.map((choice) => (
             <button
               key={choice}
               type="button"
@@ -70,10 +62,10 @@ export function ParentalGateModal({
                 } else {
                   sound.playGentleOops();
                   setWrongMsg('Belum tepat, coba soal baru ya!');
-                  setSeed((s) => s + 1);
+                  setChallenge(generateMathChallenge(challenge.expression));
                 }
               }}
-              className="min-w-[78px] rounded-2xl bg-sky-500 px-5 py-3 text-xl font-extrabold text-white shadow-[0_5px_0_#0369a1] transition active:translate-y-0.5"
+              className="min-w-[68px] rounded-2xl bg-sky-500 px-4 py-3 text-xl font-extrabold text-white shadow-[0_5px_0_#0369a1] transition active:translate-y-0.5"
             >
               {choice}
             </button>
