@@ -9,6 +9,7 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@edtech/client-kit": "file:vendor/edtech-client-kit-0.1.0.tgz",
     "next": "^15.2.0",
     "qrcode.react": "^4.2.0",
     "react": "^19.0.0",
