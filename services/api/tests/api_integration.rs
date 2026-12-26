@@ -384,3 +384,132 @@ async fn multi_child_profiles_bind_independent_progress_and_gender() {
         .unwrap();
     assert_eq!(del_default.status(), StatusCode::BAD_REQUEST);
 }
+
+#[tokio::test]
+async fn postgres_state_repository_persists_across_reloads() {
+    let db_url = std::env::var("TEST_DATABASE_URL")
+        .or_else(|_| std::env::var("DATABASE_URL"))
+        .unwrap_or_default();
+    if db_url.trim().is_empty() {
+        return;
+    }
+
+    use island_of_word_api::storage::{EmbeddedCurriculumRepository, PostgresStateRepository};
+
+    let repo = Arc::new(
+        PostgresStateRepository::connect(&db_url, None, true)
+            .await
+            .expect("connect islandofword postgres repo"),
+    );
+    let state = Arc::new(
+        AppState::with_identity_url_async(
+            Arc::new(EmbeddedCurriculumRepository::load_embedded()),
+            repo,
+            None,
+        )
+        .await,
+    );
+    let app = build_router(state);
+
+    // Create two children to also verify Composite PK (child_id, uid) on default "init-apel" sticker
+    let mut created_ids = Vec::new();
+    for (name, gender) in [("PGKidOne", "girl"), ("PGKidTwo", "boy")] {
+        let res = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/api/v1/profiles")
+                    .header("content-type", "application/json")
+                    .body(Body::from(
+                        json!({
+                            "name": name,
+                            "avatar_id": "turtle",
+                            "age_range": "4-5",
+                            "gender": gender
+                        })
+                        .to_string(),
+                    ))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(res.status(), StatusCode::CREATED);
+        let id = json_body(res).await["id"].as_str().unwrap().to_string();
+        created_ids.push(id);
+    }
+
+    let first_id = &created_ids[0];
+    let sess_res = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method("POST")
+                .uri(format!("/api/v1/profiles/{first_id}/sessions"))
+                .header("content-type", "application/json")
+                .body(Body::from(
+                    json!({
+                        "lesson_id": "1.1",
+                        "reward_sticker": "ikan",
+                        "offline_tip": "Latihan huruf A",
+                        "attempts": [
+                            {"symbol": "a", "correct": true},
+                            {"symbol": "i", "correct": false}
+                        ]
+                    })
+                    .to_string(),
+                ))
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(sess_res.status(), StatusCode::OK);
+
+    // Reload fresh AppState from PostgreSQL to confirm persistence across restarts
+    let repo2 = Arc::new(
+        PostgresStateRepository::connect(&db_url, None, true)
+            .await
+            .expect("reconnect islandofword postgres repo"),
+    );
+    let state2 = Arc::new(
+        AppState::with_identity_url_async(
+            Arc::new(EmbeddedCurriculumRepository::load_embedded()),
+            repo2,
+            None,
+        )
+        .await,
+    );
+    let app2 = build_router(state2);
+
+    let report_res = app2
+        .clone()
+        .oneshot(
+            Request::builder()
+                .uri(format!("/api/v1/profiles/{first_id}/parent-report"))
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(report_res.status(), StatusCode::OK);
+    let report = json_body(report_res).await;
+    assert_eq!(report["completed_count"], 1);
+    assert_eq!(report["total_stars"], 3);
+    assert_eq!(report["mastery"]["mastered"], json!(["a"]));
+    assert_eq!(report["mastery"]["needs_practice"], json!(["i"]));
+
+    // Cleanup test children
+    for cid in created_ids {
+        let _ = app2
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("DELETE")
+                    .uri(format!("/api/v1/profiles/{cid}"))
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+    }
+}

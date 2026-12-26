@@ -65,6 +65,9 @@ fn merge_shared_with_local(
         if shared.daily_limit_minutes > 0 {
             merged.screen_time_limit_min = shared.daily_limit_minutes;
         }
+        merged.created_by_app = shared.created_by_app.clone();
+        merged.linked_apps = shared.linked_apps.clone();
+        merged.linked_to_current_app = shared.linked_to_current_app;
         merged
     } else {
         let mut profile = new_default_profile(
@@ -83,6 +86,9 @@ fn merge_shared_with_local(
             },
         );
         profile.profile_completed = shared.profile_completed;
+        profile.created_by_app = shared.created_by_app.clone();
+        profile.linked_apps = shared.linked_apps.clone();
+        profile.linked_to_current_app = shared.linked_to_current_app;
         profile
     }
 }
@@ -100,9 +106,11 @@ async fn ensure_local_progress_for_child(state: &Arc<AppState>, child_id: &str) 
     if let Some(base_url) = state.identity_service_url.as_deref() {
         if let Ok(Some(shared)) = identity_client::get_child(base_url, child_id).await {
             let initialized = merge_shared_with_local(&shared, None);
-            let mut data = state.data.write().unwrap();
-            data.profiles.entry(child_id.to_string()).or_insert(initialized);
-            state.persist_locked(&data);
+            {
+                let mut data = state.data.write().unwrap();
+                data.profiles.entry(child_id.to_string()).or_insert(initialized);
+            }
+            state.persist().await;
             return true;
         }
     }
@@ -215,8 +223,8 @@ pub async fn create_profile(
     {
         let mut data = state.data.write().unwrap();
         data.profiles.insert(canonical_id, profile.clone());
-        state.persist_locked(&data);
     }
+    state.persist().await;
 
     (
         StatusCode::CREATED,
@@ -231,15 +239,20 @@ pub async fn get_profile(
     if let Some(base_url) = state.identity_service_url.as_deref() {
         match identity_client::get_child(base_url, &child_id).await {
             Ok(Some(shared)) => {
-                let profile = {
+                let (profile, inserted) = {
                     let mut data = state.data.write().unwrap();
                     let merged = merge_shared_with_local(&shared, data.profiles.get(&child_id));
-                    if !data.profiles.contains_key(&child_id) {
+                    let newly_inserted = if !data.profiles.contains_key(&child_id) {
                         data.profiles.insert(child_id.clone(), merged.clone());
-                        state.persist_locked(&data);
-                    }
-                    merged
+                        true
+                    } else {
+                        false
+                    };
+                    (merged, newly_inserted)
                 };
+                if inserted {
+                    state.persist().await;
+                }
                 let mastery = summarize_mastery(&profile.symbol_stats);
                 return Ok(Json(ProfileWithMasteryRes { profile, mastery }));
             }
@@ -311,47 +324,85 @@ pub async fn update_profile(
         }
     }
 
-    let mut data = state.data.write().unwrap();
-    let profile = data
-        .profiles
-        .get_mut(&child_id)
-        .ok_or(StatusCode::NOT_FOUND)?;
+    let (updated, mastery) = {
+        let mut data = state.data.write().unwrap();
+        let profile = data
+            .profiles
+            .get_mut(&child_id)
+            .ok_or(StatusCode::NOT_FOUND)?;
 
-    if let Some(name) = payload.name {
-        let trimmed = name.trim();
-        if !trimmed.is_empty() {
-            profile.name = trimmed.to_string();
+        if let Some(name) = payload.name {
+            let trimmed = name.trim();
+            if !trimmed.is_empty() {
+                profile.name = trimmed.to_string();
+            }
+        }
+        if let Some(avatar_id) = payload.avatar_id {
+            if !avatar_id.trim().is_empty() {
+                profile.avatar_id = avatar_id.trim().to_string();
+            }
+        }
+        if let Some(age_range) = payload.age_range {
+            profile.age_years = age_range_to_years(&age_range);
+            profile.age_range = age_range;
+        }
+        if let Some(gender) = payload.gender {
+            profile.gender = normalize_gender(&gender);
+        }
+        if let Some(ui_locale) = payload.ui_locale {
+            profile.ui_locale = ui_locale;
+        }
+        if let Some(audio_mode) = payload.audio_mode {
+            profile.audio_mode = audio_mode;
+        }
+        if let Some(active_island) = payload.active_island {
+            profile.active_island = active_island;
+        }
+        if let Some(limit) = payload.screen_time_limit_min {
+            profile.screen_time_limit_min = limit;
+        }
+
+        let updated = profile.clone();
+        let mastery = summarize_mastery(&updated.symbol_stats);
+        (updated, mastery)
+    };
+    state.persist().await;
+
+    Ok(Json(ProfileWithMasteryRes {
+        profile: updated,
+        mastery,
+    }))
+}
+
+pub async fn link_profile_app(
+    State(state): State<Arc<AppState>>,
+    Path(child_id): Path<String>,
+) -> Result<Json<ProfileWithMasteryRes>, StatusCode> {
+    if !ensure_local_progress_for_child(&state, &child_id).await {
+        return Err(StatusCode::NOT_FOUND);
+    }
+
+    let mut remote_shared: Option<SharedChildProfile> = None;
+    if let Some(base_url) = state.identity_service_url.as_deref() {
+        if let Ok(Some(shared)) = identity_client::link_child_app(base_url, &child_id).await {
+            remote_shared = Some(shared);
         }
     }
-    if let Some(avatar_id) = payload.avatar_id {
-        if !avatar_id.trim().is_empty() {
-            profile.avatar_id = avatar_id.trim().to_string();
-        }
-    }
-    if let Some(age_range) = payload.age_range {
-        profile.age_years = age_range_to_years(&age_range);
-        profile.age_range = age_range;
-    }
-    if let Some(gender) = payload.gender {
-        profile.gender = normalize_gender(&gender);
-    }
-    if let Some(ui_locale) = payload.ui_locale {
-        profile.ui_locale = ui_locale;
-    }
-    if let Some(audio_mode) = payload.audio_mode {
-        profile.audio_mode = audio_mode;
-    }
-    if let Some(active_island) = payload.active_island {
-        profile.active_island = active_island;
-    }
-    if let Some(limit) = payload.screen_time_limit_min {
-        profile.screen_time_limit_min = limit;
-    }
 
-    let updated = profile.clone();
+    let updated = {
+        let mut data = state.data.write().unwrap();
+        let existing = data.profiles.get(&child_id).cloned().ok_or(StatusCode::NOT_FOUND)?;
+        let mut merged = match remote_shared {
+            Some(ref shared) => merge_shared_with_local(shared, Some(&existing)),
+            None => existing,
+        };
+        merged.linked_to_current_app = Some(true);
+        data.profiles.insert(child_id.clone(), merged.clone());
+        merged
+    };
+    state.persist().await;
+
     let mastery = summarize_mastery(&updated.symbol_stats);
-    state.persist_locked(&data);
-
     Ok(Json(ProfileWithMasteryRes {
         profile: updated,
         mastery,
@@ -378,10 +429,12 @@ pub async fn delete_profile(
         }
     }
 
-    let mut data = state.data.write().unwrap();
-    let deleted_local = data.profiles.remove(&child_id).is_some();
+    let deleted_local = {
+        let mut data = state.data.write().unwrap();
+        data.profiles.remove(&child_id).is_some()
+    };
     if deleted_local {
-        state.persist_locked(&data);
+        state.persist().await;
     }
 
     if deleted_local || deleted_remote {
@@ -400,39 +453,42 @@ pub async fn submit_session(
         return Err(StatusCode::NOT_FOUND);
     }
 
-    let mut data = state.data.write().unwrap();
-    let profile = data
-        .profiles
-        .get_mut(&child_id)
-        .ok_or(StatusCode::NOT_FOUND)?;
+    let (stars, completed_lessons, unlocked_stickers, mastery) = {
+        let mut data = state.data.write().unwrap();
+        let profile = data
+            .profiles
+            .get_mut(&child_id)
+            .ok_or(StatusCode::NOT_FOUND)?;
 
-    let wrong = payload.attempts.iter().filter(|a| !a.correct).count() as u32;
-    let stars = compute_stars(wrong);
-    let prev = *profile
-        .completed_lessons
-        .get(&payload.lesson_id)
-        .unwrap_or(&0);
-    profile
-        .completed_lessons
-        .insert(payload.lesson_id.clone(), prev.max(stars));
+        let wrong = payload.attempts.iter().filter(|a| !a.correct).count() as u32;
+        let stars = compute_stars(wrong);
+        let prev = *profile
+            .completed_lessons
+            .get(&payload.lesson_id)
+            .unwrap_or(&0);
+        profile
+            .completed_lessons
+            .insert(payload.lesson_id.clone(), prev.max(stars));
 
-    apply_attempts(&mut profile.symbol_stats, &payload.attempts);
+        apply_attempts(&mut profile.symbol_stats, &payload.attempts);
 
-    if let Some(sticker) = payload.reward_sticker {
-        if !sticker.is_empty() && !profile.unlocked_stickers.contains(&sticker) {
-            profile.unlocked_stickers.push(sticker);
+        if let Some(sticker) = payload.reward_sticker {
+            if !sticker.is_empty() && !profile.unlocked_stickers.contains(&sticker) {
+                profile.unlocked_stickers.push(sticker);
+            }
         }
-    }
-    if let Some(tip) = payload.offline_tip {
-        if !tip.is_empty() {
-            profile.last_offline_tip = tip;
+        if let Some(tip) = payload.offline_tip {
+            if !tip.is_empty() {
+                profile.last_offline_tip = tip;
+            }
         }
-    }
 
-    let mastery = summarize_mastery(&profile.symbol_stats);
-    let completed_lessons = profile.completed_lessons.clone();
-    let unlocked_stickers = profile.unlocked_stickers.clone();
-    state.persist_locked(&data);
+        let mastery = summarize_mastery(&profile.symbol_stats);
+        let completed_lessons = profile.completed_lessons.clone();
+        let unlocked_stickers = profile.unlocked_stickers.clone();
+        (stars, completed_lessons, unlocked_stickers, mastery)
+    };
+    state.persist().await;
 
     Ok(Json(SubmitSessionRes {
         lesson_id: payload.lesson_id,
@@ -452,21 +508,23 @@ pub async fn unlock_sticker(
         return Err(StatusCode::NOT_FOUND);
     }
 
-    let mut data = state.data.write().unwrap();
-    let profile = data
-        .profiles
-        .get_mut(&child_id)
-        .ok_or(StatusCode::NOT_FOUND)?;
+    let res = {
+        let mut data = state.data.write().unwrap();
+        let profile = data
+            .profiles
+            .get_mut(&child_id)
+            .ok_or(StatusCode::NOT_FOUND)?;
 
-    if !payload.sticker_id.is_empty() && !profile.unlocked_stickers.contains(&payload.sticker_id) {
-        profile.unlocked_stickers.push(payload.sticker_id);
-    }
+        if !payload.sticker_id.is_empty() && !profile.unlocked_stickers.contains(&payload.sticker_id) {
+            profile.unlocked_stickers.push(payload.sticker_id);
+        }
 
-    let res = PulaukuRes {
-        unlocked_stickers: profile.unlocked_stickers.clone(),
-        placed_stickers: profile.placed_stickers.clone(),
+        PulaukuRes {
+            unlocked_stickers: profile.unlocked_stickers.clone(),
+            placed_stickers: profile.placed_stickers.clone(),
+        }
     };
-    state.persist_locked(&data);
+    state.persist().await;
     Ok(Json(res))
 }
 
@@ -495,19 +553,21 @@ pub async fn save_pulauku(
         return Err(StatusCode::NOT_FOUND);
     }
 
-    let mut data = state.data.write().unwrap();
-    let profile = data
-        .profiles
-        .get_mut(&child_id)
-        .ok_or(StatusCode::NOT_FOUND)?;
+    let res = {
+        let mut data = state.data.write().unwrap();
+        let profile = data
+            .profiles
+            .get_mut(&child_id)
+            .ok_or(StatusCode::NOT_FOUND)?;
 
-    profile.placed_stickers = payload.placed_stickers;
+        profile.placed_stickers = payload.placed_stickers;
 
-    let res = PulaukuRes {
-        unlocked_stickers: profile.unlocked_stickers.clone(),
-        placed_stickers: profile.placed_stickers.clone(),
+        PulaukuRes {
+            unlocked_stickers: profile.unlocked_stickers.clone(),
+            placed_stickers: profile.placed_stickers.clone(),
+        }
     };
-    state.persist_locked(&data);
+    state.persist().await;
     Ok(Json(res))
 }
 

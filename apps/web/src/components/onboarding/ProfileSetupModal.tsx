@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { AVATARS } from '@/lib/curriculum';
 import { sound } from '@/lib/audio';
-import { ChildGender, ChildProfile } from '@/lib/storage';
+import { ChildGender, ChildProfile, linkProfileAppInApi } from '@/lib/storage';
 import { useAppState } from '@/context/AppStateContext';
 import { TutuExpression, TutuMascot } from '../mascot/TutuMascot';
 
@@ -81,11 +81,28 @@ export function ProfileSetupModal({
   const handleSelectExisting = async (childId: string, childName: string) => {
     setSwitchingId(childId);
     sound.playSuccess();
+    await linkProfileAppInApi(childId).catch(() => null);
     await switchProfile(childId);
     sound.speak(`Halo ${childName}! Yuk lanjutkan petualangan bersama Tutu!`);
     setSwitchingId(null);
     onSaved?.();
   };
+
+  const unlinkedFromOtherApps = allProfiles.filter(
+    (p) =>
+      p.linked_to_current_app === false &&
+      ((p.linked_apps && p.linked_apps.length > 0) ||
+        (p.created_by_app &&
+          p.created_by_app !== 'islandofword' &&
+          p.created_by_app !== 'system' &&
+          p.created_by_app !== 'unknown'))
+  );
+  const discoveredSourceApp =
+    unlinkedFromOtherApps[0]?.linked_apps?.[0]?.app_display_name ||
+    (unlinkedFromOtherApps[0]?.created_by_app === 'aroundtheworld'
+      ? 'AroundTheWorld'
+      : unlinkedFromOtherApps[0]?.created_by_app) ||
+    'EdTech Studio';
 
   const handleStartCreateNew = () => {
     sound.playTap();
@@ -151,6 +168,38 @@ export function ProfileSetupModal({
             </p>
           </div>
         </div>
+
+        {/* Cross-App Profile Discovery Notification */}
+        {unlinkedFromOtherApps.length > 0 && (
+          <div className="mt-4 rounded-2xl border-3 border-amber-300 bg-amber-50 p-4 shadow-xs">
+            <div className="text-sm font-extrabold text-amber-900">
+              ✨ Data anak ditemukan dari {discoveredSourceApp}!
+            </div>
+            <p className="mt-1 text-xs font-bold leading-relaxed text-amber-800 md:text-sm">
+              Profil <strong>{unlinkedFromOtherApps.map((p) => p.name).join(', ')}</strong> ditemukan
+              karena kamu pernah bermain <strong>{discoveredSourceApp}</strong> sebelumnya. Mau pakai data ini?
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button
+                type="button"
+                disabled={switchingId === unlinkedFromOtherApps[0].id}
+                onClick={() =>
+                  handleSelectExisting(unlinkedFromOtherApps[0].id, unlinkedFromOtherApps[0].name)
+                }
+                className="rounded-full bg-emerald-500 px-4 py-2 text-xs font-extrabold text-white shadow-xs transition hover:brightness-105 md:text-sm"
+              >
+                Ya, Pakai Data Ini ✓
+              </button>
+              <button
+                type="button"
+                onClick={handleStartCreateNew}
+                className="rounded-full border-2 border-amber-400 bg-white px-4 py-2 text-xs font-extrabold text-amber-900 transition hover:bg-amber-100 md:text-sm"
+              >
+                + Tambah Data Baru
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Multi-Child Switcher (synced via edtech-identity-service :8786) */}
         {allProfiles.length > 0 && (

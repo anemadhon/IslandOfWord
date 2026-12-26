@@ -20,8 +20,8 @@ async fn main() {
         .unwrap_or_else(|_| PathBuf::from("data/store.json"));
 
     let catalog_repo = Arc::new(EmbeddedCurriculumRepository::load_embedded());
-    let state_repo = build_state_repository_from_env(store_path);
-    let state = Arc::new(AppState::with_repositories(catalog_repo, state_repo));
+    let state_repo = build_state_repository_from_env(store_path).await;
+    let state = Arc::new(AppState::with_repositories_async(catalog_repo, state_repo).await);
 
     let app = build_router(state.clone());
     let addr = SocketAddr::from(([0, 0, 0, 0], port));

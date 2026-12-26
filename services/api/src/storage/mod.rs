@@ -1,6 +1,7 @@
 pub mod catalog;
 pub mod json_state_repo;
 pub mod memory_state_repo;
+pub mod postgres_state_repo;
 pub mod state_repo;
 
 use std::path::PathBuf;
@@ -9,12 +10,12 @@ use std::sync::Arc;
 pub use catalog::{CatalogRepository, EmbeddedCurriculumRepository};
 pub use json_state_repo::JsonFileStateRepository;
 pub use memory_state_repo::InMemoryStateRepository;
+pub use postgres_state_repo::PostgresStateRepository;
 pub use state_repo::StateRepository;
 
 /// Builds the configured `StateRepository` implementation from `STORAGE_BACKEND`.
-/// Defaults to `"json"` (`JsonFileStateRepository`), supports `"memory"`, and reserves
-/// `"postgres"` for the upcoming PostgreSQL adapter.
-pub fn build_state_repository_from_env(default_json_path: PathBuf) -> Arc<dyn StateRepository> {
+/// Defaults to `"json"` (`JsonFileStateRepository`), supports `"memory"` and `"postgres"`.
+pub async fn build_state_repository_from_env(default_json_path: PathBuf) -> Arc<dyn StateRepository> {
     let backend = std::env::var("STORAGE_BACKEND")
         .unwrap_or_else(|_| "json".to_string())
         .trim()
@@ -24,13 +25,21 @@ pub fn build_state_repository_from_env(default_json_path: PathBuf) -> Arc<dyn St
         "" | "json" | "json-file" => Arc::new(JsonFileStateRepository::new(default_json_path)),
         "memory" | "in-memory" => Arc::new(InMemoryStateRepository::new()),
         "postgres" | "postgresql" => {
-            panic!(
-                "STORAGE_BACKEND=postgres is reserved for the upcoming PostgreSQL repository adapter; use STORAGE_BACKEND=json or memory for now"
-            );
+            let db_url = std::env::var("ISLANDOFWORD_DATABASE_URL")
+                .or_else(|_| std::env::var("DATABASE_URL"))
+                .expect("DATABASE_URL (or ISLANDOFWORD_DATABASE_URL) is required when STORAGE_BACKEND=postgres");
+            let repo = PostgresStateRepository::connect(
+                &db_url,
+                Some(default_json_path.as_path()),
+                false,
+            )
+            .await
+            .expect("failed to initialize IslandOfWord PostgresStateRepository");
+            Arc::new(repo)
         }
         other => {
             panic!(
-                "Unsupported STORAGE_BACKEND '{other}'. Supported values: json, memory (postgres coming next)"
+                "Unsupported STORAGE_BACKEND '{other}'. Supported values: json, memory, postgres"
             );
         }
     }
