@@ -11,6 +11,8 @@ services:
     environment:
       PORT: "${PORT:-4000}"
       STORAGE_BACKEND: "${STORAGE_BACKEND:-json}"
+      DATABASE_URL: "${DATABASE_URL:-}"
+      IMPORT_JSON_ON_EMPTY: "${IMPORT_JSON_ON_EMPTY:-true}"
       STATE_FILE_PATH: "/data/store.json"
       IDENTITY_SERVICE_URL: "${IDENTITY_SERVICE_URL:-http://host.docker.internal:8786}"
     extra_hosts:

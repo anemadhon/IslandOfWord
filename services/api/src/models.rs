@@ -11,6 +11,14 @@ pub struct PlacedSticker {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ChildAppLink {
+    pub app_id: String,
+    pub app_display_name: String,
+    pub linked_at: String,
+    pub last_active_at: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ChildProfile {
     pub id: String,
     pub name: String,
@@ -35,6 +43,12 @@ pub struct ChildProfile {
     pub placed_stickers: Vec<PlacedSticker>,
     pub symbol_stats: HashMap<String, SymbolStats>,
     pub last_offline_tip: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub created_by_app: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub linked_apps: Option<Vec<ChildAppLink>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub linked_to_current_app: Option<bool>,
 }
 
 pub fn default_avatar() -> String {
@@ -126,6 +140,9 @@ pub fn new_default_profile(
         }],
         symbol_stats: HashMap::new(),
         last_offline_tip: default_offline_tip(),
+        created_by_app: None,
+        linked_apps: None,
+        linked_to_current_app: None,
     }
 }
 

@@ -62,6 +62,13 @@ export interface ApiMasterySummary {
   needs_practice: string[];
 }
 
+export interface ApiChildAppLink {
+  app_id: string;
+  app_display_name: string;
+  linked_at: string;
+  last_active_at: string;
+}
+
 export interface ApiProfileResponse {
   id: string;
   name: string;
@@ -79,6 +86,9 @@ export interface ApiProfileResponse {
   placed_stickers: PlacedSticker[];
   last_offline_tip: string;
   mastery: ApiMasterySummary;
+  created_by_app?: string;
+  linked_apps?: ApiChildAppLink[];
+  linked_to_current_app?: boolean;
 }
 
 export interface ApiSubmitSessionResponse {
@@ -407,6 +417,18 @@ export async function deleteProfileInApi(remoteId: string | undefined): Promise<
     return res.ok;
   } catch {
     return false;
+  }
+}
+
+export async function linkProfileAppInApi(childId: string): Promise<ApiProfileResponse | null> {
+  try {
+    const res = await fetch(`${API_BASE}/api/v1/profiles/${childId}/link-app`, {
+      method: 'POST',
+    });
+    if (!res.ok) return null;
+    return (await res.json()) as ApiProfileResponse;
+  } catch {
+    return null;
   }
 }
 

@@ -46,6 +46,10 @@ pub fn build_router(state: Arc<AppState>) -> Router {
                 .delete(profiles::delete_profile),
         )
         .route(
+            "/api/v1/profiles/{child_id}/link-app",
+            post(profiles::link_profile_app),
+        )
+        .route(
             "/api/v1/profiles/{child_id}/sessions",
             post(profiles::submit_session),
         )
