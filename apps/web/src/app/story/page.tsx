@@ -60,9 +60,15 @@ function StoryContent() {
 
     if (isQuiz) {
       setTutuMood(quizDone ? 'celebrate' : 'curious');
-      if (!quizDone) sound.speak(activeBook.quiz.spoken);
+      if (!quizDone) {
+        autoTimerRef.current = setTimeout(() => {
+          if (cancelledRef.current) return;
+          sound.speak(activeBook.quiz.spoken);
+        }, 120);
+      }
       return () => {
         cancelledRef.current = true;
+        if (autoTimerRef.current) clearTimeout(autoTimerRef.current);
         sound.stopSpeech();
       };
     }
@@ -120,7 +126,7 @@ function StoryContent() {
                   : 'border border-slate-200 bg-white text-slate-600'
               }`}
             >
-              🔊 Bacakan
+              🔊 Bacakan Cerita
             </button>
             <button
               type="button"
@@ -180,7 +186,7 @@ function StoryContent() {
               style={{ background: page.bg }}
             >
               <span className="absolute top-3 right-4 rounded-full bg-white/85 px-3.5 py-1 text-xs font-extrabold text-slate-600 shadow-sm">
-                Halaman {pageIdx + 1} / {activeBook.pages.length} • Sentuh gambarnya!
+                Halaman {pageIdx + 1} / {activeBook.pages.length} • Ketuk gambarnya!
               </span>
 
               {page.sceneItems.map((item, idx) => (
@@ -235,7 +241,7 @@ function StoryContent() {
                         showToast(`Suku kata: ${w.syllables}`);
                         sound.speak(`${w.syllables.replace(/-/g, ', ')} ... ${w.text}`);
                       }}
-                      title="Ketuk untuk dengar suku kata"
+                      title="Ketuk untuk mendengarkan suku kata"
                       className={`font-display rounded-2xl px-3.5 py-1.5 text-2xl font-bold transition-all md:text-3xl ${
                         isHighlighted
                           ? 'scale-110 bg-amber-300 text-slate-900 shadow-sm'
@@ -308,6 +314,7 @@ function StoryContent() {
                 <button
                   type="button"
                   onClick={() => {
+                    sound.stopSpeech();
                     sound.playTap();
                     router.push('/pulauku');
                   }}
@@ -321,7 +328,7 @@ function StoryContent() {
                     onClick={() => selectBook(selectedBookIdx + 1)}
                     className="pop-in rounded-full bg-violet-500 px-6 py-3.5 text-base font-extrabold text-white shadow-[0_6px_0_#6d28d9] active:translate-y-0.5"
                   >
-                    📖 Baca Buku Berikutnya ▶
+                    Baca Buku Berikutnya ▶
                   </button>
                 )}
               </div>

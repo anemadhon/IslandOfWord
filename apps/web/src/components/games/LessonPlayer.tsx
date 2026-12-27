@@ -127,60 +127,82 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
   // Trigger voice narration when entering each phase/round (wait until child profile is set & lesson is unlocked)
   useEffect(() => {
     if (!hydrated || !state.profileSet || !unlocked) return;
+    let cancelled = false;
+
     if (phase === 'intro') {
       setTutuMood('happy');
-      speakPrompt(lesson.introText);
     } else if (phase === 'learn') {
       setTutuMood('happy');
-      const prompt =
-        lesson.type === 'letters'
-          ? 'Sentuh setiap huruf untuk mendengar bunyi dan benda temannya!'
-          : lesson.syllableFamily.prompt ||
-            `Sentuh setiap kotak untuk menggabungkan huruf ${lesson.syllableFamily.consonant} dengan vokal!`;
-      speakPrompt(prompt);
     } else if (phase === 'trace' && lesson.type === 'letters') {
-      const letter = lesson.traceTargets[traceIdx];
       setTutuMood('curious');
-      speakPrompt(`Ayo ikuti garis huruf ${letter} dengan jarimu!`);
     } else if (phase === 'bubble') {
-      const round = lesson.bubbleRounds[bubbleIdx];
       setTutuMood('curious');
       setPoppedBubble(null);
-      speakPrompt(`Cari gelembung ${round.spoken}!`);
     } else if (phase === 'build') {
       setTutuMood('curious');
-      if (lesson.type === 'letters') {
-        const item = lesson.matchWords[buildIdx];
-        speakPrompt(`Huruf apa di awal kata ${item.word}?`);
-      } else {
-        const item = lesson.buildWords[buildIdx];
-        speakPrompt(`Yuk kita rakit kata ${item.word}! ${item.syllables.join(' ... ')}!`);
-      }
     } else if (phase === 'discovery' && discovery) {
       setTutuMood('celebrate');
       burstConfetti(24);
-      const b = getWordBilingual(discovery.word);
-      const idLine = `Yeay! ${discovery.word}! ${discovery.fact}`;
-      const enLine = b ? `Yay! ${b.wordEn}! ${b.factEn}` : idLine;
-      lastSpokenRef.current = idLine;
-      sound.speakBilingual(idLine, enLine, langMode);
     } else if (phase === 'celebration') {
       setTutuMood('celebrate');
       if (!giftOpened) {
         sound.playFanfare();
         burstConfetti(42);
-        speakPrompt(
-          `Hebat sekali! Kamu mendapat ${earnedStars} bintang! Ketuk kotak hadiah untuk membuka stiker barumu!`
-        );
-      } else {
-        const reward = STICKER_CATALOG[lesson.rewardSticker] || STICKER_CATALOG.apel;
-        const b = getWordBilingual(reward.word);
-        const idLine = `Hore! Kamu mendapat stiker ${reward.word}! ${reward.soundText}`;
-        const enLine = b ? `Hooray! You unlocked the ${b.wordEn} sticker! ${b.soundTextEn}` : idLine;
-        lastSpokenRef.current = idLine;
-        sound.speakBilingual(idLine, enLine, langMode);
       }
     }
+
+    const timer = window.setTimeout(() => {
+      if (cancelled) return;
+      if (phase === 'intro') {
+        speakPrompt(lesson.introText);
+      } else if (phase === 'learn') {
+        const prompt =
+          lesson.type === 'letters'
+            ? 'Ketuk setiap huruf untuk mendengarkan bunyi dan benda temannya!'
+            : lesson.syllableFamily.prompt ||
+              `Ketuk setiap kotak untuk menggabungkan huruf ${lesson.syllableFamily.consonant} dengan vokal!`;
+        speakPrompt(prompt);
+      } else if (phase === 'trace' && lesson.type === 'letters') {
+        const letter = lesson.traceTargets[traceIdx];
+        speakPrompt(`Ayo ikuti garis huruf ${letter} dengan jarimu!`);
+      } else if (phase === 'bubble') {
+        const round = lesson.bubbleRounds[bubbleIdx];
+        speakPrompt(`Cari gelembung ${round.spoken}!`);
+      } else if (phase === 'build') {
+        if (lesson.type === 'letters') {
+          const item = lesson.matchWords[buildIdx];
+          speakPrompt(`Huruf apa di awal kata ${item.word}?`);
+        } else {
+          const item = lesson.buildWords[buildIdx];
+          speakPrompt(`Yuk kita rakit kata ${item.word}! ${item.syllables.join(' ... ')}!`);
+        }
+      } else if (phase === 'discovery' && discovery) {
+        const b = getWordBilingual(discovery.word);
+        const idLine = `Hore! ${discovery.word}! ${discovery.fact}`;
+        const enLine = b ? `Hooray! ${b.wordEn}! ${b.factEn}` : idLine;
+        lastSpokenRef.current = idLine;
+        sound.speakBilingual(idLine, enLine, langMode);
+      } else if (phase === 'celebration') {
+        if (!giftOpened) {
+          speakPrompt(
+            `Hebat sekali! Kamu mendapat ${earnedStars} bintang! Ketuk kotak hadiah untuk membuka stiker barumu!`
+          );
+        } else {
+          const reward = STICKER_CATALOG[lesson.rewardSticker] || STICKER_CATALOG.apel;
+          const b = getWordBilingual(reward.word);
+          const idLine = `Hore! Kamu mendapat stiker ${reward.word}! ${reward.soundText}`;
+          const enLine = b ? `Hooray! You unlocked the ${b.wordEn} sticker! ${b.soundTextEn}` : idLine;
+          lastSpokenRef.current = idLine;
+          sound.speakBilingual(idLine, enLine, langMode);
+        }
+      }
+    }, 120);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+      sound.stopSpeech();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hydrated, state.profileSet, unlocked, phase, traceIdx, bubbleIdx, buildIdx, giftOpened]);
 
@@ -324,7 +346,7 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
           </div>
           <TutuMascot size={120} expression="encourage" />
           <span className="rounded-full bg-amber-100 px-4 py-1 text-xs font-extrabold text-amber-800 uppercase">
-            🔒 Level Masih Terkunci
+            🔒 Bab Masih Terkunci
           </span>
           <h1 className="font-display text-2xl font-bold text-slate-800 md:text-3xl">
             Bab {lesson.id}: {lesson.title}
@@ -341,12 +363,13 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
             <button
               type="button"
               onClick={() => {
+                sound.stopSpeech();
                 sound.playPop();
                 router.push(`/play/${currentActive.id}`);
               }}
               className="rounded-full bg-orange-500 px-7 py-3.5 text-base font-extrabold text-white shadow-[0_5px_0_#c2410c] active:translate-y-0.5"
             >
-              ▶ Main Bab {currentActive.id}
+              Main Bab {currentActive.id} ▶
             </button>
           </div>
         </div>
@@ -400,7 +423,8 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
                   sound.speak(lastSpokenRef.current);
                 }
               }}
-              title="Dengar suara lagi"
+              title="Ulangi Suara"
+              aria-label="Ulangi Suara"
               className="flex h-12 w-12 items-center justify-center rounded-full bg-amber-400 text-xl shadow-[0_4px_0_#d97706] transition active:translate-y-0.5"
             >
               🔊
@@ -443,7 +467,7 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
               <div className="flex items-center gap-3">
                 <TutuMascot size={76} expression={tutuMood} />
                 <div className="rounded-3xl border-2 border-sky-200 bg-sky-50 px-5 py-3 text-left text-base font-extrabold text-slate-800 md:text-lg">
-                  Sentuh setiap huruf untuk mendengar bunyi dan benda temannya!
+                  Ketuk setiap huruf untuk mendengarkan bunyi dan benda temannya!
                 </div>
               </div>
 
@@ -522,7 +546,7 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
               >
                 {visitedLearn.length >= lesson.items.length
                   ? 'Lanjut Jejak Huruf! ✏️'
-                  : `Sentuh Huruf (${visitedLearn.length}/${lesson.items.length}) • Lanjut ▶`}
+                  : `Ketuk Huruf (${visitedLearn.length}/${lesson.items.length}) • Lanjut ▶`}
               </button>
             </div>
           )}
@@ -536,7 +560,7 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
                     lesson.syllableFamily.prompt
                   ) : (
                     <>
-                      Sentuh setiap kotak untuk menggabungkan huruf{' '}
+                      Ketuk setiap kotak untuk menggabungkan huruf{' '}
                       <span className="text-orange-600">
                         &ldquo;{lesson.syllableFamily.consonant}&rdquo;
                       </span>{' '}
@@ -922,17 +946,19 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
                   <button
                     type="button"
                     onClick={() => {
+                      sound.stopSpeech();
                       sound.playPop();
                       router.push(`/play/${nextLesson.id}`);
                     }}
                     className="rounded-full bg-orange-500 px-6 py-3.5 text-base font-extrabold text-white shadow-[0_5px_0_#c2410c] active:translate-y-0.5"
                   >
-                    ▶ Lanjut Bab {nextLesson.id}
+                    Lanjut Bab {nextLesson.id} ▶
                   </button>
                 )}
                 <button
                   type="button"
                   onClick={() => {
+                    sound.stopSpeech();
                     sound.playTap();
                     router.push('/pulauku');
                   }}
@@ -943,12 +969,13 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
                 <button
                   type="button"
                   onClick={() => {
+                    sound.stopSpeech();
                     sound.playTap();
                     router.push('/');
                   }}
                   className="rounded-full bg-sky-500 px-6 py-3.5 text-base font-extrabold text-white shadow-[0_5px_0_#0369a1] active:translate-y-0.5"
                 >
-                  🏠 Kembali ke Home
+                  🏠 {primaryLang(langMode, 'Beranda', 'Home')}
                 </button>
               </div>
             </div>
@@ -958,7 +985,8 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
 
       <ProfileSetupModal
         open={hydrated && !state.profileSet}
-        title="Kenalan Dulu Yuk Sebelum Main!"
+        willNavigateOnSave={true}
+        title="Buat Profil Anak"
         submitLabel="Simpan & Mulai Main ▶"
         onClose={() => router.push('/')}
       />

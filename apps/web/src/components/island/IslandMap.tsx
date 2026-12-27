@@ -77,11 +77,13 @@ export function IslandMap({ initialApiStatus }: { initialApiStatus?: string }) {
 
   const requireProfileThen = (route: string) => {
     if (!state.profileSet) {
+      sound.stopSpeech();
       sound.playTap();
       setPendingRoute(route);
       setProfileModalOpen(true);
       return;
     }
+    sound.stopSpeech();
     sound.playPop();
     router.push(route);
   };
@@ -220,7 +222,7 @@ export function IslandMap({ initialApiStatus }: { initialApiStatus?: string }) {
             }}
             className="rounded-full border-2 border-slate-200 bg-white/95 px-4 py-2 text-sm font-extrabold text-slate-700 shadow-sm transition hover:bg-white active:scale-95"
           >
-            🔒 {primaryLang(mode, 'Orang Tua', 'Parents')}
+            🔒 {primaryLang(mode, 'Area Orang Tua', 'Parent Zone')}
           </button>
         </div>
       </header>
@@ -243,6 +245,7 @@ export function IslandMap({ initialApiStatus }: { initialApiStatus?: string }) {
                 setActiveIsland(isl.id);
                 const firstIdx = ALL_LESSONS.findIndex((l) => l.islandId === isl.id);
                 if (firstIdx >= 0) setFocusedIndex(firstIdx);
+                sound.speak(`Pulau ${isl.number}, ${isl.shortTitle}!`);
               }}
               className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-extrabold transition md:text-sm ${
                 active
@@ -304,7 +307,7 @@ export function IslandMap({ initialApiStatus }: { initialApiStatus?: string }) {
             onClick={() => startLesson(focusedLesson)}
             className="shrink-0 rounded-full bg-orange-500 px-5 py-3 text-sm font-extrabold text-white shadow-[0_5px_0_#c2410c] transition hover:brightness-105 active:translate-y-0.5 md:px-6 md:text-base"
           >
-            {primaryLang(mode, 'MAIN ▶', 'PLAY ▶')}
+            {primaryLang(mode, 'Ayo Main! ▶', 'Play! ▶')}
           </button>
         ) : (
           <button
@@ -318,7 +321,7 @@ export function IslandMap({ initialApiStatus }: { initialApiStatus?: string }) {
             }}
             className="shrink-0 rounded-full bg-slate-500 px-4 py-3 text-xs font-extrabold text-white shadow-[0_4px_0_#334155] transition hover:bg-slate-600 active:translate-y-0.5 md:px-5 md:text-sm"
           >
-            🔒 Ke Bab {currentActiveLesson.id}
+            🔒 Ke Bab {currentActiveLesson.id} ▶
           </button>
         )}
       </section>
@@ -475,8 +478,9 @@ export function IslandMap({ initialApiStatus }: { initialApiStatus?: string }) {
 
       <ProfileSetupModal
         open={profileModalOpen}
-        title={state.profileSet ? 'Ubah Profil Anak' : 'Kenalan Dulu Yuk Sebelum Main!'}
-        submitLabel={pendingRoute ? 'Simpan & Langsung Main ▶' : 'Simpan Profil ✓'}
+        willNavigateOnSave={Boolean(pendingRoute)}
+        title={state.profileSet ? 'Ubah Profil Anak' : 'Buat Profil Anak'}
+        submitLabel={pendingRoute ? 'Simpan & Mulai Main ▶' : 'Simpan Profil ✓'}
         onClose={() => {
           setProfileModalOpen(false);
           setPendingRoute(null);
@@ -486,6 +490,7 @@ export function IslandMap({ initialApiStatus }: { initialApiStatus?: string }) {
           setProfileModalOpen(false);
           setPendingRoute(null);
           if (target) {
+            sound.stopSpeech();
             router.push(target);
           }
         }}
@@ -495,6 +500,7 @@ export function IslandMap({ initialApiStatus }: { initialApiStatus?: string }) {
         open={gateOpen}
         onClose={() => setGateOpen(false)}
         onUnlock={() => {
+          sound.stopSpeech();
           setGateOpen(false);
           router.push('/parent');
         }}

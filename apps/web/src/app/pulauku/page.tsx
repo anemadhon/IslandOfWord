@@ -24,15 +24,27 @@ function PulaukuContent() {
   const [bouncingUid, setBouncingUid] = useState<string | null>(null);
   const dragMovedRef = useRef(false);
 
-  useEffect(() => {
-    sound.speak(
-      'Selamat datang di Pulaumu! Ketuk stiker di bawah untuk menempelkannya, atau seret dan sentuh stiker di pulau untuk mendengar suaranya!'
-    );
-    return () => sound.stopSpeech();
-  }, []);
-
   const allKeys = Object.keys(STICKER_CATALOG);
   const langMode = state.profile.audioMode || 'id';
+  const langModeRef = useRef(langMode);
+  langModeRef.current = langMode;
+
+  useEffect(() => {
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      if (cancelled) return;
+      sound.speakBilingual(
+        'Selamat datang di Pulauku! Ketuk stiker di bawah untuk menghias pulaumu!',
+        'Welcome to My Island! Tap a sticker below to decorate your island!',
+        langModeRef.current
+      );
+    }, 120);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+      sound.stopSpeech();
+    };
+  }, []);
 
   const speakSticker = (info: (typeof STICKER_CATALOG)[string]) => {
     const b = getWordBilingual(info.word);
@@ -158,7 +170,7 @@ function PulaukuContent() {
 
           {/* Helper pill */}
           <div className="pointer-events-none absolute top-3 right-3 rounded-full bg-white/85 px-3.5 py-1 text-xs font-extrabold text-slate-600 shadow-sm">
-            Sentuh stiker untuk dengar kata • Seret untuk pindah
+            Ketuk stiker untuk mendengarkan kata • Seret untuk pindah
           </div>
 
           {/* Placed Stickers */}

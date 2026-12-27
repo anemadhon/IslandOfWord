@@ -226,7 +226,7 @@ export function OnboardingView({ initialStep = 'welcome', onDone }: OnboardingVi
                   const targetIsland = ageRange === '3-4' ? 'pulau-1' : 'pulau-2';
                   finishWithIsland(
                     targetIsland,
-                    'Halo {name}! Selamat datang di Pulau Kata! Sentuh bab yang bersinar untuk mulai bermain bersama Tutu!'
+                    'Halo {name}! Selamat datang di Pulau Kata! Ketuk bab yang bersinar untuk mulai bermain bersama Tutu!'
                   );
                 }}
                 className="rounded-full bg-emerald-500 px-6 py-3.5 text-sm font-extrabold text-white shadow-[0_5px_0_#15803d] transition hover:brightness-105 active:translate-y-0.5 md:text-base"
@@ -265,7 +265,8 @@ export function OnboardingView({ initialStep = 'welcome', onDone }: OnboardingVi
           <button
             type="button"
             onClick={() => sound.speak(currentQuestion.spoken)}
-            title="Ulang suara"
+            title="Ulangi Suara"
+            aria-label="Ulangi Suara"
             className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-amber-400 text-xl shadow-[0_4px_0_#d97706] active:translate-y-0.5"
           >
             🔊
