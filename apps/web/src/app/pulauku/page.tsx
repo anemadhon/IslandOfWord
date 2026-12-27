@@ -51,8 +51,7 @@ function PulaukuContent() {
     sound.speakBilingual(
       `${info.word}! ${info.soundText}`,
       b ? `${b.wordEn}! ${b.soundTextEn}` : `${info.word}! ${info.soundText}`,
-      langMode,
-      { clipKey: `word_${info.id}` }
+      langMode
     );
   };
 
