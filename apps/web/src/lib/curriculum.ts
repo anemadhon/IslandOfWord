@@ -360,11 +360,12 @@ export const ISLANDS: Island[] = [
           { symbol: 'e', spoken: 'e', anchorWord: 'ember', emoji: '🪣', fact: 'Ember dipakai untuk menampung air bersih!' },
           { symbol: 'o', spoken: 'o', anchorWord: 'obat', emoji: '💊', fact: 'Obat membantu tubuh cepat pulih saat sakit, diminum sesuai anjuran dokter ya!' },
         ],
-        traceTargets: ['a', 'i', 'o'],
+        traceTargets: ['a', 'i', 'u', 'e', 'o'],
         bubbleRounds: [
           { target: 'a', spoken: 'a', choices: ['a', 'i', 'u', 'o'] },
           { target: 'i', spoken: 'i', choices: ['e', 'i', 'a', 'u'] },
           { target: 'u', spoken: 'u', choices: ['o', 'a', 'u', 'e'] },
+          { target: 'e', spoken: 'e', choices: ['a', 'e', 'i', 'o'] },
           { target: 'o', spoken: 'o', choices: ['i', 'o', 'e', 'a'] },
         ],
         matchWords: [
@@ -408,11 +409,12 @@ export const ISLANDS: Island[] = [
           { symbol: 's', spoken: 'es', anchorWord: 'sapi', emoji: '🐄', fact: 'Moo! Sapi makan rumput segar dan menghasilkan susu!' },
           { symbol: 'k', spoken: 'ka', anchorWord: 'kucing', emoji: '🐱', fact: 'Kucing suka mengeong lembut dan punya kumis peka!' },
         ],
-        traceTargets: ['m', 's', 'b'],
+        traceTargets: ['m', 'b', 'p', 's', 'k'],
         bubbleRounds: [
           { target: 'm', spoken: 'em, seperti mama', choices: ['m', 'b', 's', 'k'] },
-          { target: 's', spoken: 'es, seperti sapi', choices: ['p', 's', 'm', 'b'] },
           { target: 'b', spoken: 'be, seperti bola', choices: ['k', 'p', 'b', 's'] },
+          { target: 'p', spoken: 'pe, seperti pisang', choices: ['m', 'p', 'b', 'k'] },
+          { target: 's', spoken: 'es, seperti sapi', choices: ['p', 's', 'm', 'b'] },
           { target: 'k', spoken: 'ka, seperti kucing', choices: ['m', 'k', 's', 'p'] },
         ],
         matchWords: [
@@ -455,7 +457,7 @@ export const ISLANDS: Island[] = [
           { symbol: 'n', spoken: 'en', anchorWord: 'nanas', emoji: '🍍', fact: 'Nanas punya mahkota daun hijau dan rasanya segar!' },
           { symbol: 'd', spoken: 'de', anchorWord: 'domba', emoji: '🐑', fact: 'Mbek! Domba punya bulu tebal dan lembut seperti kapas!' },
         ],
-        traceTargets: ['l', 't', 'd'],
+        traceTargets: ['l', 't', 'n', 'd'],
         bubbleRounds: [
           { target: 'l', spoken: 'el, seperti lampu', choices: ['l', 't', 'n', 'd'] },
           { target: 't', spoken: 'te, seperti topi', choices: ['n', 't', 'd', 'l'] },
@@ -502,7 +504,7 @@ export const ISLANDS: Island[] = [
           { symbol: 'c', spoken: 'ce', anchorWord: 'ceri', emoji: '🍒', fact: 'Buah ceri berwarna merah cerah dan manis segar!' },
           { symbol: 'j', spoken: 'je', anchorWord: 'jeruk', emoji: '🍊', fact: 'Jeruk kaya vitamin C yang menjaga tubuh tetap bugar!' },
         ],
-        traceTargets: ['g', 'r', 'c'],
+        traceTargets: ['g', 'r', 'c', 'j'],
         bubbleRounds: [
           { target: 'g', spoken: 'ge, seperti gajah', choices: ['g', 'r', 'c', 'j'] },
           { target: 'r', spoken: 'er, seperti roda', choices: ['c', 'r', 'j', 'g'] },
@@ -594,7 +596,7 @@ export const ISLANDS: Island[] = [
           { symbol: 'z', spoken: 'zet', anchorWord: 'zebra', emoji: '🦓', fact: 'Zebra punya garis hitam putih yang membantunya berkamuflase di padang rumput!' },
           { symbol: 'A', spoken: 'a besar', anchorWord: 'apel', emoji: '🍎', fact: 'Huruf besar dipakai di awal nama orang dan di awal kalimat!' },
         ],
-        traceTargets: ['f', 'z', 'A'],
+        traceTargets: ['f', 'v', 'z', 'A'],
         bubbleRounds: [
           { target: 'f', spoken: 'ef, seperti foto', choices: ['f', 'v', 'z', 'A'] },
           { target: 'v', spoken: 've, seperti vas', choices: ['z', 'v', 'f', 'A'] },
@@ -660,10 +662,11 @@ export const ISLANDS: Island[] = [
           ],
         },
         bubbleRounds: [
+          { target: 'sa', spoken: 'sa', choices: ['sa', 'si', 'su', 'ba'] },
+          { target: 'si', spoken: 'si', choices: ['se', 'si', 'so', 'pi'] },
           { target: 'su', spoken: 'su', choices: ['sa', 'su', 'ba', 'ma'] },
-          { target: 'sa', spoken: 'sa', choices: ['pi', 'ku', 'sa', 'su'] },
-          { target: 'bu', spoken: 'bu', choices: ['bu', 'sa', 'pi', 'ko'] },
-          { target: 'pi', spoken: 'pi', choices: ['ma', 'su', 'pi', 'ku'] },
+          { target: 'se', spoken: 'se', choices: ['so', 'sa', 'se', 'ku'] },
+          { target: 'so', spoken: 'so', choices: ['si', 'su', 'so', 'bu'] },
         ],
         buildWords: [
           {
@@ -717,10 +720,11 @@ export const ISLANDS: Island[] = [
           ],
         },
         bubbleRounds: [
-          { target: 'bo', spoken: 'bo', choices: ['bo', 'la', 'ku', 'da'] },
-          { target: 'la', spoken: 'la', choices: ['to', 'la', 'pi', 'ba'] },
-          { target: 'ku', spoken: 'ku', choices: ['da', 'bo', 'ku', 'to'] },
-          { target: 'to', spoken: 'to', choices: ['to', 'la', 'da', 'bi'] },
+          { target: 'ba', spoken: 'ba', choices: ['ba', 'bi', 'bu', 'la'] },
+          { target: 'bi', spoken: 'bi', choices: ['be', 'bi', 'bo', 'to'] },
+          { target: 'bu', spoken: 'bu', choices: ['ba', 'bu', 'ku', 'bo'] },
+          { target: 'be', spoken: 'be', choices: ['bo', 'be', 'bi', 'da'] },
+          { target: 'bo', spoken: 'bo', choices: ['bo', 'la', 'ku', 'ba'] },
         ],
         buildWords: [
           {
@@ -774,10 +778,11 @@ export const ISLANDS: Island[] = [
           ],
         },
         bubbleRounds: [
-          { target: 'ro', spoken: 'ro', choices: ['ro', 'ti', 'gi', 'ju'] },
-          { target: 'gi', spoken: 'gi', choices: ['ke', 'gi', 'ro', 'ce'] },
-          { target: 'ke', spoken: 'ke', choices: ['ju', 'ke', 'ra', 'ti'] },
-          { target: 'ju', spoken: 'ju', choices: ['gi', 'ro', 'ju', 'ke'] },
+          { target: 'ra', spoken: 'ra', choices: ['ra', 'ri', 'ru', 'gi'] },
+          { target: 'ri', spoken: 'ri', choices: ['re', 'ri', 'ro', 'ti'] },
+          { target: 'ru', spoken: 'ru', choices: ['ra', 'ru', 'ro', 'ke'] },
+          { target: 're', spoken: 're', choices: ['ri', 're', 'ju', 'ra'] },
+          { target: 'ro', spoken: 'ro', choices: ['ro', 'ti', 'gi', 'ru'] },
         ],
         buildWords: [
           {
@@ -831,10 +836,11 @@ export const ISLANDS: Island[] = [
           ],
         },
         bubbleRounds: [
-          { target: 'ha', spoken: 'ha', choices: ['ha', 'yu', 'yo', 'ti'] },
-          { target: 'yu', spoken: 'yu', choices: ['ka', 'yu', 'ha', 'wi'] },
-          { target: 'yo', spoken: 'yo', choices: ['ti', 'ho', 'yo', 'ka'] },
-          { target: 'ka', spoken: 'ka', choices: ['yo', 'ka', 'hi', 'yu'] },
+          { target: 'ha', spoken: 'ha', choices: ['ha', 'hi', 'hu', 'ka'] },
+          { target: 'hi', spoken: 'hi', choices: ['he', 'hi', 'ho', 'yu'] },
+          { target: 'hu', spoken: 'hu', choices: ['ha', 'hu', 'ho', 'yo'] },
+          { target: 'he', spoken: 'he', choices: ['hi', 'he', 'ha', 'ti'] },
+          { target: 'ho', spoken: 'ho', choices: ['ho', 'hu', 'ka', 'yo'] },
         ],
         buildWords: [
           {
@@ -888,10 +894,11 @@ export const ISLANDS: Island[] = [
           ],
         },
         bubbleRounds: [
-          { target: 'pe', spoken: 'pe', choices: ['pe', 'la', 'ra', 'da'] },
-          { target: 'la', spoken: 'la', choices: ['se', 'la', 'hu', 'ke'] },
-          { target: 'ra', spoken: 'ra', choices: ['pa', 'pe', 'ra', 'da'] },
-          { target: 'hu', spoken: 'hu', choices: ['hu', 'se', 'ke', 'la'] },
+          { target: 'pa', spoken: 'pa', choices: ['pa', 'pi', 'pu', 'la'] },
+          { target: 'pi', spoken: 'pi', choices: ['pe', 'pi', 'po', 'da'] },
+          { target: 'pu', spoken: 'pu', choices: ['pa', 'pu', 'po', 'hu'] },
+          { target: 'pe', spoken: 'pe', choices: ['pe', 'la', 'ra', 'pi'] },
+          { target: 'po', spoken: 'po', choices: ['po', 'pe', 'pu', 'ke'] },
         ],
         buildWords: [
           {
@@ -963,6 +970,7 @@ export const ISLANDS: Island[] = [
           { target: 'lan', spoken: 'lan', choices: ['yam', 'lan', 'wan', 'pal'] },
           { target: 'pal', spoken: 'pal', choices: ['nas', 'wan', 'pal', 'yam'] },
           { target: 'yam', spoken: 'yam', choices: ['lan', 'yam', 'nas', 'wan'] },
+          { target: 'nas', spoken: 'nas', choices: ['pal', 'nas', 'yam', 'lan'] },
         ],
         buildWords: [
           {
@@ -1019,8 +1027,9 @@ export const ISLANDS: Island[] = [
         bubbleRounds: [
           { target: 'tak', spoken: 'tak', choices: ['tak', 'bek', 'mah', 'mat'] },
           { target: 'bek', spoken: 'bek', choices: ['tap', 'bek', 'tak', 'mah'] },
-          { target: 'mah', spoken: 'mah', choices: ['mat', 'tak', 'mah', 'bek'] },
           { target: 'mat', spoken: 'mat', choices: ['bek', 'mat', 'tap', 'mah'] },
+          { target: 'tap', spoken: 'tap', choices: ['tak', 'tap', 'mat', 'bek'] },
+          { target: 'mah', spoken: 'mah', choices: ['mat', 'tak', 'mah', 'bek'] },
         ],
         buildWords: [
           {
@@ -1079,6 +1088,7 @@ export const ISLANDS: Island[] = [
           { target: 'pin', spoken: 'pin', choices: ['ban', 'pin', 'lam', 'pan'] },
           { target: 'pan', spoken: 'pan', choices: ['dom', 'lam', 'pan', 'pin'] },
           { target: 'dom', spoken: 'dom', choices: ['pin', 'dom', 'ban', 'lam'] },
+          { target: 'ban', spoken: 'ban', choices: ['pan', 'ban', 'lam', 'dom'] },
         ],
         buildWords: [
           {
@@ -1137,6 +1147,7 @@ export const ISLANDS: Island[] = [
           { target: 'ngi', spoken: 'ngi', choices: ['nyi', 'ngi', 'nga', 'cing'] },
           { target: 'cing', spoken: 'cing', choices: ['nyu', 'nga', 'cing', 'ngi'] },
           { target: 'nyu', spoken: 'nyu', choices: ['ngi', 'nyu', 'nyi', 'nga'] },
+          { target: 'nyi', spoken: 'nyi', choices: ['cing', 'nyi', 'nyu', 'ngi'] },
         ],
         buildWords: [
           {
@@ -1192,9 +1203,10 @@ export const ISLANDS: Island[] = [
         },
         bubbleRounds: [
           { target: 'tai', spoken: 'tai', choices: ['tai', 'lau', 'pai', 'mau'] },
-          { target: 'lau', spoken: 'lau', choices: ['bau', 'lau', 'tai', 'pai'] },
           { target: 'pai', spoken: 'pai', choices: ['mau', 'tai', 'pai', 'lau'] },
+          { target: 'lau', spoken: 'lau', choices: ['bau', 'lau', 'tai', 'pai'] },
           { target: 'mau', spoken: 'mau', choices: ['lau', 'mau', 'bau', 'tai'] },
+          { target: 'bau', spoken: 'bau', choices: ['pai', 'bau', 'mau', 'lau'] },
         ],
         buildWords: [
           {
@@ -1264,6 +1276,7 @@ export const ISLANDS: Island[] = [
         bubbleRounds: [
           { target: 'Ibu', spoken: 'Ibu', choices: ['Ibu', 'beli', 'minum', 'susu.'] },
           { target: 'beli', spoken: 'beli', choices: ['apel.', 'beli', 'Kucing', 'minum'] },
+          { target: 'apel.', spoken: 'apel', choices: ['Ibu', 'apel.', 'minum', 'Kucing'] },
           { target: 'Kucing', spoken: 'Kucing', choices: ['Ibu', 'susu.', 'Kucing', 'beli'] },
           { target: 'minum', spoken: 'minum', choices: ['minum', 'apel.', 'Ibu', 'beli'] },
         ],
@@ -1315,6 +1328,8 @@ export const ISLANDS: Island[] = [
           { target: 'bermain', spoken: 'bermain', choices: ['bermain', 'membaca', 'Tutu', 'Gajah'] },
           { target: 'membaca', spoken: 'membaca', choices: ['bola.', 'membaca', 'bermain', 'di sungai.'] },
           { target: 'di sungai.', spoken: 'di sungai', choices: ['Tutu', 'di sungai.', 'bermain', 'Gajah'] },
+          { target: 'Tutu', spoken: 'Tutu', choices: ['Gajah', 'Tutu', 'bermain', 'membaca'] },
+          { target: 'Gajah', spoken: 'Gajah', choices: ['Tutu', 'membaca', 'Gajah', 'di sungai.'] },
         ],
         buildWords: [
           {
@@ -1363,7 +1378,9 @@ export const ISLANDS: Island[] = [
         bubbleRounds: [
           { target: 'Di mana', spoken: 'Di mana', choices: ['Di mana', 'Wah,', 'indah!', 'Tutu?'] },
           { target: 'Tutu?', spoken: 'Tutu?', choices: ['pelangi', 'Tutu?', 'Wah,', 'indah!'] },
+          { target: 'Wah,', spoken: 'Wah', choices: ['Di mana', 'Wah,', 'pelangi', 'Tutu?'] },
           { target: 'indah!', spoken: 'indah!', choices: ['Di mana', 'Tutu?', 'indah!', 'pelangi'] },
+          { target: 'pelangi', spoken: 'pelangi', choices: ['Wah,', 'indah!', 'pelangi', 'Di mana'] },
         ],
         buildWords: [
           {
@@ -1411,7 +1428,9 @@ export const ISLANDS: Island[] = [
         },
         bubbleRounds: [
           { target: 'berbagi', spoken: 'berbagi', choices: ['berbagi', 'cuci', 'Ayo', 'kue.'] },
+          { target: 'kue.', spoken: 'kue', choices: ['Ayo', 'kue.', 'berbagi', 'tangan!'] },
           { target: 'Ayo', spoken: 'Ayo', choices: ['tangan!', 'Ayo', 'berbagi', 'kue.'] },
+          { target: 'cuci', spoken: 'cuci', choices: ['kue.', 'cuci', 'tangan!', 'berbagi'] },
           { target: 'tangan!', spoken: 'tangan!', choices: ['cuci', 'berbagi', 'tangan!', 'Ayo'] },
         ],
         buildWords: [
