@@ -949,7 +949,7 @@ export const ISLANDS: Island[] = [
         syllableFamily: {
           consonant: 'KVK',
           vowels: ['n', 'm', 'l', 'r', 's'],
-          prompt: 'Sentuh setiap suku kata berakhiran bunyi mulus untuk mendengar cara membacanya!',
+          prompt: 'Ketuk setiap suku kata berakhiran bunyi mulus untuk mendengarkan cara membacanya!',
           combos: [
             { text: 'wan', spoken: 'wan', label: 'wa + n' },
             { text: 'lan', spoken: 'lan', label: 'la + n' },
@@ -1007,7 +1007,7 @@ export const ISLANDS: Island[] = [
         syllableFamily: {
           consonant: 'KVK',
           vowels: ['k', 't', 'p', 'h'],
-          prompt: 'Sentuh setiap suku kata berakhiran tegas untuk mendengar bunyinya!',
+          prompt: 'Ketuk setiap suku kata berakhiran tegas untuk mendengarkan bunyinya!',
           combos: [
             { text: 'tak', spoken: 'tak', label: 'ta + k' },
             { text: 'bek', spoken: 'bek', label: 'be + k' },
@@ -1065,7 +1065,7 @@ export const ISLANDS: Island[] = [
         syllableFamily: {
           consonant: 'KVK',
           vowels: ['m', 'n'],
-          prompt: 'Sentuh setiap potongan suku kata tertutup untuk mendengar cara mengejanya!',
+          prompt: 'Ketuk setiap potongan suku kata tertutup untuk mendengarkan cara mengejanya!',
           combos: [
             { text: 'lam', spoken: 'lam', label: 'la + m' },
             { text: 'pin', spoken: 'pin', label: 'pi + n' },
@@ -1123,7 +1123,7 @@ export const ISLANDS: Island[] = [
         syllableFamily: {
           consonant: 'ng',
           vowels: ['a', 'i', 'u', 'e', 'o'],
-          prompt: 'Sentuh setiap kotak untuk mendengar bunyi sengau ng dan ny!',
+          prompt: 'Ketuk setiap kotak untuk mendengarkan bunyi sengau ng dan ny!',
           combos: [
             { text: 'nga', spoken: 'nga', label: 'ng + a' },
             { text: 'ngi', spoken: 'ngi', label: 'ng + i' },
@@ -1181,7 +1181,7 @@ export const ISLANDS: Island[] = [
         syllableFamily: {
           consonant: 'ai/au',
           vowels: ['ai', 'au'],
-          prompt: 'Sentuh setiap suku kata diftong ai dan au untuk mendengar bunyinya yang mengalir!',
+          prompt: 'Ketuk setiap suku kata diftong ai dan au untuk mendengarkan bunyinya yang mengalir!',
           combos: [
             { text: 'tai', spoken: 'tai', label: 't + ai' },
             { text: 'pai', spoken: 'pai', label: 'p + ai' },
@@ -1252,7 +1252,7 @@ export const ISLANDS: Island[] = [
         syllableFamily: {
           consonant: 'S-P-O',
           vowels: [],
-          prompt: 'Sentuh setiap kata pembentuk kalimat untuk mendengar cara membacanya dengan lancar!',
+          prompt: 'Ketuk setiap kata pembentuk kalimat untuk mendengarkan cara membacanya dengan lancar!',
           combos: [
             { text: 'Ibu', spoken: 'Ibu', label: 'Siapa' },
             { text: 'beli', spoken: 'beli', label: 'Melakukan' },
@@ -1302,7 +1302,7 @@ export const ISLANDS: Island[] = [
         syllableFamily: {
           consonant: 'ber/di',
           vowels: [],
-          prompt: 'Sentuh setiap kata berimbuhan dan keterangan tempat berikut!',
+          prompt: 'Ketuk setiap kata berimbuhan dan keterangan tempat berikut!',
           combos: [
             { text: 'bermain', spoken: 'bermain', label: 'ber + main' },
             { text: 'membaca', spoken: 'membaca', label: 'mem + baca' },
@@ -1351,7 +1351,7 @@ export const ISLANDS: Island[] = [
         syllableFamily: {
           consonant: '. ? !',
           vowels: [],
-          prompt: 'Sentuh setiap kata dan tanda baca untuk mendengar intonasi yang tepat!',
+          prompt: 'Ketuk setiap kata dan tanda baca untuk mendengarkan intonasi yang tepat!',
           combos: [
             { text: 'Di mana', spoken: 'Di mana', label: 'Kata Tanya' },
             { text: 'Tutu?', spoken: 'Tutu?', label: 'Tanda Tanya (?)' },
@@ -1400,7 +1400,7 @@ export const ISLANDS: Island[] = [
         syllableFamily: {
           consonant: '📖',
           vowels: [],
-          prompt: 'Sentuh setiap kata pesan baik berikut sebelum merakit kalimat ceritanya!',
+          prompt: 'Ketuk setiap kata pesan baik berikut sebelum merakit kalimat ceritanya!',
           combos: [
             { text: 'berbagi', spoken: 'berbagi', label: 'Kebaikan' },
             { text: 'kue.', spoken: 'kue', label: 'Benda' },
@@ -1490,8 +1490,8 @@ export function getCurrentActiveLesson(
 export const PLACEMENT_QUESTIONS: PlacementQuestion[] = [
   {
     levelTarget: 'pulau-1',
-    prompt: 'Sentuh huruf a!',
-    spoken: 'Yuk coba dulu! Sentuh huruf a!',
+    prompt: 'Ketuk huruf a!',
+    spoken: 'Yuk coba dulu! Ketuk huruf a!',
     target: 'a',
     options: [
       { value: 'a', display: 'a' },

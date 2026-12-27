@@ -27,7 +27,8 @@ export function ProfileGuard({ children }: { children: React.ReactNode }) {
         <ProfileSetupModal
           open={true}
           canClose={false}
-          title="Kenalan Dulu Yuk Sebelum Main!"
+          willNavigateOnSave={true}
+          title="Buat Profil Anak"
           submitLabel="Simpan & Mulai Main ▶"
           onClose={() => {}}
         />

@@ -61,8 +61,11 @@ const PHONICS_CLIP_BY_TEXT: Record<string, string> = {
 /** Optional local clip fallback if Neural TTS is unreachable for known canned prompts. */
 const FALLBACK_CLIP_BY_TEXT: Record<string, string> = {
   'sentuh setiap huruf untuk mendengar bunyi dan benda temannya!': 'prompt_letters',
+  'ketuk setiap huruf untuk mendengarkan bunyi dan benda temannya!': 'prompt_letters',
   'sentuh setiap kotak untuk menggabungkan huruf s dengan vokal!': 'prompt_syllables_s',
+  'ketuk setiap kotak untuk menggabungkan huruf s dengan vokal!': 'prompt_syllables_s',
   'sentuh setiap kotak untuk menggabungkan huruf b dengan vokal!': 'prompt_syllables_b',
+  'ketuk setiap kotak untuk menggabungkan huruf b dengan vokal!': 'prompt_syllables_b',
   'huaam... tutu sudah ngantuk nih. hebat sekali belajarnya hari ini! kita main lagi besok ya!':
     'night_sleepy',
 };
@@ -70,6 +73,8 @@ const FALLBACK_CLIP_BY_TEXT: Record<string, string> = {
 export const sound = new EdTechAudioClient({
   appSlug: 'islandofword',
   ttsEndpoint: '/api/v1/tts',
+  fetchTimeoutMs: 16_000,
+  interactiveWaitTimeoutMs: 13_500,
   phonicsClips: PHONICS_CLIP_BY_TEXT,
   fallbackClips: FALLBACK_CLIP_BY_TEXT,
   clipBasePath: '/audio/id',

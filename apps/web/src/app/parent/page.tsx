@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { QRCodeSVG } from 'qrcode.react';
 import { ALL_LESSONS, AVATARS, ISLANDS, isIslandUnlocked } from '@/lib/curriculum';
 import { sound } from '@/lib/audio';
+import { primaryLang } from '@/lib/i18n';
 import {
   ApiParentReportResponse,
   DeviceCodeData,
@@ -106,6 +107,7 @@ export default function ParentZonePage() {
   const goodSymbols = remoteReport?.mastery.mastered ?? state.mastery.good;
   const practiceSymbols = remoteReport?.mastery.needs_practice ?? state.mastery.practice;
   const offlineTip = remoteReport?.offline_tip ?? state.lastOfflineTip;
+  const langMode = state.profile.audioMode || 'id';
 
   return (
     <main className="min-h-screen bg-slate-100 p-4 md:p-7">
@@ -116,7 +118,7 @@ export default function ParentZonePage() {
 
           <div className="text-center">
             <h1 className="font-display text-xl font-bold text-slate-800 md:text-2xl">
-              👨‍👩‍👧 Parent Zone — Pulau Kata
+              👨‍👩‍👧 {primaryLang(langMode, 'Area Orang Tua', 'Parent Zone')} — Pulau Kata
             </h1>
             <p className="text-xs font-bold text-slate-500">
               Profil: {state.profile.name || 'Penjelajah'} ({state.profile.ageRange} Thn •{' '}
@@ -136,6 +138,7 @@ export default function ParentZonePage() {
               type="button"
               onClick={() => {
                 resetAllData();
+                sound.stopSpeech();
                 showToast('Data profil lokal berhasil direset!');
                 router.push('/');
               }}
@@ -162,7 +165,7 @@ export default function ParentZonePage() {
                 }}
                 className="rounded-full bg-emerald-500 px-3.5 py-1.5 text-xs font-extrabold text-white shadow-[0_3px_0_#15803d] hover:brightness-105"
               >
-                + Kelola / Tambah
+                + Tambah Profil
               </button>
             </div>
             <p className="mt-1 text-xs font-semibold text-slate-500">
@@ -260,7 +263,7 @@ export default function ParentZonePage() {
               ) : (
                 <div className="rounded-2xl bg-slate-50 p-4 text-sm font-semibold text-slate-500">
                   Belum ada profil tersimpan di server. Ketuk tombol{' '}
-                  <strong>+ Kelola / Tambah</strong> untuk membuat profil anak.
+                  <strong>+ Tambah Profil</strong> untuk membuat profil anak.
                 </div>
               )}
             </div>
@@ -274,10 +277,10 @@ export default function ParentZonePage() {
                   📺 Pairing Android TV (QR Code)
                 </h2>
                 <Link
-                  href="/pair"
+                  href="/pair?from=parent"
                   className="text-xs font-extrabold text-sky-700 underline hover:text-sky-900"
                 >
-                  Buka /pair ↗
+                  Buka Pairing TV ↗
                 </Link>
               </div>
               <p className="mt-1 text-xs font-semibold text-slate-500">
@@ -460,8 +463,9 @@ export default function ParentZonePage() {
             <button
               type="button"
               onClick={() => {
+                sound.stopSpeech();
                 sound.playLullaby();
-                router.push('/night');
+                router.push('/night?from=parent');
               }}
               className="mt-4 rounded-full bg-indigo-600 px-5 py-2.5 text-sm font-extrabold text-white shadow-[0_4px_0_#3730a3] transition hover:brightness-110"
             >
@@ -475,7 +479,7 @@ export default function ParentZonePage() {
               🧭 Progres Bertahap per Pulau
             </h2>
             <p className="mt-1 text-sm font-semibold text-slate-500">
-              Level terbuka bertahap (step by step) setelah bab sebelumnya selesai:
+              Bab terbuka bertahap (step by step) setelah bab sebelumnya selesai:
             </p>
             <div className="mt-4 flex flex-col gap-2.5">
               {ISLANDS.map((isl) => {
@@ -490,6 +494,7 @@ export default function ParentZonePage() {
                     disabled={!unlocked}
                     onClick={() => {
                       if (!unlocked) return;
+                      sound.stopSpeech();
                       sound.playTap();
                       setActiveIsland(isl.id);
                       showToast(`Membuka ${isl.title}`);
@@ -532,7 +537,7 @@ export default function ParentZonePage() {
 
       <ProfileSetupModal
         open={profileModalOpen}
-        title="Kelola Profil Anak"
+        title="Ubah Profil Anak"
         submitLabel="Simpan Profil ✓"
         onClose={() => setProfileModalOpen(false)}
         onSaved={() => setProfileModalOpen(false)}

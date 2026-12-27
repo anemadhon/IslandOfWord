@@ -182,6 +182,10 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       const remote = await fetchProfileFromApi(childId);
       if (remote) {
         setApiOnline(true);
+        sound.setVoiceProfile({
+          gender: normalizeGender(remote.gender),
+          ageRange: remote.age_range,
+        });
         updateState((prev) => apiProfileToAppState(remote, prev));
         setAllProfiles((prev) => {
           const exists = prev.some((p) => p.id === remote.id);
@@ -191,6 +195,10 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       }
       const fallback = allProfiles.find((p) => p.id === childId);
       if (fallback) {
+        sound.setVoiceProfile({
+          gender: normalizeGender(fallback.gender),
+          ageRange: fallback.age_range,
+        });
         updateState((prev) => apiProfileToAppState(fallback, prev));
       }
     },
@@ -207,6 +215,11 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         name: profile.name.trim() || 'Penjelajah',
         gender: normalizeGender(profile.gender),
       };
+
+      sound.setVoiceProfile({
+        gender: cleanProfile.gender,
+        ageRange: cleanProfile.ageRange,
+      });
 
       updateState((prev) => {
         const base = createNew
@@ -270,6 +283,12 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
 
   const updateProfile = useCallback(
     (patch: Partial<ChildProfile>) => {
+      if (patch.gender || patch.ageRange) {
+        sound.setVoiceProfile({
+          gender: patch.gender ? normalizeGender(patch.gender) : normalizeGender(stateRef.current.profile.gender),
+          ageRange: patch.ageRange ?? stateRef.current.profile.ageRange,
+        });
+      }
       updateState((prev) => ({
         ...prev,
         profile: { ...prev.profile, ...patch },

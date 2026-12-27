@@ -29,7 +29,7 @@ export default async function PlayLessonPage({
             href="/"
             className="mt-5 inline-flex items-center gap-2 rounded-full bg-orange-500 px-6 py-3 text-base font-extrabold text-white shadow-[0_5px_0_#c2410c]"
           >
-            🏠 Kembali ke Home
+            🏠 Beranda
           </Link>
         </div>
       </main>

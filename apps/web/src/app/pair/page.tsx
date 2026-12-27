@@ -5,9 +5,11 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { approveDeviceCode } from '@/lib/storage';
 import { TutuMascot } from '@/components/mascot/TutuMascot';
+import { HomeButton } from '@/components/ui/HomeButton';
 
 function PairForm() {
   const searchParams = useSearchParams();
+  const fromParent = searchParams.get('from') === 'parent';
   const [code, setCode] = useState(searchParams.get('code') || '');
   const [email, setEmail] = useState('orangtua@edtech.studio');
   const [status, setStatus] = useState<'idle' | 'submitting' | 'done' | 'error'>('idle');
@@ -30,6 +32,16 @@ function PairForm() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-gradient-to-b from-sky-200 via-sky-100 to-amber-50 p-6">
       <div className="w-full max-w-md rounded-[32px] border-4 border-white bg-white p-7 shadow-2xl">
+        <div className="mb-4 flex items-center justify-between">
+          <HomeButton
+            href={fromParent ? '/parent' : '/'}
+            icon={fromParent ? '←' : '🏠'}
+            label={fromParent ? 'Kembali' : undefined}
+            ariaLabel={fromParent ? 'Kembali ke Area Orang Tua' : 'Kembali ke Beranda'}
+          />
+          <span className="text-xs font-extrabold text-slate-400">Pairing TV</span>
+        </div>
+
         <div className="mb-6 flex flex-col items-center text-center">
           <TutuMascot size={92} expression={status === 'done' ? 'celebrate' : 'happy'} />
           <h1 className="font-display mt-3 text-2xl font-bold text-slate-800 md:text-3xl">
@@ -44,12 +56,23 @@ function PairForm() {
           <div className="flex flex-col items-center gap-3 rounded-2xl border-2 border-emerald-200 bg-emerald-50 p-6 text-center text-emerald-800">
             <span className="text-4xl">✅</span>
             <p className="text-base font-extrabold">{message}</p>
-            <Link
-              href="/"
-              className="mt-2 rounded-full bg-emerald-500 px-6 py-2.5 text-sm font-extrabold text-white shadow-[0_4px_0_#15803d]"
-            >
-              Buka Pulau Kata ▶
-            </Link>
+            <div className="mt-2 flex flex-wrap justify-center gap-2">
+              {fromParent ? (
+                <Link
+                  href="/parent"
+                  className="rounded-full bg-emerald-500 px-6 py-2.5 text-sm font-extrabold text-white shadow-[0_4px_0_#15803d]"
+                >
+                  ← Kembali ke Area Orang Tua
+                </Link>
+              ) : (
+                <Link
+                  href="/"
+                  className="rounded-full bg-emerald-500 px-6 py-2.5 text-sm font-extrabold text-white shadow-[0_4px_0_#15803d]"
+                >
+                  🏠 Beranda
+                </Link>
+              )}
+            </div>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
