@@ -14,6 +14,7 @@ interface ProfileSetupModalProps {
   title?: string;
   submitLabel?: string;
   canClose?: boolean;
+  willNavigateOnSave?: boolean;
 }
 
 const AGE_OPTIONS: { id: ChildProfile['ageRange']; label: string }[] = [
@@ -32,9 +33,10 @@ export function ProfileSetupModal({
   open,
   onClose,
   onSaved,
-  title = 'Buat Profil Anak Dulu Yuk!',
+  title = 'Buat Profil Anak',
   submitLabel = 'Simpan & Mulai Main ▶',
   canClose = true,
+  willNavigateOnSave = false,
 }: ProfileSetupModalProps) {
   const { state, allProfiles, completeOnboarding, switchProfile } = useAppState();
 
@@ -60,11 +62,20 @@ export function ProfileSetupModal({
     setSwitchingId(null);
     setTutuMood('happy');
     if (!state.profileSet) {
-      sound.speak(
-        allProfiles.length > 0
-          ? 'Halo! Pilih nama anak atau buat profil baru dulu yuk bersama Tutu!'
-          : 'Halo! Sebelum mulai bermain, kenalan dulu yuk bersama Tutu! Isi nama anak dulu ya.'
-      );
+      let cancelled = false;
+      const timer = window.setTimeout(() => {
+        if (cancelled) return;
+        sound.speak(
+          allProfiles.length > 0
+            ? 'Halo! Pilih nama anak atau buat profil baru dulu yuk bersama Tutu!'
+            : 'Halo! Sebelum mulai bermain, kenalan dulu yuk bersama Tutu! Isi nama anak dulu ya.'
+        );
+      }, 120);
+      return () => {
+        cancelled = true;
+        window.clearTimeout(timer);
+        sound.stopSpeech();
+      };
     }
   }, [
     open,
@@ -80,10 +91,13 @@ export function ProfileSetupModal({
 
   const handleSelectExisting = async (childId: string, childName: string) => {
     setSwitchingId(childId);
+    sound.stopSpeech();
     sound.playSuccess();
     await linkProfileAppInApi(childId).catch(() => null);
     await switchProfile(childId);
-    sound.speak(`Halo ${childName}! Yuk lanjutkan petualangan bersama Tutu!`);
+    if (!willNavigateOnSave) {
+      sound.speak(`Halo ${childName}! Yuk lanjutkan petualangan bersama Tutu!`);
+    }
     setSwitchingId(null);
     onSaved?.();
   };
@@ -123,6 +137,7 @@ export function ProfileSetupModal({
       sound.speak('Isi nama panggilan anak dulu ya supaya Tutu bisa menyapa!');
       return;
     }
+    sound.stopSpeech();
     sound.playSuccess();
     sound.setVoiceProfile({ gender, ageRange });
     completeOnboarding(
@@ -130,7 +145,9 @@ export function ProfileSetupModal({
       state.activeIslandId || 'pulau-1',
       { createNew: mode === 'create' }
     );
-    sound.speak(`Halo ${clean}! Yuk kita mulai petualangan selangkah demi selangkah bersama Tutu!`);
+    if (!willNavigateOnSave) {
+      sound.speak(`Halo ${clean}! Yuk kita mulai petualangan selangkah demi selangkah bersama Tutu!`);
+    }
     onSaved?.();
   };
 
@@ -164,7 +181,7 @@ export function ProfileSetupModal({
               {mode === 'create' && state.profileSet ? 'Tambah Profil Anak Baru' : title}
             </h2>
             <p className="text-xs font-bold text-slate-500 md:text-sm">
-              Profil anak tersinkron lintas aplikasi EdTech Studio (Pulau Kata &amp; Keliling Dunia).
+              Profil anak tersinkron lintas aplikasi EdTech Studio (Pulau Kata &amp; AroundTheWorld).
             </p>
           </div>
         </div>
@@ -195,7 +212,7 @@ export function ProfileSetupModal({
                 onClick={handleStartCreateNew}
                 className="rounded-full border-2 border-amber-400 bg-white px-4 py-2 text-xs font-extrabold text-amber-900 transition hover:bg-amber-100 md:text-sm"
               >
-                + Tambah Data Baru
+                + Tambah Profil
               </button>
             </div>
           </div>
@@ -214,7 +231,7 @@ export function ProfileSetupModal({
                   onClick={handleStartCreateNew}
                   className="rounded-full bg-white px-3 py-1 text-xs font-extrabold text-emerald-700 shadow-xs transition hover:bg-emerald-50"
                 >
-                  + Tambah Anak Baru
+                  + Tambah Profil
                 </button>
               )}
             </div>
