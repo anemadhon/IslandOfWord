@@ -19,7 +19,7 @@ description: Project-specific rules and service conventions for IslandOfWord (Pu
 
 ## 3. Curriculum & Audio Conventions
 - Follow the 100% **decodable** Phonics + Syllable progression in `packages/curriculum/` (separate visually confusing letter pairs like `b`/`d`, `p`/`q`, `m`/`n`).
-- Indonesian voice playback uses a **hybrid engine** in `apps/web/src/lib/audio.ts`: pre-recorded phonics clips in `apps/web/public/audio/id/*.m4a` for instant core letter/syllable sounds + shared Neural TTS (`edtech-audio-service` `:8788`, proxied via `/api/v1/tts` with `app=islandofword`) for sentences, facts, child greetings, and stories, with persistent unlocked `HTMLAudioElement`, 7.5s timeout, hardened Web Speech API fallback, and Web Audio SFX.
+- Indonesian & English voice playback uses **Shared Neural TTS** (`edtech-audio-service` `:8788`, proxied via `/api/v1/tts` with `app=islandofword`) in `apps/web/src/lib/audio.ts` — strictly 2 consistent teacher voices (`girl` → Bu Guru, `boy` → Pak Guru) across all letter cards, syllables, tracing prompts, stories, and Pulauku stickers, with persistent unlocked `HTMLAudioElement`, `13.5s`/`16s` timeouts, hardened Web Speech API fallback, and Web Audio SFX.
 
 ## 4. Pre-Commit Verification Commands
 - **API Service**: `cargo test --manifest-path services/api/Cargo.toml`

@@ -66,6 +66,7 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
   // Trace phase (Pulau 1)
   const [traceIdx, setTraceIdx] = useState(0);
   const [traceResetSignal, setTraceResetSignal] = useState(0);
+  const [traceCompleted, setTraceCompleted] = useState(false);
 
   // Bubble phase
   const [bubbleIdx, setBubbleIdx] = useState(0);
@@ -133,8 +134,18 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
       setTutuMood('happy');
     } else if (phase === 'learn') {
       setTutuMood('happy');
+      if (lesson.type === 'letters') {
+        lesson.items.forEach((it) => {
+          sound.prefetchText(`${it.spoken}, ${it.anchorWord}.`, 'id');
+        });
+      } else {
+        lesson.syllableFamily.combos.forEach((c) => {
+          sound.prefetchText(c.spoken, 'id');
+        });
+      }
     } else if (phase === 'trace' && lesson.type === 'letters') {
       setTutuMood('curious');
+      setTraceCompleted(false);
     } else if (phase === 'bubble') {
       setTutuMood('curious');
       setPoppedBubble(null);
@@ -164,10 +175,11 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
         speakPrompt(prompt);
       } else if (phase === 'trace' && lesson.type === 'letters') {
         const letter = lesson.traceTargets[traceIdx];
-        speakPrompt(`Ayo ikuti garis huruf ${letter} dengan jarimu!`);
+        const item = lesson.items.find((i) => i.symbol === letter);
+        speakPrompt(`Ayo ikuti garis huruf ${item?.spoken || letter} dengan jarimu!`);
       } else if (phase === 'bubble') {
         const round = lesson.bubbleRounds[bubbleIdx];
-        speakPrompt(`Cari gelembung ${round.spoken}!`);
+        speakPrompt(`Cari gelembung ${round.spoken}.`);
       } else if (phase === 'build') {
         if (lesson.type === 'letters') {
           const item = lesson.matchWords[buildIdx];
@@ -215,8 +227,21 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
   };
 
   /* -------------------- PHASE HANDLERS -------------------- */
+  const getSpokenSymbol = (sym: string): string => {
+    if (lesson.type === 'letters') {
+      const found = lesson.items.find((it) => it.symbol === sym);
+      if (found) return found.spoken;
+    } else {
+      const found = lesson.syllableFamily.combos.find((c) => c.text === sym);
+      if (found) return found.spoken;
+    }
+    return sym;
+  };
+
   const advanceTrace = () => {
     if (lesson.type !== 'letters') return;
+    sound.stopSpeech();
+    setTraceCompleted(false);
     if (traceIdx + 1 < lesson.traceTargets.length) {
       setTraceIdx((i) => i + 1);
     } else {
@@ -232,11 +257,10 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
     const item = lesson.items.find((i) => i.symbol === letter);
     sound.playSuccess();
     setTutuMood('celebrate');
+    setTraceCompleted(true);
     logAttempt(letter, true);
     burstConfetti(20);
-    sound.speak(`Wah hebat! Kamu berhasil menulis huruf ${item?.spoken || letter}!`, {
-      onEnd: () => setTimeout(advanceTrace, 450),
-    });
+    speakPrompt(`Wah hebat! Kamu berhasil menulis huruf ${item?.spoken || letter}.`);
   };
 
   const handleBubbleClick = (choice: string) => {
@@ -249,7 +273,7 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
       sound.playSuccess();
       logAttempt(round.target, bubbleWrongCount === 0);
       burstConfetti(16);
-      sound.speak(`Hebat! Itu ${round.target}!`);
+      sound.speak(`Hebat! Itu ${getSpokenSymbol(round.target)}.`);
       setTimeout(() => {
         if (bubbleIdx + 1 < lesson.bubbleRounds.length) {
           setBubbleIdx((i) => i + 1);
@@ -265,7 +289,9 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
       setTutuMood('encourage');
       logAttempt(round.target, false);
       sound.playGentleOops();
-      sound.speak(`Hampir benar! Itu ${choice}. Yuk coba cari yang bunyinya ${round.spoken}!`);
+      sound.speak(
+        `Hampir benar! Itu ${getSpokenSymbol(choice)}. Yuk coba cari yang bunyinya ${round.spoken}.`
+      );
       setTimeout(() => setWiggleBubble(null), 420);
     }
   };
@@ -488,16 +514,12 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
                         );
                         const b = getWordBilingual(item.anchorWord);
                         if (langMode === 'id' || !b) {
-                          sound.playClip(
-                            `card_${item.symbol}`,
-                            `${item.spoken}! ${item.anchorWord}!`
-                          );
+                          sound.speak(`${item.spoken}, ${item.anchorWord}.`);
                         } else {
                           sound.speakBilingual(
-                            `${item.spoken}! ${item.anchorWord}!`,
-                            `${b.wordEn}!`,
-                            langMode,
-                            { clipKey: `card_${item.symbol}` }
+                            `${item.spoken}, ${item.anchorWord}.`,
+                            `${b.wordEn}.`,
+                            langMode
                           );
                         }
                         setTimeout(() => {
@@ -590,7 +612,7 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
                           setVisitedLearn((prev) =>
                             prev.includes(c.text) ? prev : [...prev, c.text]
                           );
-                          sound.playClip(`sym_${c.text}`, c.spoken);
+                          sound.speak(c.spoken);
                           setTimeout(() => {
                             setActiveLearnBounce(null);
                             setTutuMood('happy');
@@ -666,6 +688,8 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
                         type="button"
                         onClick={() => {
                           sound.playTap();
+                          setTraceCompleted(false);
+                          setTutuMood('curious');
                           setTraceResetSignal((s) => s + 1);
                         }}
                         className="rounded-full border-2 border-slate-200 bg-white px-4 py-2 text-sm font-extrabold text-slate-700 hover:bg-slate-100"
@@ -678,7 +702,11 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
                           sound.playTap();
                           advanceTrace();
                         }}
-                        className="rounded-full bg-sky-500 px-5 py-2 text-sm font-extrabold text-white shadow-[0_4px_0_#0369a1]"
+                        className={`rounded-full px-5 py-2 text-sm font-extrabold text-white transition active:translate-y-0.5 ${
+                          traceCompleted
+                            ? 'bg-emerald-500 shadow-[0_4px_0_#15803d] soft-pulse'
+                            : 'bg-sky-500 shadow-[0_4px_0_#0369a1]'
+                        }`}
                       >
                         Lanjut ▶
                       </button>
