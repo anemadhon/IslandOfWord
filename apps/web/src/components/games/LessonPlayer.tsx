@@ -570,7 +570,7 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
                 </div>
               </div>
 
-              <div className="grid w-full max-w-3xl grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
+              <div className="flex w-full max-w-3xl flex-wrap justify-center gap-3">
                 {lesson.items.map((item) => {
                   const visited = visitedLearn.includes(item.symbol);
                   const bouncing = activeLearnBounce === item.symbol;
@@ -601,7 +601,7 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
                           setTutuMood('happy');
                         }, 550);
                       }}
-                      className={`flex flex-col items-center justify-center rounded-3xl border-4 p-4 transition-all ${
+                      className={`flex w-[calc(50%-0.375rem)] flex-col items-center justify-center rounded-3xl border-4 p-4 transition-all sm:w-[144px] md:w-[138px] ${
                         visited
                           ? 'border-emerald-400 bg-emerald-50 shadow-md'
                           : 'border-amber-200 bg-white hover:-translate-y-1 hover:border-amber-400 shadow-sm'
