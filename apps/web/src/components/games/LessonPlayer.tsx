@@ -3,7 +3,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
+  BubbleRound,
+  BuildWordItem,
   Lesson,
+  MatchWordItem,
   STICKER_CATALOG,
   getCurrentActiveLesson,
   getNextLesson,
@@ -37,6 +40,33 @@ interface DiscoveryPayload {
   isLast: boolean;
 }
 
+const MAX_MATCH_WORDS_PER_SESSION = 3;
+
+function shuffleArray<T>(items: readonly T[]): T[] {
+  const arr = [...items];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+/**
+ * Shuffles items and guarantees the order differs from the original sequence
+ * whenever there are 2+ items (so rounds never feel like fixed `a -> i -> u -> e -> o`).
+ */
+function shuffleNonIdentical<T>(items: readonly T[]): T[] {
+  if (items.length <= 1) return [...items];
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const candidate = shuffleArray(items);
+    if (candidate.some((item, idx) => item !== items[idx])) {
+      return candidate;
+    }
+  }
+  const rotated = [...items.slice(1), items[0]];
+  return rotated;
+}
+
 export function LessonPlayer({ lesson }: { lesson: Lesson }) {
   const router = useRouter();
   const {
@@ -67,6 +97,40 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
   const [traceIdx, setTraceIdx] = useState(0);
   const [traceResetSignal, setTraceResetSignal] = useState(0);
   const [traceCompleted, setTraceCompleted] = useState(false);
+
+  // Randomized per-session rounds (client-initialized so SSR stays deterministic)
+  const [sessionBubbleRounds, setSessionBubbleRounds] = useState<BubbleRound[]>(() =>
+    lesson.bubbleRounds
+  );
+  const [sessionMatchWords, setSessionMatchWords] = useState<MatchWordItem[]>(() =>
+    lesson.type === 'letters' ? lesson.matchWords.slice(0, MAX_MATCH_WORDS_PER_SESSION) : []
+  );
+  const [sessionBuildWords, setSessionBuildWords] = useState<BuildWordItem[]>(() =>
+    lesson.type === 'syllables' ? lesson.buildWords : []
+  );
+
+  useEffect(() => {
+    setSessionBubbleRounds(
+      shuffleNonIdentical(lesson.bubbleRounds).map((round) => ({
+        ...round,
+        choices: shuffleArray(round.choices),
+      }))
+    );
+    if (lesson.type === 'letters') {
+      setSessionMatchWords(
+        shuffleNonIdentical(lesson.matchWords)
+          .slice(0, MAX_MATCH_WORDS_PER_SESSION)
+          .map((item) => ({
+            ...item,
+            choices: shuffleArray(item.choices),
+          }))
+      );
+      setSessionBuildWords([]);
+    } else {
+      setSessionMatchWords([]);
+      setSessionBuildWords(shuffleNonIdentical(lesson.buildWords));
+    }
+  }, [lesson]);
 
   // Bubble phase
   const [bubbleIdx, setBubbleIdx] = useState(0);
@@ -109,14 +173,14 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
       setBuildWrongCount(0);
       setWiggleTile(null);
       if (lesson.type === 'letters') {
-        const item = lesson.matchWords[idx];
+        const item = sessionMatchWords[idx] || lesson.matchWords[idx];
         setBuildSlots(item.parts.map((p, i) => (i === item.missingIndex ? null : p)));
       } else {
-        const item = lesson.buildWords[idx];
+        const item = sessionBuildWords[idx] || lesson.buildWords[idx];
         setBuildSlots(item.syllables.map(() => null));
       }
     },
-    [lesson]
+    [lesson, sessionMatchWords, sessionBuildWords]
   );
 
   const unlocked = isLessonUnlocked(lesson.id, state.completedLessons);
@@ -136,7 +200,8 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
       setTutuMood('happy');
       if (lesson.type === 'letters') {
         lesson.items.forEach((it) => {
-          sound.prefetchText(`${it.spoken}, ${it.anchorWord}.`, 'id');
+          const letterLabel = it.symbol === 'A' ? 'a besar' : it.symbol;
+          sound.prefetchText(`Huruf ${letterLabel} untuk ${it.anchorWord}.`, 'id');
         });
       } else {
         lesson.syllableFamily.combos.forEach((c) => {
@@ -178,14 +243,14 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
         const item = lesson.items.find((i) => i.symbol === letter);
         speakPrompt(`Ayo ikuti garis huruf ${item?.spoken || letter} dengan jarimu!`);
       } else if (phase === 'bubble') {
-        const round = lesson.bubbleRounds[bubbleIdx];
+        const round = sessionBubbleRounds[bubbleIdx] || lesson.bubbleRounds[bubbleIdx];
         speakPrompt(`Cari gelembung ${round.spoken}.`);
       } else if (phase === 'build') {
         if (lesson.type === 'letters') {
-          const item = lesson.matchWords[buildIdx];
+          const item = sessionMatchWords[buildIdx] || lesson.matchWords[buildIdx];
           speakPrompt(`Huruf apa di awal kata ${item.word}?`);
         } else {
-          const item = lesson.buildWords[buildIdx];
+          const item = sessionBuildWords[buildIdx] || lesson.buildWords[buildIdx];
           speakPrompt(`Yuk kita rakit kata ${item.word}! ${item.syllables.join(' ... ')}!`);
         }
       } else if (phase === 'discovery' && discovery) {
@@ -230,7 +295,11 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
   const getSpokenSymbol = (sym: string): string => {
     if (lesson.type === 'letters') {
       const found = lesson.items.find((it) => it.symbol === sym);
-      if (found) return found.spoken;
+      if (found) {
+        return found.symbol === 'y' || found.symbol === 'z'
+          ? `huruf ${found.symbol}`
+          : found.spoken;
+      }
     } else {
       const found = lesson.syllableFamily.combos.find((c) => c.text === sym);
       if (found) return found.spoken;
@@ -265,7 +334,7 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
 
   const handleBubbleClick = (choice: string) => {
     if (poppedBubble) return;
-    const round = lesson.bubbleRounds[bubbleIdx];
+    const round = sessionBubbleRounds[bubbleIdx] || lesson.bubbleRounds[bubbleIdx];
     if (choice === round.target) {
       setPoppedBubble(choice);
       setTutuMood('celebrate');
@@ -275,7 +344,7 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
       burstConfetti(16);
       sound.speak(`Hebat! Itu ${getSpokenSymbol(round.target)}.`);
       setTimeout(() => {
-        if (bubbleIdx + 1 < lesson.bubbleRounds.length) {
+        if (bubbleIdx + 1 < sessionBubbleRounds.length) {
           setBubbleIdx((i) => i + 1);
           setBubbleWrongCount(0);
         } else {
@@ -298,11 +367,13 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
 
   const handleBuildPlace = (token: string) => {
     const isLetterMode = lesson.type === 'letters';
-    const item = isLetterMode ? lesson.matchWords[buildIdx] : lesson.buildWords[buildIdx];
-    const listLength = isLetterMode ? lesson.matchWords.length : lesson.buildWords.length;
+    const item = isLetterMode
+      ? sessionMatchWords[buildIdx] || lesson.matchWords[buildIdx]
+      : sessionBuildWords[buildIdx] || lesson.buildWords[buildIdx];
+    const listLength = isLetterMode ? sessionMatchWords.length : sessionBuildWords.length;
     const expectedParts = isLetterMode
-      ? lesson.matchWords[buildIdx].parts
-      : lesson.buildWords[buildIdx].syllables;
+      ? (item as MatchWordItem).parts
+      : (item as BuildWordItem).syllables;
     const nextSlotIdx = buildSlots.findIndex((s) => s === null);
     if (nextSlotIdx === -1) return;
     const expectedToken = expectedParts[nextSlotIdx];
@@ -328,7 +399,7 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
         setPhase('discovery');
       } else {
         setTutuMood('happy');
-        sound.speak(token);
+        sound.speak(getSpokenSymbol(token));
       }
     } else {
       setBuildWrongCount((c) => c + 1);
@@ -336,7 +407,9 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
       setTutuMood('encourage');
       logAttempt(expectedToken, false);
       sound.playGentleOops();
-      sound.speak(`Itu ${token}. Coba dengar lagi: ${expectedToken}!`);
+      sound.speak(
+        `Itu ${getSpokenSymbol(token)}. Coba dengar lagi: ${getSpokenSymbol(expectedToken)}.`
+      );
       setTimeout(() => setWiggleTile(null), 420);
     }
   };
@@ -497,7 +570,7 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
                 </div>
               </div>
 
-              <div className="grid w-full max-w-3xl grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
+              <div className="flex w-full max-w-3xl flex-wrap justify-center gap-3">
                 {lesson.items.map((item) => {
                   const visited = visitedLearn.includes(item.symbol);
                   const bouncing = activeLearnBounce === item.symbol;
@@ -513,12 +586,13 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
                           prev.includes(item.symbol) ? prev : [...prev, item.symbol]
                         );
                         const b = getWordBilingual(item.anchorWord);
+                        const letterLabel = item.symbol === 'A' ? 'a besar' : item.symbol;
                         if (langMode === 'id' || !b) {
-                          sound.speak(`${item.spoken}, ${item.anchorWord}.`);
+                          sound.speak(`Huruf ${letterLabel} untuk ${item.anchorWord}.`);
                         } else {
                           sound.speakBilingual(
-                            `${item.spoken}, ${item.anchorWord}.`,
-                            `${b.wordEn}.`,
+                            `Huruf ${letterLabel} untuk ${item.anchorWord}.`,
+                            `Letter ${item.symbol} for ${b.wordEn}.`,
                             langMode
                           );
                         }
@@ -527,7 +601,7 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
                           setTutuMood('happy');
                         }, 550);
                       }}
-                      className={`flex flex-col items-center justify-center rounded-3xl border-4 p-4 transition-all ${
+                      className={`flex w-[calc(50%-0.375rem)] flex-col items-center justify-center rounded-3xl border-4 p-4 transition-all sm:w-[144px] md:w-[138px] ${
                         visited
                           ? 'border-emerald-400 bg-emerald-50 shadow-md'
                           : 'border-amber-200 bg-white hover:-translate-y-1 hover:border-amber-400 shadow-sm'
@@ -719,7 +793,7 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
 
           {/* 4. TANGKAP GELEMBUNG (BUBBLE POP) */}
           {phase === 'bubble' && (() => {
-            const round = lesson.bubbleRounds[bubbleIdx];
+            const round = sessionBubbleRounds[bubbleIdx] || lesson.bubbleRounds[bubbleIdx];
             return (
               <div className="pop-in flex w-full flex-col items-center gap-5">
                 <div className="flex items-center gap-3">
@@ -731,7 +805,7 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
                 </div>
 
                 <span className="rounded-full bg-slate-100 px-4 py-1 text-xs font-extrabold text-slate-500">
-                  🫧 Tangkap Gelembung {bubbleIdx + 1} / {lesson.bubbleRounds.length}
+                  🫧 Tangkap Gelembung {bubbleIdx + 1} / {sessionBubbleRounds.length}
                 </span>
 
                 <div className="flex flex-wrap items-center justify-center gap-5 py-4 md:gap-8">
@@ -768,18 +842,23 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
           {/* 5. RAKIT KATA / LENGKAPI HURUF (TAP + DRAG-AND-DROP) */}
           {phase === 'build' && (() => {
             const isLetterMode = lesson.type === 'letters';
-            const item = isLetterMode ? lesson.matchWords[buildIdx] : lesson.buildWords[buildIdx];
+            const item = isLetterMode
+              ? sessionMatchWords[buildIdx] || lesson.matchWords[buildIdx]
+              : sessionBuildWords[buildIdx] || lesson.buildWords[buildIdx];
+            const totalBuildCount = isLetterMode
+              ? sessionMatchWords.length
+              : sessionBuildWords.length;
             const expectedParts = isLetterMode
-              ? lesson.matchWords[buildIdx].parts
-              : lesson.buildWords[buildIdx].syllables;
+              ? (item as MatchWordItem).parts
+              : (item as BuildWordItem).syllables;
             const nextSlotIdx = buildSlots.findIndex((s) => s === null);
             const expectedToken = nextSlotIdx >= 0 ? expectedParts[nextSlotIdx] : '';
             const rawChoices = isLetterMode
-              ? lesson.matchWords[buildIdx].choices
+              ? (item as MatchWordItem).choices
               : Array.from(
                   new Set([
-                    ...lesson.buildWords[buildIdx].syllables,
-                    ...lesson.buildWords[buildIdx].distractors,
+                    ...(item as BuildWordItem).syllables,
+                    ...(item as BuildWordItem).distractors,
                   ])
                 );
 
@@ -796,6 +875,10 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
                     </span>
                   </div>
                 </div>
+
+                <span className="rounded-full bg-slate-100 px-4 py-1 text-xs font-extrabold text-slate-500">
+                  🧩 {isLetterMode ? 'Lengkapi Huruf' : 'Rakit Kata'} {buildIdx + 1} / {totalBuildCount}
+                </span>
 
                 {/* Silhouette visual */}
                 <div className="flex h-28 w-28 items-center justify-center rounded-3xl border-4 border-dashed border-sky-200 bg-sky-50/70 text-7xl shadow-inner">
