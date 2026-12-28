@@ -2,7 +2,7 @@
   "version": "2.0.0",
   "locale": "id-ID",
   "mascot": "tutu",
-  "totalLessons": 20,
+  "totalLessons": 21,
   "storiesFile": "stories.json",
   "storiesCount": 4,
   "islands": [
@@ -12,7 +12,7 @@
       "title": "Pulau 1: Bunyi & Huruf",
       "ageRange": "3-4",
       "file": "pulau-1.json",
-      "lessonsCount": 6
+      "lessonsCount": 7
     },
     {
       "id": "pulau-2",

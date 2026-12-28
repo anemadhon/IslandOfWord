@@ -58,7 +58,7 @@ mod tests {
         assert_eq!(repo.island_count(), 4);
         assert_eq!(repo.stories_count(), 4);
         assert_eq!(repo.manifest()["mascot"], "tutu");
-        assert_eq!(repo.manifest()["totalLessons"], 20);
+        assert_eq!(repo.manifest()["totalLessons"], 21);
         assert!(repo.find_island("pulau-1").is_some());
         assert!(repo.find_island("pulau-2").is_some());
         assert!(repo.find_island("pulau-3").is_some());
@@ -120,7 +120,7 @@ mod tests {
             "boy".into(),
             "id".into(),
             "bilingual".into(),
-            20,
+            21,
         );
         p_mem.active_island = "pulau-2".into();
         p_mem.completed_lessons = HashMap::from([("1.1".into(), 3), ("1.2".into(), 2)]);
