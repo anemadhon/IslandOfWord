@@ -92,7 +92,7 @@ async fn curriculum_manifest_and_islands_endpoints() {
     assert_eq!(manifest_res.status(), StatusCode::OK);
     let manifest = json_body(manifest_res).await;
     assert_eq!(manifest["mascot"], "tutu");
-    assert_eq!(manifest["totalLessons"], 20);
+    assert_eq!(manifest["totalLessons"], 21);
     assert_eq!(manifest["islands"].as_array().unwrap().len(), 4);
 
     for island_id in ["pulau-1", "pulau-2", "pulau-3", "pulau-4"] {

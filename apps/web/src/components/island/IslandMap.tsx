@@ -353,7 +353,7 @@ export function IslandMap({ initialApiStatus }: { initialApiStatus?: string }) {
               </span>
 
               {/* Lesson Path Nodes */}
-              <div className="relative mb-6 grid w-full grid-cols-2 gap-x-4 gap-y-12 sm:grid-cols-3 md:gap-x-6">
+              <div className="relative mb-6 flex w-full flex-wrap justify-center gap-x-4 gap-y-12 md:gap-x-6">
                 {island.lessons.map((lesson) => {
                   const globalIdx = ALL_LESSONS.findIndex((l) => l.id === lesson.id);
                   const isFocused = globalIdx === focusedIndex;
@@ -391,7 +391,7 @@ export function IslandMap({ initialApiStatus }: { initialApiStatus?: string }) {
                           sound.speak(`Bab ${lesson.id}, ${lesson.title}! Ketuk lagi untuk mulai bermain!`);
                         }
                       }}
-                      className={`group relative z-10 flex flex-col items-center gap-2 transition-transform ${
+                      className={`group relative z-10 flex w-[44%] flex-col items-center gap-2 transition-transform sm:w-[29%] ${
                         unlocked ? 'hover:scale-105' : 'cursor-not-allowed'
                       } ${isWiggling ? 'wiggle' : ''}`}
                     >

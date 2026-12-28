@@ -88,6 +88,14 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
 
   const [phase, setPhase] = useState<LessonPhase>('intro');
   const [tutuMood, setTutuMood] = useState<TutuExpression>('happy');
+  const [letterCase, setLetterCase] = useState<'lower' | 'upper'>('lower');
+
+  const isCapitalPairs = lesson.type === 'letters' && Boolean(lesson.isCapitalPairs);
+  const isUpperMode = lesson.type === 'letters' && !isCapitalPairs && letterCase === 'upper';
+  const formatLetter = useCallback(
+    (ch: string) => (isUpperMode ? ch.toUpperCase() : ch),
+    [isUpperMode]
+  );
 
   // Learn phase
   const [visitedLearn, setVisitedLearn] = useState<string[]>([]);
@@ -110,6 +118,7 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
   );
 
   useEffect(() => {
+    setLetterCase('lower');
     setSessionBubbleRounds(
       shuffleNonIdentical(lesson.bubbleRounds).map((round) => ({
         ...round,
@@ -200,8 +209,13 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
       setTutuMood('happy');
       if (lesson.type === 'letters') {
         lesson.items.forEach((it) => {
-          const letterLabel = it.symbol === 'A' ? 'a besar' : it.symbol;
-          sound.prefetchText(`Huruf ${letterLabel} untuk ${it.anchorWord}.`, 'id');
+          const base = it.symbol.toLowerCase();
+          const line = isCapitalPairs
+            ? `Huruf ${base} besar, temannya ${base} kecil, untuk ${it.anchorWord}.`
+            : isUpperMode
+            ? `Huruf ${base} besar untuk ${it.anchorWord}.`
+            : `Huruf ${base} untuk ${it.anchorWord}.`;
+          sound.prefetchText(line, 'id');
         });
       } else {
         lesson.syllableFamily.combos.forEach((c) => {
@@ -234,21 +248,37 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
       } else if (phase === 'learn') {
         const prompt =
           lesson.type === 'letters'
-            ? 'Ketuk setiap huruf untuk mendengarkan bunyi dan benda temannya!'
+            ? isCapitalPairs
+              ? 'Ketuk setiap pasangan huruf besar dan kecil untuk mendengarkan bunyinya!'
+              : 'Ketuk setiap huruf untuk mendengarkan bunyi dan benda temannya!'
             : lesson.syllableFamily.prompt ||
               `Ketuk setiap kotak untuk menggabungkan huruf ${lesson.syllableFamily.consonant} dengan vokal!`;
         speakPrompt(prompt);
       } else if (phase === 'trace' && lesson.type === 'letters') {
-        const letter = lesson.traceTargets[traceIdx];
-        const item = lesson.items.find((i) => i.symbol === letter);
-        speakPrompt(`Ayo ikuti garis huruf ${item?.spoken || letter} dengan jarimu!`);
+        const rawLetter = lesson.traceTargets[traceIdx];
+        const activeLetter = formatLetter(rawLetter);
+        const isCap =
+          activeLetter === activeLetter.toUpperCase() &&
+          activeLetter !== activeLetter.toLowerCase();
+        const spokenTarget = isCap
+          ? `${activeLetter.toLowerCase()} besar`
+          : activeLetter.toLowerCase();
+        speakPrompt(`Ayo ikuti garis huruf ${spokenTarget} dengan jarimu!`);
       } else if (phase === 'bubble') {
         const round = sessionBubbleRounds[bubbleIdx] || lesson.bubbleRounds[bubbleIdx];
-        speakPrompt(`Cari gelembung ${round.spoken}.`);
+        if (isUpperMode) {
+          speakPrompt(`Cari gelembung huruf ${round.target.toLowerCase()} besar.`);
+        } else {
+          speakPrompt(`Cari gelembung ${round.spoken}.`);
+        }
       } else if (phase === 'build') {
         if (lesson.type === 'letters') {
           const item = sessionMatchWords[buildIdx] || lesson.matchWords[buildIdx];
-          speakPrompt(`Huruf apa di awal kata ${item.word}?`);
+          speakPrompt(
+            isCapitalPairs || isUpperMode
+              ? `Huruf besar apa di awal kata ${item.word}?`
+              : `Huruf apa di awal kata ${item.word}?`
+          );
         } else {
           const item = sessionBuildWords[buildIdx] || lesson.buildWords[buildIdx];
           speakPrompt(`Yuk kita rakit kata ${item.word}! ${item.syllables.join(' ... ')}!`);
@@ -281,7 +311,7 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
       sound.stopSpeech();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hydrated, state.profileSet, unlocked, phase, traceIdx, bubbleIdx, buildIdx, giftOpened]);
+  }, [hydrated, state.profileSet, unlocked, phase, traceIdx, bubbleIdx, buildIdx, giftOpened, letterCase]);
 
   const currentStepIdx = steps.indexOf(phase === 'discovery' ? 'build' : phase);
 
@@ -294,9 +324,12 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
   /* -------------------- PHASE HANDLERS -------------------- */
   const getSpokenSymbol = (sym: string): string => {
     if (lesson.type === 'letters') {
+      const display = formatLetter(sym);
+      const isCap = display === display.toUpperCase() && display !== display.toLowerCase();
+      if (isCap) return `huruf ${display.toLowerCase()} besar`;
       const found = lesson.items.find((it) => it.symbol === sym);
       if (found) {
-        return found.symbol === 'y' || found.symbol === 'z'
+        return found.symbol === 'y' || found.symbol === 'z' || found.symbol === 'q' || found.symbol === 'x'
           ? `huruf ${found.symbol}`
           : found.spoken;
       }
@@ -322,14 +355,20 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
 
   const handleTraceComplete = () => {
     if (lesson.type !== 'letters') return;
-    const letter = lesson.traceTargets[traceIdx];
-    const item = lesson.items.find((i) => i.symbol === letter);
+    const rawLetter = lesson.traceTargets[traceIdx];
+    const activeLetter = formatLetter(rawLetter);
+    const isCap =
+      activeLetter === activeLetter.toUpperCase() &&
+      activeLetter !== activeLetter.toLowerCase();
+    const spokenTarget = isCap
+      ? `${activeLetter.toLowerCase()} besar`
+      : activeLetter.toLowerCase();
     sound.playSuccess();
     setTutuMood('celebrate');
     setTraceCompleted(true);
-    logAttempt(letter, true);
+    logAttempt(rawLetter, true);
     burstConfetti(20);
-    speakPrompt(`Wah hebat! Kamu berhasil menulis huruf ${item?.spoken || letter}.`);
+    speakPrompt(`Wah hebat! Kamu berhasil menulis huruf ${spokenTarget}.`);
   };
 
   const handleBubbleClick = (choice: string) => {
@@ -359,7 +398,9 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
       logAttempt(round.target, false);
       sound.playGentleOops();
       sound.speak(
-        `Hampir benar! Itu ${getSpokenSymbol(choice)}. Yuk coba cari yang bunyinya ${round.spoken}.`
+        isUpperMode
+          ? `Hampir benar! Itu ${getSpokenSymbol(choice)}. Yuk coba cari huruf ${round.target.toLowerCase()} besar.`
+          : `Hampir benar! Itu ${getSpokenSymbol(choice)}. Yuk coba cari yang bunyinya ${round.spoken}.`
       );
       setTimeout(() => setWiggleBubble(null), 420);
     }
@@ -505,7 +546,51 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
             })}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {lesson.type === 'letters' && !isCapitalPairs && (
+              <div
+                role="group"
+                aria-label="Mode Huruf"
+                className="inline-flex items-center rounded-full border-2 border-amber-200 bg-amber-50/90 p-0.5 shadow-xs"
+              >
+                <button
+                  type="button"
+                  title="Mode Huruf Kecil (abc)"
+                  aria-pressed={letterCase === 'lower'}
+                  onClick={() => {
+                    if (letterCase === 'lower') return;
+                    sound.playTap();
+                    setLetterCase('lower');
+                    setTraceCompleted(false);
+                  }}
+                  className={`rounded-full px-2.5 py-1 text-xs font-extrabold transition ${
+                    letterCase === 'lower'
+                      ? 'bg-orange-500 text-white shadow-xs'
+                      : 'text-slate-600 hover:bg-amber-100 hover:text-slate-900'
+                  }`}
+                >
+                  abc
+                </button>
+                <button
+                  type="button"
+                  title="Mode Huruf Besar (ABC)"
+                  aria-pressed={letterCase === 'upper'}
+                  onClick={() => {
+                    if (letterCase === 'upper') return;
+                    sound.playTap();
+                    setLetterCase('upper');
+                    setTraceCompleted(false);
+                  }}
+                  className={`rounded-full px-2.5 py-1 text-xs font-extrabold transition ${
+                    letterCase === 'upper'
+                      ? 'bg-orange-500 text-white shadow-xs'
+                      : 'text-slate-600 hover:bg-amber-100 hover:text-slate-900'
+                  }`}
+                >
+                  ABC
+                </button>
+              </div>
+            )}
             <LanguageModeSwitch compact />
             <button
               type="button"
@@ -566,7 +651,9 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
               <div className="flex items-center gap-3">
                 <TutuMascot size={76} expression={tutuMood} />
                 <div className="rounded-3xl border-2 border-sky-200 bg-sky-50 px-5 py-3 text-left text-base font-extrabold text-slate-800 md:text-lg">
-                  Ketuk setiap huruf untuk mendengarkan bunyi dan benda temannya!
+                  {isCapitalPairs
+                    ? 'Ketuk setiap pasangan huruf besar dan kecil untuk mendengarkan bunyinya!'
+                    : 'Ketuk setiap huruf untuk mendengarkan bunyi dan benda temannya!'}
                 </div>
               </div>
 
@@ -574,6 +661,10 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
                 {lesson.items.map((item) => {
                   const visited = visitedLearn.includes(item.symbol);
                   const bouncing = activeLearnBounce === item.symbol;
+                  const displaySymbol = formatLetter(item.symbol);
+                  const partnerSymbol = isUpperMode
+                    ? item.symbol.toLowerCase()
+                    : item.symbol.toUpperCase();
                   return (
                     <button
                       key={item.symbol}
@@ -586,30 +677,51 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
                           prev.includes(item.symbol) ? prev : [...prev, item.symbol]
                         );
                         const b = getWordBilingual(item.anchorWord);
-                        const letterLabel = item.symbol === 'A' ? 'a besar' : item.symbol;
+                        const base = item.symbol.toLowerCase();
+                        const idSpeech = isCapitalPairs
+                          ? `Huruf ${base} besar, temannya ${base} kecil, untuk ${item.anchorWord}.`
+                          : isUpperMode
+                          ? `Huruf ${base} besar untuk ${item.anchorWord}.`
+                          : `Huruf ${base} untuk ${item.anchorWord}.`;
+                        const enSpeech = b
+                          ? isCapitalPairs || isUpperMode
+                            ? `Capital letter ${item.symbol.toUpperCase()} for ${b.wordEn}.`
+                            : `Letter ${item.symbol} for ${b.wordEn}.`
+                          : idSpeech;
                         if (langMode === 'id' || !b) {
-                          sound.speak(`Huruf ${letterLabel} untuk ${item.anchorWord}.`);
+                          sound.speak(idSpeech);
                         } else {
-                          sound.speakBilingual(
-                            `Huruf ${letterLabel} untuk ${item.anchorWord}.`,
-                            `Letter ${item.symbol} for ${b.wordEn}.`,
-                            langMode
-                          );
+                          sound.speakBilingual(idSpeech, enSpeech, langMode);
                         }
                         setTimeout(() => {
                           setActiveLearnBounce(null);
                           setTutuMood('happy');
                         }, 550);
                       }}
-                      className={`flex w-[calc(50%-0.375rem)] flex-col items-center justify-center rounded-3xl border-4 p-4 transition-all sm:w-[144px] md:w-[138px] ${
+                      className={`relative flex w-[calc(50%-0.375rem)] flex-col items-center justify-center rounded-3xl border-4 p-4 transition-all sm:w-[144px] md:w-[138px] ${
                         visited
                           ? 'border-emerald-400 bg-emerald-50 shadow-md'
                           : 'border-amber-200 bg-white hover:-translate-y-1 hover:border-amber-400 shadow-sm'
                       } ${bouncing ? 'scale-105' : ''}`}
                     >
-                      <span className="font-display text-5xl font-bold text-orange-500">
-                        {item.symbol}
-                      </span>
+                      {!isCapitalPairs && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute top-2 right-2.5 rounded-full bg-sky-100 px-2 py-0.5 text-xs font-extrabold text-sky-700"
+                        >
+                          {partnerSymbol}
+                        </span>
+                      )}
+                      {isCapitalPairs ? (
+                        <span className="font-display text-5xl font-bold tracking-tight">
+                          <span className="text-orange-500">{item.symbol.toUpperCase()}</span>
+                          <span className="text-sky-600">{item.symbol.toLowerCase()}</span>
+                        </span>
+                      ) : (
+                        <span className="font-display text-5xl font-bold text-orange-500">
+                          {displaySymbol}
+                        </span>
+                      )}
                       <span className="mt-2 text-3xl">{item.emoji}</span>
                       <span className="mt-1 text-sm font-extrabold text-slate-700">
                         {item.anchorWord}
@@ -733,21 +845,22 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
 
           {/* 3. JEJAK AJAIB (RAINBOW TRACING — PULAU 1) */}
           {phase === 'trace' && lesson.type === 'letters' && (() => {
-            const letter = lesson.traceTargets[traceIdx];
-            const item = lesson.items.find((i) => i.symbol === letter);
+            const rawLetter = lesson.traceTargets[traceIdx];
+            const activeLetter = formatLetter(rawLetter);
+            const item = lesson.items.find((i) => i.symbol === rawLetter);
             return (
               <div className="pop-in flex w-full flex-col items-center gap-4">
                 <div className="flex items-center gap-3">
                   <TutuMascot size={74} expression={tutuMood} />
                   <div className="rounded-3xl border-2 border-amber-200 bg-amber-50 px-5 py-3 text-left text-base font-extrabold text-slate-800 md:text-lg">
                     ✏️ Jejak Ajaib ({traceIdx + 1}/{lesson.traceTargets.length}): Ikuti bentuk huruf{' '}
-                    <span className="text-orange-600">&ldquo;{letter}&rdquo;</span>!
+                    <span className="text-orange-600">&ldquo;{activeLetter}&rdquo;</span>!
                   </div>
                 </div>
 
                 <div className="flex flex-col items-center gap-6 md:flex-row md:items-center">
                   <LetterTracerCanvas
-                    letter={letter}
+                    letter={activeLetter}
                     resetSignal={traceResetSignal}
                     onComplete={handleTraceComplete}
                   />
@@ -755,7 +868,7 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
                   <div className="flex flex-col items-center gap-3 rounded-3xl border-2 border-slate-100 bg-slate-50 p-5">
                     <span className="text-6xl">{item?.emoji || '✨'}</span>
                     <span className="font-display text-2xl font-bold text-slate-800">
-                      {item?.anchorWord || letter}
+                      {item?.anchorWord || activeLetter}
                     </span>
                     <div className="mt-2 flex gap-2">
                       <button
@@ -799,8 +912,20 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
                 <div className="flex items-center gap-3">
                   <TutuMascot size={82} expression={tutuMood} />
                   <div className="rounded-3xl border-2 border-sky-200 bg-sky-50 px-5 py-3 text-left text-base font-extrabold text-slate-800 md:text-xl">
-                    Cari dan pecahkan gelembung{' '}
-                    <span className="text-orange-600">&ldquo;{round.target.toUpperCase()}&rdquo;</span>!
+                    {isCapitalPairs ? (
+                      <>
+                        Cari huruf besar pasangan dari{' '}
+                        <span className="text-sky-700">&ldquo;{round.target.toLowerCase()}&rdquo;</span>!
+                      </>
+                    ) : (
+                      <>
+                        Cari dan pecahkan gelembung{' '}
+                        <span className="text-orange-600">
+                          &ldquo;{lesson.type === 'letters' ? formatLetter(round.target) : round.target.toUpperCase()}&rdquo;
+                        </span>
+                        !
+                      </>
+                    )}
                   </div>
                 </div>
 
@@ -830,7 +955,7 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
                           aria-hidden="true"
                           className="pointer-events-none absolute top-3 left-5 h-5 w-8 -rotate-25 rounded-full bg-white/55"
                         />
-                        {ch}
+                        {lesson.type === 'letters' ? formatLetter(ch) : ch}
                       </button>
                     );
                   })}
@@ -868,7 +993,9 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
                   <TutuMascot size={82} expression={tutuMood} />
                   <div className="rounded-3xl border-2 border-amber-200 bg-amber-50 px-5 py-3 text-left text-base font-extrabold text-slate-800 md:text-lg">
                     {isLetterMode
-                      ? `Lengkapi huruf awal untuk kata "${item.word.toUpperCase()}"!`
+                      ? isCapitalPairs || isUpperMode
+                        ? `Lengkapi huruf besar di awal kata "${item.word.charAt(0).toUpperCase() + item.word.slice(1)}"!`
+                        : `Lengkapi huruf awal untuk kata "${item.word.toUpperCase()}"!`
                       : `Rakit suku kata untuk membuat "${item.word.toUpperCase()}"!`}
                     <span className="block text-xs font-bold text-slate-500">
                       Bisa diketuk langsung atau diseret ke kotak kosong
@@ -920,7 +1047,11 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
                               : 'border-dashed border-slate-300 bg-slate-50 text-slate-300'
                           }`}
                         >
-                          {filled ? val : '?'}
+                          {filled
+                            ? isLetterMode && idx === (item as MatchWordItem).missingIndex
+                              ? formatLetter(val)
+                              : val
+                            : '?'}
                         </div>
                       </React.Fragment>
                     );
@@ -943,7 +1074,7 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
                           isHint ? 'hint-glow' : ''
                         } ${isWiggle ? 'wiggle' : ''}`}
                       >
-                        {choice}
+                        {isLetterMode ? formatLetter(choice) : choice}
                       </button>
                     );
                   })}

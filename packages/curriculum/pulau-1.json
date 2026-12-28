@@ -72,15 +72,31 @@
     },
     {
       "id": "1.6",
-      "title": "Huruf Spesial & Kapital",
-      "shortLabel": "f v z q x • Aa–Zz",
+      "title": "Huruf Spesial",
+      "shortLabel": "f v q x z",
       "rewardSticker": "zebra",
-      "offlineTip": "Tunjukkan huruf besar di awal nama anak (misalnya A pada Aira) lalu pasangkan dengan huruf kecilnya.",
+      "offlineTip": "Ajak anak mencari huruf f, v, q, x, atau z di buku cerita lalu sebutkan bersama!",
       "targets": [
         { "symbol": "f", "anchorWord": "foto", "fact": "Foto menyimpan kenangan indah bersama keluarga!" },
         { "symbol": "v", "anchorWord": "vas", "fact": "Vas bunga menjaga bunga segar tetap berdiri rapi di meja!" },
-        { "symbol": "z", "anchorWord": "zebra", "fact": "Zebra punya garis hitam putih yang membantunya berkamuflase di padang rumput!" },
-        { "symbol": "A", "anchorWord": "Apel", "fact": "Huruf kapital dipakai di awal nama orang dan awal kalimat!" }
+        { "symbol": "q", "anchorWord": "quokka", "fact": "Quokka adalah hewan kecil ramah dari Australia yang selalu tampak tersenyum!" },
+        { "symbol": "x", "anchorWord": "xilofon", "fact": "Xilofon adalah alat musik bilah warna-warni yang berbunyi merdu saat dipukul!" },
+        { "symbol": "z", "anchorWord": "zebra", "fact": "Zebra punya garis hitam putih yang membantunya berkamuflase di padang rumput!" }
+      ]
+    },
+    {
+      "id": "1.7",
+      "title": "Huruf Besar & Kecil",
+      "shortLabel": "Aa Bb Dd Ee Gg Rr",
+      "rewardSticker": "bintang",
+      "offlineTip": "Tulis nama panggilan anak dengan huruf besar di awal (misalnya Rara atau Budi) lalu pasangkan huruf besar dan kecilnya.",
+      "targets": [
+        { "symbol": "A", "anchorWord": "apel", "fact": "Huruf A besar adalah kakak dari a kecil, dipakai di awal kalimat dan nama orang!" },
+        { "symbol": "B", "anchorWord": "bola", "fact": "Huruf B besar punya dua perut bulat yang gagah!" },
+        { "symbol": "D", "anchorWord": "domba", "fact": "Huruf D besar punya satu lengkung besar menghadap ke kanan!" },
+        { "symbol": "E", "anchorWord": "ember", "fact": "Huruf E besar punya tiga garis mendatar seperti sisir!" },
+        { "symbol": "G", "anchorWord": "gajah", "fact": "Huruf G besar melengkung lebar dengan garis kecil di tengah!" },
+        { "symbol": "R", "anchorWord": "roda", "fact": "Huruf R besar punya kepala bulat dan kaki miring ke kanan bawah!" }
       ]
     }
   ]

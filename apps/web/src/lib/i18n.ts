@@ -181,6 +181,18 @@ export const WORD_BILINGUAL: Record<string, WordBilingualEntry> = {
     soundTextEn: 'Vase! Holds fresh flowers neatly.',
     factEn: 'A flower vase keeps fresh flowers standing tall on the table!',
   },
+  quokka: {
+    wordId: 'quokka',
+    wordEn: 'Quokka',
+    soundTextEn: 'Quokka! A friendly little animal that always looks like it is smiling.',
+    factEn: 'Quokkas live in Australia and love munching on fresh green leaves!',
+  },
+  xilofon: {
+    wordId: 'xilofon',
+    wordEn: 'Xylophone',
+    soundTextEn: 'Xylophone! Colorful musical bars that ring cheerfully.',
+    factEn: 'Each bar on a xylophone has a different length to play a different musical note!',
+  },
   zebra: {
     wordId: 'zebra',
     wordEn: 'Zebra',
