@@ -307,6 +307,7 @@ const LETTER_GUIDES: Record<string, LetterStrokeDef[]> = {
       ],
     },
   ],
+  // Complete Uppercase A–Z guides (spanning GUIDE_LINES.top=44 to GUIDE_LINES.base=200)
   A: [
     {
       hint: 'Tarik garis miring dari puncak ke kiri bawah',
@@ -322,6 +323,385 @@ const LETTER_GUIDES: Record<string, LetterStrokeDef[]> = {
       hint: 'Tarik garis mendatar di tengah',
       start: { x: 118, y: 150 },
       segments: [L(202, 150)],
+    },
+  ],
+  B: [
+    {
+      hint: 'Tarik garis tegak dari atas ke bawah',
+      start: { x: 112, y: 44 },
+      segments: [L(112, 200)],
+    },
+    {
+      hint: 'Buat lengkung perut atas ke kanan',
+      start: { x: 112, y: 44 },
+      segments: [
+        L(164, 44),
+        C(212, 44, 212, 120, 164, 120),
+        L(112, 120),
+      ],
+    },
+    {
+      hint: 'Buat lengkung perut bawah ke kanan',
+      start: { x: 112, y: 120 },
+      segments: [
+        L(170, 120),
+        C(222, 120, 222, 200, 170, 200),
+        L(112, 200),
+      ],
+    },
+  ],
+  C: [
+    {
+      hint: 'Buat lengkung besar huruf C dari kanan atas ke kanan bawah',
+      start: { x: 210, y: 70 },
+      segments: [
+        C(186, 38, 106, 44, 106, 122),
+        C(106, 200, 186, 206, 210, 174),
+      ],
+    },
+  ],
+  D: [
+    {
+      hint: 'Tarik garis tegak dari atas ke bawah',
+      start: { x: 112, y: 44 },
+      segments: [L(112, 200)],
+    },
+    {
+      hint: 'Buat lengkung besar ke kanan dari atas ke bawah',
+      start: { x: 112, y: 44 },
+      segments: [
+        L(152, 44),
+        C(224, 44, 224, 200, 152, 200),
+        L(112, 200),
+      ],
+    },
+  ],
+  E: [
+    {
+      hint: 'Tarik garis tegak dari atas ke bawah',
+      start: { x: 116, y: 44 },
+      segments: [L(116, 200)],
+    },
+    {
+      hint: 'Tarik garis mendatar atas ke kanan',
+      start: { x: 116, y: 44 },
+      segments: [L(206, 44)],
+    },
+    {
+      hint: 'Tarik garis mendatar tengah ke kanan',
+      start: { x: 116, y: 120 },
+      segments: [L(194, 120)],
+    },
+    {
+      hint: 'Tarik garis mendatar bawah ke kanan',
+      start: { x: 116, y: 200 },
+      segments: [L(206, 200)],
+    },
+  ],
+  F: [
+    {
+      hint: 'Tarik garis tegak dari atas ke bawah',
+      start: { x: 118, y: 44 },
+      segments: [L(118, 200)],
+    },
+    {
+      hint: 'Tarik garis mendatar atas ke kanan',
+      start: { x: 118, y: 44 },
+      segments: [L(208, 44)],
+    },
+    {
+      hint: 'Tarik garis mendatar tengah ke kanan',
+      start: { x: 118, y: 120 },
+      segments: [L(194, 120)],
+    },
+  ],
+  G: [
+    {
+      hint: 'Buat lengkung besar huruf G lalu naik sedikit',
+      start: { x: 210, y: 72 },
+      segments: [
+        C(186, 38, 104, 44, 104, 122),
+        C(104, 202, 188, 208, 212, 168),
+        L(212, 126),
+      ],
+    },
+    {
+      hint: 'Tarik garis mendatar ke dalam di tengah',
+      start: { x: 164, y: 126 },
+      segments: [L(212, 126)],
+    },
+  ],
+  H: [
+    {
+      hint: 'Tarik garis tegak kiri dari atas ke bawah',
+      start: { x: 112, y: 44 },
+      segments: [L(112, 200)],
+    },
+    {
+      hint: 'Tarik garis tegak kanan dari atas ke bawah',
+      start: { x: 208, y: 44 },
+      segments: [L(208, 200)],
+    },
+    {
+      hint: 'Tarik garis mendatar penghubung di tengah',
+      start: { x: 112, y: 122 },
+      segments: [L(208, 122)],
+    },
+  ],
+  I: [
+    {
+      hint: 'Tarik garis tegak di tengah dari atas ke bawah',
+      start: { x: 160, y: 44 },
+      segments: [L(160, 200)],
+    },
+    {
+      hint: 'Tarik garis mendatar di atas',
+      start: { x: 122, y: 44 },
+      segments: [L(198, 44)],
+    },
+    {
+      hint: 'Tarik garis mendatar di bawah',
+      start: { x: 122, y: 200 },
+      segments: [L(198, 200)],
+    },
+  ],
+  J: [
+    {
+      hint: 'Tarik garis ke bawah lalu melengkung ke kiri',
+      start: { x: 184, y: 44 },
+      segments: [
+        L(184, 158),
+        C(184, 204, 118, 206, 112, 166),
+      ],
+    },
+    {
+      hint: 'Tarik garis mendatar di atas',
+      start: { x: 136, y: 44 },
+      segments: [L(210, 44)],
+    },
+  ],
+  K: [
+    {
+      hint: 'Tarik garis tegak dari atas ke bawah',
+      start: { x: 114, y: 44 },
+      segments: [L(114, 200)],
+    },
+    {
+      hint: 'Tarik garis miring dari kanan atas ke tengah',
+      start: { x: 208, y: 46 },
+      segments: [L(118, 126)],
+    },
+    {
+      hint: 'Tarik garis miring dari tengah ke kanan bawah',
+      start: { x: 126, y: 118 },
+      segments: [L(210, 200)],
+    },
+  ],
+  L: [
+    {
+      hint: 'Tarik garis tegak dari atas ke bawah',
+      start: { x: 118, y: 44 },
+      segments: [L(118, 200)],
+    },
+    {
+      hint: 'Tarik garis mendatar bawah ke kanan',
+      start: { x: 118, y: 200 },
+      segments: [L(206, 200)],
+    },
+  ],
+  M: [
+    {
+      hint: 'Tarik garis tegak kiri dari atas ke bawah',
+      start: { x: 94, y: 44 },
+      segments: [L(94, 200)],
+    },
+    {
+      hint: 'Tarik huruf V di tengah dari kiri atas ke kanan atas',
+      start: { x: 94, y: 44 },
+      segments: [
+        L(160, 148),
+        L(226, 44),
+      ],
+    },
+    {
+      hint: 'Tarik garis tegak kanan dari atas ke bawah',
+      start: { x: 226, y: 44 },
+      segments: [L(226, 200)],
+    },
+  ],
+  N: [
+    {
+      hint: 'Tarik garis tegak kiri dari atas ke bawah',
+      start: { x: 110, y: 44 },
+      segments: [L(110, 200)],
+    },
+    {
+      hint: 'Tarik garis miring dari kiri atas ke kanan bawah',
+      start: { x: 110, y: 44 },
+      segments: [L(210, 200)],
+    },
+    {
+      hint: 'Tarik garis tegak kanan dari atas ke bawah',
+      start: { x: 210, y: 44 },
+      segments: [L(210, 200)],
+    },
+  ],
+  O: [
+    {
+      hint: 'Buat lingkaran penuh huruf O besar',
+      start: { x: 160, y: 44 },
+      segments: [
+        C(94, 44, 94, 200, 160, 200),
+        C(226, 200, 226, 44, 160, 44),
+      ],
+    },
+  ],
+  P: [
+    {
+      hint: 'Tarik garis tegak dari atas ke bawah',
+      start: { x: 116, y: 44 },
+      segments: [L(116, 200)],
+    },
+    {
+      hint: 'Buat lengkung kepala di kanan atas',
+      start: { x: 116, y: 44 },
+      segments: [
+        L(168, 44),
+        C(218, 44, 218, 128, 168, 128),
+        L(116, 128),
+      ],
+    },
+  ],
+  Q: [
+    {
+      hint: 'Buat lingkaran penuh huruf Q',
+      start: { x: 160, y: 44 },
+      segments: [
+        C(96, 44, 96, 198, 160, 198),
+        C(224, 198, 224, 44, 160, 44),
+      ],
+    },
+    {
+      hint: 'Tarik garis ekor kecil di kanan bawah',
+      start: { x: 176, y: 164 },
+      segments: [L(222, 206)],
+    },
+  ],
+  R: [
+    {
+      hint: 'Tarik garis tegak dari atas ke bawah',
+      start: { x: 114, y: 44 },
+      segments: [L(114, 200)],
+    },
+    {
+      hint: 'Buat lengkung kepala di kanan atas',
+      start: { x: 114, y: 44 },
+      segments: [
+        L(166, 44),
+        C(214, 44, 214, 124, 166, 124),
+        L(114, 124),
+      ],
+    },
+    {
+      hint: 'Tarik garis kaki miring ke kanan bawah',
+      start: { x: 158, y: 124 },
+      segments: [L(214, 200)],
+    },
+  ],
+  S: [
+    {
+      hint: 'Ikuti lengkung besar huruf S dari atas ke bawah',
+      start: { x: 204, y: 68 },
+      segments: [
+        C(190, 36, 114, 38, 114, 82),
+        C(114, 122, 208, 118, 208, 162),
+        C(208, 204, 124, 208, 108, 174),
+      ],
+    },
+  ],
+  T: [
+    {
+      hint: 'Tarik garis tegak di tengah dari atas ke bawah',
+      start: { x: 160, y: 44 },
+      segments: [L(160, 200)],
+    },
+    {
+      hint: 'Tarik garis mendatar di atas dari kiri ke kanan',
+      start: { x: 102, y: 44 },
+      segments: [L(218, 44)],
+    },
+  ],
+  U: [
+    {
+      hint: 'Tarik turun, melengkung di bawah, lalu naik ke kanan',
+      start: { x: 110, y: 44 },
+      segments: [
+        L(110, 150),
+        C(110, 206, 210, 206, 210, 150),
+        L(210, 44),
+      ],
+    },
+  ],
+  V: [
+    {
+      hint: 'Tarik miring ke bawah tengah lalu naik ke kanan atas',
+      start: { x: 102, y: 44 },
+      segments: [
+        L(160, 200),
+        L(218, 44),
+      ],
+    },
+  ],
+  W: [
+    {
+      hint: 'Tarik garis zig-zag huruf W besar',
+      start: { x: 76, y: 44 },
+      segments: [
+        L(114, 200),
+        L(160, 96),
+        L(206, 200),
+        L(244, 44),
+      ],
+    },
+  ],
+  X: [
+    {
+      hint: 'Tarik garis miring dari kiri atas ke kanan bawah',
+      start: { x: 108, y: 44 },
+      segments: [L(212, 200)],
+    },
+    {
+      hint: 'Tarik garis miring dari kanan atas ke kiri bawah',
+      start: { x: 212, y: 44 },
+      segments: [L(108, 200)],
+    },
+  ],
+  Y: [
+    {
+      hint: 'Tarik garis miring kiri atas ke tengah',
+      start: { x: 106, y: 44 },
+      segments: [L(160, 122)],
+    },
+    {
+      hint: 'Tarik garis miring kanan atas ke tengah',
+      start: { x: 214, y: 44 },
+      segments: [L(160, 122)],
+    },
+    {
+      hint: 'Tarik garis lurus dari tengah ke bawah',
+      start: { x: 160, y: 122 },
+      segments: [L(160, 200)],
+    },
+  ],
+  Z: [
+    {
+      hint: 'Tarik ke kanan, miring ke kiri bawah, lalu ke kanan',
+      start: { x: 106, y: 44 },
+      segments: [
+        L(214, 44),
+        L(106, 200),
+        L(214, 200),
+      ],
     },
   ],
 
