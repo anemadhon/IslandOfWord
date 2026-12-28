@@ -431,18 +431,18 @@ export const ISLANDS: Island[] = [
         type: 'letters',
         items: [
           { symbol: 'm', spoken: 'em', anchorWord: 'mama', emoji: '👩', fact: 'Mama selalu menyayangi dan menemani kita belajar!' },
-          { symbol: 'b', spoken: 'be', anchorWord: 'bola', emoji: '⚽', fact: 'Bola bulat seru dimainkan bersama teman-teman!' },
+          { symbol: 'b', spoken: 'b', anchorWord: 'bola', emoji: '⚽', fact: 'Bola bulat seru dimainkan bersama teman-teman!' },
           { symbol: 'p', spoken: 'pe', anchorWord: 'pisang', emoji: '🍌', fact: 'Pisang rasanya manis dan memberi energi alami untuk bermain!' },
           { symbol: 's', spoken: 'es', anchorWord: 'sapi', emoji: '🐄', fact: 'Moo! Sapi makan rumput segar dan menghasilkan susu!' },
-          { symbol: 'k', spoken: 'ka', anchorWord: 'kucing', emoji: '🐱', fact: 'Kucing suka mengeong lembut dan punya kumis peka!' },
+          { symbol: 'k', spoken: 'k', anchorWord: 'kucing', emoji: '🐱', fact: 'Kucing suka mengeong lembut dan punya kumis peka!' },
         ],
         traceTargets: ['m', 'b', 'p', 's', 'k'],
         bubbleRounds: [
           { target: 'm', spoken: 'em, seperti mama', choices: ['m', 'b', 's', 'k'] },
-          { target: 'b', spoken: 'be, seperti bola', choices: ['k', 'p', 'b', 's'] },
+          { target: 'b', spoken: 'b, seperti bola', choices: ['k', 'p', 'b', 's'] },
           { target: 'p', spoken: 'pe, seperti pisang', choices: ['m', 'p', 'b', 'k'] },
           { target: 's', spoken: 'es, seperti sapi', choices: ['p', 's', 'm', 'b'] },
-          { target: 'k', spoken: 'ka, seperti kucing', choices: ['m', 'k', 's', 'p'] },
+          { target: 'k', spoken: 'k, seperti kucing', choices: ['m', 'k', 's', 'p'] },
         ],
         matchWords: [
           {
@@ -637,14 +637,14 @@ export const ISLANDS: Island[] = [
         type: 'letters',
         items: [
           { symbol: 'h', spoken: 'ha', anchorWord: 'harimau', emoji: '🐯', fact: 'Harimau punya corak loreng unik, tidak ada dua harimau yang sama!' },
-          { symbol: 'w', spoken: 'we', anchorWord: 'wortel', emoji: '🥕', fact: 'Wortel kaya vitamin A yang baik untuk kesehatan mata!' },
-          { symbol: 'y', spoken: 'ye', anchorWord: 'yoyo', emoji: '🪀', fact: 'Yoyo naik turun mengikuti tali dan melatih ketangkasan tangan!' },
+          { symbol: 'w', spoken: 'w', anchorWord: 'wortel', emoji: '🥕', fact: 'Wortel kaya vitamin A yang baik untuk kesehatan mata!' },
+          { symbol: 'y', spoken: 'y', anchorWord: 'yoyo', emoji: '🪀', fact: 'Yoyo naik turun mengikuti tali dan melatih ketangkasan tangan!' },
         ],
         traceTargets: ['h', 'w', 'y'],
         bubbleRounds: [
           { target: 'h', spoken: 'ha, seperti harimau', choices: ['h', 'w', 'y', 'g'] },
-          { target: 'w', spoken: 'we, seperti wortel', choices: ['y', 'w', 'h', 'r'] },
-          { target: 'y', spoken: 'ye, seperti yoyo', choices: ['h', 'g', 'y', 'w'] },
+          { target: 'w', spoken: 'w, seperti wortel', choices: ['y', 'w', 'h', 'r'] },
+          { target: 'y', spoken: 'huruf y, seperti yoyo', choices: ['h', 'g', 'y', 'w'] },
         ],
         matchWords: [
           {
@@ -692,14 +692,14 @@ export const ISLANDS: Island[] = [
         items: [
           { symbol: 'f', spoken: 'ef', anchorWord: 'foto', emoji: '📷', fact: 'Foto menyimpan kenangan indah bersama keluarga!' },
           { symbol: 'v', spoken: 've', anchorWord: 'vas', emoji: '🏺', fact: 'Vas bunga menjaga bunga segar tetap berdiri rapi di meja!' },
-          { symbol: 'z', spoken: 'zet', anchorWord: 'zebra', emoji: '🦓', fact: 'Zebra punya garis hitam putih yang membantunya berkamuflase di padang rumput!' },
+          { symbol: 'z', spoken: 'z', anchorWord: 'zebra', emoji: '🦓', fact: 'Zebra punya garis hitam putih yang membantunya berkamuflase di padang rumput!' },
           { symbol: 'A', spoken: 'a besar', anchorWord: 'apel', emoji: '🍎', fact: 'Huruf besar dipakai di awal nama orang dan di awal kalimat!' },
         ],
         traceTargets: ['f', 'v', 'z', 'A'],
         bubbleRounds: [
           { target: 'f', spoken: 'ef, seperti foto', choices: ['f', 'v', 'z', 'A'] },
           { target: 'v', spoken: 've, seperti vas', choices: ['z', 'v', 'f', 'A'] },
-          { target: 'z', spoken: 'zet, seperti zebra', choices: ['A', 'f', 'z', 'v'] },
+          { target: 'z', spoken: 'huruf z, seperti zebra', choices: ['A', 'f', 'z', 'v'] },
           { target: 'A', spoken: 'a besar', choices: ['f', 'v', 'A', 'z'] },
         ],
         matchWords: [

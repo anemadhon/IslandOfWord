@@ -200,7 +200,8 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
       setTutuMood('happy');
       if (lesson.type === 'letters') {
         lesson.items.forEach((it) => {
-          sound.prefetchText(`${it.spoken}, ${it.anchorWord}.`, 'id');
+          const letterLabel = it.symbol === 'A' ? 'a besar' : it.symbol;
+          sound.prefetchText(`Huruf ${letterLabel} untuk ${it.anchorWord}.`, 'id');
         });
       } else {
         lesson.syllableFamily.combos.forEach((c) => {
@@ -294,7 +295,11 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
   const getSpokenSymbol = (sym: string): string => {
     if (lesson.type === 'letters') {
       const found = lesson.items.find((it) => it.symbol === sym);
-      if (found) return found.spoken;
+      if (found) {
+        return found.symbol === 'y' || found.symbol === 'z'
+          ? `huruf ${found.symbol}`
+          : found.spoken;
+      }
     } else {
       const found = lesson.syllableFamily.combos.find((c) => c.text === sym);
       if (found) return found.spoken;
@@ -394,7 +399,7 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
         setPhase('discovery');
       } else {
         setTutuMood('happy');
-        sound.speak(token);
+        sound.speak(getSpokenSymbol(token));
       }
     } else {
       setBuildWrongCount((c) => c + 1);
@@ -402,7 +407,9 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
       setTutuMood('encourage');
       logAttempt(expectedToken, false);
       sound.playGentleOops();
-      sound.speak(`Itu ${token}. Coba dengar lagi: ${expectedToken}!`);
+      sound.speak(
+        `Itu ${getSpokenSymbol(token)}. Coba dengar lagi: ${getSpokenSymbol(expectedToken)}.`
+      );
       setTimeout(() => setWiggleTile(null), 420);
     }
   };
@@ -579,12 +586,13 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
                           prev.includes(item.symbol) ? prev : [...prev, item.symbol]
                         );
                         const b = getWordBilingual(item.anchorWord);
+                        const letterLabel = item.symbol === 'A' ? 'a besar' : item.symbol;
                         if (langMode === 'id' || !b) {
-                          sound.speak(`${item.spoken}, ${item.anchorWord}.`);
+                          sound.speak(`Huruf ${letterLabel} untuk ${item.anchorWord}.`);
                         } else {
                           sound.speakBilingual(
-                            `${item.spoken}, ${item.anchorWord}.`,
-                            `${b.wordEn}.`,
+                            `Huruf ${letterLabel} untuk ${item.anchorWord}.`,
+                            `Letter ${item.symbol} for ${b.wordEn}.`,
                             langMode
                           );
                         }
