@@ -367,26 +367,31 @@ export const WORD_BILINGUAL: Record<string, WordBilingualEntry> = {
     soundTextEn: 'Wash! Keep our hands clean with soap.',
     factEn: 'Washing hands with soap keeps germs away and keeps us healthy!',
   },
+  penyu: {
     wordId: 'penyu',
     wordEn: 'Sea Turtle',
     soundTextEn: 'Sea Turtle! Tutu’s ocean cousin who swims far across the sea.',
     factEn: 'Sea turtles use their flipper-like arms to swim smoothly across wide oceans!',
   },
+  nyanyi: {
     wordId: 'nyanyi',
     wordEn: 'Sing',
     soundTextEn: 'Sing! Singing cheerful songs with friends.',
     factEn: 'Singing songs together makes learning words and rhythms extra joyful!',
   },
+  meja: {
     wordId: 'meja',
     wordEn: 'Table',
     soundTextEn: 'Table! A neat place for reading and drawing.',
     factEn: 'In Indonesian, meja uses the clear e sound, just like ember and bebek!',
   },
+  emas: {
     wordId: 'emas',
     wordEn: 'Gold',
     soundTextEn: 'Gold! Bright and shiny yellow metal.',
     factEn: 'In Indonesian, emas uses the soft e sound, just like kelapa!',
   },
+  kereta: {
     wordId: 'kereta',
     wordEn: 'Train',
     soundTextEn: 'Choo choo! The train glides fast along the tracks.',

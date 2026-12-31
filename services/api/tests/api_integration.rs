@@ -70,7 +70,7 @@ async fn health_and_ready_report_catalog_and_storage() {
     let ready = json_body(ready_res).await;
     assert_eq!(ready["status"], "ready");
     assert_eq!(ready["islands_loaded"], 4);
-    assert_eq!(ready["stories_loaded"], 4);
+    assert_eq!(ready["stories_loaded"], 5);
     assert_eq!(ready["catalog_backend"], "embedded-curriculum");
     assert_eq!(ready["storage_backend"], "memory");
 }
@@ -92,7 +92,7 @@ async fn curriculum_manifest_and_islands_endpoints() {
     assert_eq!(manifest_res.status(), StatusCode::OK);
     let manifest = json_body(manifest_res).await;
     assert_eq!(manifest["mascot"], "tutu");
-    assert_eq!(manifest["totalLessons"], 21);
+    assert_eq!(manifest["totalLessons"], 24);
     assert_eq!(manifest["islands"].as_array().unwrap().len(), 4);
 
     for island_id in ["pulau-1", "pulau-2", "pulau-3", "pulau-4"] {

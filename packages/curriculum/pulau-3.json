@@ -43,25 +43,38 @@
     {
       "id": "3.4",
       "title": "Bunyi Sengau (ng & ny)",
-      "shortLabel": "bu-nga, si-nga, pe-la-ngi",
+      "shortLabel": "bu-nga, pe-nyu, nya-nyi, pe-la-ngi",
       "rewardSticker": "pelangi",
-      "offlineTip": "Ucapkan bunyi 'ng' bersama anak seperti suara lonceng: ting... tong... bu-NGA!",
+      "offlineTip": "Ucapkan bunyi 'ng' dan 'ny' bersama anak secara ceria: bu-NGA, pe-NYU, nya-NYI!",
       "words": [
         { "word": "bunga", "syllables": ["bu", "nga"], "fact": "Bunga warna-warni mengundang kupu-kupu dan lebah!" },
-        { "word": "singa", "syllables": ["si", "nga"], "fact": "Singa jantan punya surai lebat di sekitar kepalanya!" },
+        { "word": "penyu", "syllables": ["pe", "nyu"], "fact": "Penyu adalah kura-kura laut sahabat Tutu yang pandai berenang jauh melintasi samudra!" },
+        { "word": "nyanyi", "syllables": ["nya", "nyi"], "fact": "Bernyanyi bersama teman membuat suasana belajar jadi makin riang!" },
         { "word": "pelangi", "syllables": ["pe", "la", "ngi"], "fact": "Pelangi muncul saat cahaya matahari bertemu rintik hujan!" }
       ]
     },
     {
       "id": "3.5",
       "title": "Diftong & Ekosistem",
-      "shortLabel": "pan-tai, pu-lau, ha-ri-mau",
+      "shortLabel": "pan-tai, pu-lau, tu-pai",
       "rewardSticker": "pantai",
       "offlineTip": "Ajak anak melafalkan diftong mengalir: ai (pan-tai) dan au (pu-lau, ker-bau).",
       "words": [
         { "word": "pantai", "syllables": ["pan", "tai"], "fact": "Pantai punya pasir lembut dan ombak laut yang sejuk!" },
         { "word": "pulau", "syllables": ["pu", "lau"], "fact": "Indonesia adalah negara kepulauan dengan ribuan pulau indah!" },
         { "word": "tupai", "syllables": ["tu", "pai"], "fact": "Tupai lincah memanjat pohon dan suka menyimpan biji-bijian!" }
+      ]
+    },
+    {
+      "id": "3.6",
+      "title": "Dua Bunyi Huruf e",
+      "shortLabel": "e Taling (me-ja) & e Pepet (e-mas)",
+      "rewardSticker": "bintang",
+      "offlineTip": "Bandingkan bunyi 'e' terang (ember, meja, bebek) dan 'e' lembut (emas, kelapa), lalu dengarkan keduanya di KE-RE-TA!",
+      "words": [
+        { "word": "meja", "syllables": ["me", "ja"], "fact": "Kata meja memakai bunyi e terang seperti pada ember dan bebek!" },
+        { "word": "emas", "syllables": ["e", "mas"], "fact": "Kata emas memakai bunyi e lembut yang sering muncul di Bahasa Indonesia!" },
+        { "word": "kereta", "syllables": ["ke", "re", "ta"], "fact": "Unik sekali! Kata ke-re-ta punya dua bunyi e sekaligus: ke lembut dan re terang!" }
       ]
     }
   ]

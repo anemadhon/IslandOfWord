@@ -1273,7 +1273,7 @@ export const ISLANDS: Island[] = [
     ],
   },
 
-  /* ===================== PULAU 3 (5 BAB: 3.1 – 3.5) ===================== */
+  /* ===================== PULAU 3 (6 BAB: 3.1 – 3.6) ===================== */
   {
     id: 'pulau-3',
     number: 3,
@@ -1465,32 +1465,32 @@ export const ISLANDS: Island[] = [
         islandId: 'pulau-3',
         islandNumber: 3,
         title: 'Bunyi Sengau (ng & ny)',
-        shortLabel: 'bu-nga, si-nga, pe-la-ngi',
+        shortLabel: 'bu-nga, pe-nyu, nya-nyi, pe-la-ngi',
         icon: '🌈',
         introText:
-          'Lihat langit ada pelangi! Dua huruf ng dan ny bergabung menjadi satu bunyi baru yang seru. Yuk kenalan dengan nga, ngi, dan nya!',
+          'Lihat langit ada pelangi dan penyu di pantai! Dua huruf ng dan ny bergabung menjadi bunyi baru yang seru. Yuk kenalan dengan nga, ngi, nya, nyu, dan nyi!',
         offlineTip:
-          'Ucapkan bunyi "ng" bersama anak seperti suara lonceng: ting... tong... bu-NGA!',
+          'Ucapkan bunyi "ng" dan "ny" bersama anak secara ceria: bu-NGA, pe-NYU, nya-NYI!',
         rewardSticker: 'pelangi',
         type: 'syllables',
         syllableFamily: {
-          consonant: 'ng',
-          vowels: ['a', 'i', 'u', 'e', 'o'],
+          consonant: 'ng / ny',
+          vowels: ['a', 'i', 'u'],
           prompt: 'Ketuk setiap kotak untuk mendengarkan bunyi sengau ng dan ny!',
           combos: [
             { text: 'nga', spoken: 'nga', label: 'ng + a' },
             { text: 'ngi', spoken: 'ngi', label: 'ng + i' },
-            { text: 'cing', spoken: 'cing', label: 'ci + ng' },
+            { text: 'nya', spoken: 'nya', label: 'ny + a' },
             { text: 'nyu', spoken: 'nyu', label: 'ny + u' },
             { text: 'nyi', spoken: 'nyi', label: 'ny + i' },
           ],
         },
         bubbleRounds: [
-          { target: 'nga', spoken: 'nga', choices: ['nga', 'ngi', 'cing', 'nyu'] },
-          { target: 'ngi', spoken: 'ngi', choices: ['nyi', 'ngi', 'nga', 'cing'] },
-          { target: 'cing', spoken: 'cing', choices: ['nyu', 'nga', 'cing', 'ngi'] },
+          { target: 'nga', spoken: 'nga', choices: ['nga', 'ngi', 'nya', 'nyu'] },
+          { target: 'ngi', spoken: 'ngi', choices: ['nyi', 'ngi', 'nga', 'nya'] },
+          { target: 'nya', spoken: 'nya', choices: ['nyu', 'nga', 'nya', 'ngi'] },
           { target: 'nyu', spoken: 'nyu', choices: ['ngi', 'nyu', 'nyi', 'nga'] },
-          { target: 'nyi', spoken: 'nyi', choices: ['cing', 'nyi', 'nyu', 'ngi'] },
+          { target: 'nyi', spoken: 'nyi', choices: ['nya', 'nyi', 'nyu', 'ngi'] },
         ],
         buildWords: [
           {
@@ -1502,11 +1502,19 @@ export const ISLANDS: Island[] = [
             stickerId: 'pelangi',
           },
           {
-            word: 'singa',
-            syllables: ['si', 'nga'],
-            distractors: ['cing', 'nyi'],
-            emoji: '🦁',
-            fact: 'Singa jantan punya surai lebat di sekitar kepalanya!',
+            word: 'penyu',
+            syllables: ['pe', 'nyu'],
+            distractors: ['nga', 'nyi'],
+            emoji: '🐢',
+            fact: 'Penyu adalah kura-kura laut sahabat Tutu yang pandai berenang jauh melintasi samudra!',
+            stickerId: 'pelangi',
+          },
+          {
+            word: 'nyanyi',
+            syllables: ['nya', 'nyi'],
+            distractors: ['nga', 'nyu'],
+            emoji: '🎵',
+            fact: 'Bernyanyi bersama teman membuat suasana belajar jadi makin riang!',
             stickerId: 'pelangi',
           },
           {
@@ -1527,7 +1535,7 @@ export const ISLANDS: Island[] = [
         shortLabel: 'pan-tai, pu-lau, tu-pai',
         icon: '🏖️',
         introText:
-          'Bab terakhir Pulau 3! Yuk jalan-jalan ke pantai dan pulau sambil melafalkan bunyi diftong ai dan au yang mengalir halus!',
+          'Yuk jalan-jalan ke pantai dan pulau sambil melafalkan bunyi diftong ai dan au yang mengalir halus!',
         offlineTip:
           'Ajak anak melafalkan diftong mengalir: ai (pan-tai, tu-pai) dan au (pu-lau, ker-bau).',
         rewardSticker: 'pantai',
@@ -1575,6 +1583,65 @@ export const ISLANDS: Island[] = [
             emoji: '🐿️',
             fact: 'Tupai lincah memanjat pohon dan suka menyimpan biji-bijian!',
             stickerId: 'pantai',
+          },
+        ],
+      },
+      {
+        id: '3.6',
+        islandId: 'pulau-3',
+        islandNumber: 3,
+        title: 'Dua Bunyi Huruf e',
+        shortLabel: 'e Taling (me-ja) & e Pepet (e-mas)',
+        icon: '🚂',
+        introText:
+          'Bab puncak Pulau 3! Di Bahasa Indonesia, huruf e punya dua bunyi: e terang seperti meja dan bebek, serta e lembut seperti emas dan kelapa. Yuk dengarkan bedanya bersama Tutu!',
+        offlineTip:
+          'Bandingkan bunyi "e" terang (ember, meja, bebek) dan "e" lembut (emas, kelapa) — lalu dengarkan keduanya sekaligus di kata KE-RE-TA!',
+        rewardSticker: 'bintang',
+        type: 'syllables',
+        syllableFamily: {
+          consonant: 'e / é',
+          vowels: ['e'],
+          prompt: 'Ketuk setiap kata untuk mendengarkan perbedaan bunyi e terang dan e lembut!',
+          combos: [
+            { text: 'em-ber', spoken: 'ember', label: 'e terang (taling)' },
+            { text: 'be-bek', spoken: 'bebek', label: 'e terang (taling)' },
+            { text: 'me-ja', spoken: 'meja', label: 'e terang (taling)' },
+            { text: 'e-mas', spoken: 'emas', label: 'e lembut (pepet)' },
+            { text: 'ke-la-pa', spoken: 'kelapa', label: 'e lembut (pepet)' },
+          ],
+        },
+        bubbleRounds: [
+          { target: 'em-ber', spoken: 'ember', choices: ['em-ber', 'e-mas', 'me-ja', 'be-bek'] },
+          { target: 'be-bek', spoken: 'bebek', choices: ['ke-la-pa', 'be-bek', 'em-ber', 'e-mas'] },
+          { target: 'me-ja', spoken: 'meja', choices: ['e-mas', 'me-ja', 'be-bek', 'ke-la-pa'] },
+          { target: 'e-mas', spoken: 'emas', choices: ['em-ber', 'e-mas', 'ke-la-pa', 'me-ja'] },
+          { target: 'ke-la-pa', spoken: 'kelapa', choices: ['me-ja', 'be-bek', 'ke-la-pa', 'e-mas'] },
+        ],
+        buildWords: [
+          {
+            word: 'meja',
+            syllables: ['me', 'ja'],
+            distractors: ['ke', 're'],
+            emoji: '🪑',
+            fact: 'Kata meja memakai bunyi e terang seperti pada ember dan bebek!',
+            stickerId: 'bintang',
+          },
+          {
+            word: 'emas',
+            syllables: ['e', 'mas'],
+            distractors: ['me', 'ta'],
+            emoji: '🪙',
+            fact: 'Kata emas memakai bunyi e lembut yang sering muncul di Bahasa Indonesia!',
+            stickerId: 'bintang',
+          },
+          {
+            word: 'kereta',
+            syllables: ['ke', 're', 'ta'],
+            distractors: ['me', 'ja'],
+            emoji: '🚂',
+            fact: 'Unik sekali! Kata ke-re-ta punya DUA bunyi e sekaligus: ke lembut dan re terang!',
+            stickerId: 'bintang',
           },
         ],
       },
