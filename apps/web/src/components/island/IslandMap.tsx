@@ -6,7 +6,9 @@ import {
   ALL_LESSONS,
   ISLANDS,
   Lesson,
+  UnlockOptions,
   getCurrentActiveLesson,
+  getEffectiveStartingIslandNumber,
   getLessonIndex,
   getPrerequisiteLesson,
   isIslandUnlocked,
@@ -39,10 +41,23 @@ export function IslandMap({ initialApiStatus }: { initialApiStatus?: string }) {
     [state.completedLessons]
   );
 
-  // Determine current step-by-step active lesson
+  const unlockOptions: UnlockOptions = useMemo(
+    () => ({
+      ageRange: state.profileSet ? state.profile.ageRange : undefined,
+      startingIslandId: state.profileSet ? state.startingIslandId : undefined,
+    }),
+    [state.profileSet, state.profile.ageRange, state.startingIslandId]
+  );
+
+  const effectiveStartIslandNum = useMemo(
+    () => getEffectiveStartingIslandNumber(unlockOptions),
+    [unlockOptions]
+  );
+
+  // Determine current step-by-step active lesson (adapted to child's age/starting island)
   const currentActiveLesson = useMemo(
-    () => getCurrentActiveLesson(state.completedLessons),
-    [state.completedLessons]
+    () => getCurrentActiveLesson(state.completedLessons, unlockOptions),
+    [state.completedLessons, unlockOptions]
   );
 
   const firstActiveIndex = useMemo(() => {
@@ -58,7 +73,7 @@ export function IslandMap({ initialApiStatus }: { initialApiStatus?: string }) {
   }, [firstActiveIndex, currentActiveLesson.islandId, setActiveIsland]);
 
   const focusedLesson: Lesson = ALL_LESSONS[focusedIndex] || ALL_LESSONS[0];
-  const focusedUnlocked = isLessonUnlocked(focusedLesson.id, state.completedLessons);
+  const focusedUnlocked = isLessonUnlocked(focusedLesson.id, state.completedLessons, unlockOptions);
   const focusedPrereq = getPrerequisiteLesson(focusedLesson.id);
 
   const notifyLockedLesson = (lesson: Lesson) => {
@@ -89,7 +104,7 @@ export function IslandMap({ initialApiStatus }: { initialApiStatus?: string }) {
   };
 
   const startLesson = (lesson: Lesson) => {
-    if (!isLessonUnlocked(lesson.id, state.completedLessons)) {
+    if (!isLessonUnlocked(lesson.id, state.completedLessons, unlockOptions)) {
       notifyLockedLesson(lesson);
       return;
     }
@@ -234,7 +249,7 @@ export function IslandMap({ initialApiStatus }: { initialApiStatus?: string }) {
       >
         {ISLANDS.map((isl) => {
           const active = state.activeIslandId === isl.id;
-          const unlocked = isIslandUnlocked(isl.id, state.completedLessons);
+          const unlocked = isIslandUnlocked(isl.id, state.completedLessons, unlockOptions);
           const doneCount = isl.lessons.filter((l) => state.completedLessons[l.id]).length;
           return (
             <button
@@ -295,6 +310,8 @@ export function IslandMap({ initialApiStatus }: { initialApiStatus?: string }) {
                   Materi: <span className="text-sky-700">{focusedLesson.shortLabel}</span> •{' '}
                   {state.completedLessons[focusedLesson.id]
                     ? `Selesai (${'⭐'.repeat(state.completedLessons[focusedLesson.id].stars)})`
+                    : focusedLesson.islandNumber < effectiveStartIslandNum
+                    ? 'Review opsional • Siap dimainkan!'
                     : 'Siap dimainkan!'}
                 </>
               )}
@@ -358,7 +375,7 @@ export function IslandMap({ initialApiStatus }: { initialApiStatus?: string }) {
                   const globalIdx = ALL_LESSONS.findIndex((l) => l.id === lesson.id);
                   const isFocused = globalIdx === focusedIndex;
                   const done = state.completedLessons[lesson.id];
-                  const unlocked = isLessonUnlocked(lesson.id, state.completedLessons);
+                  const unlocked = isLessonUnlocked(lesson.id, state.completedLessons, unlockOptions);
                   const isCurrentStep = lesson.id === currentActiveLesson.id;
                   const stars = done ? done.stars : 0;
                   const isWiggling = wiggleLessonId === lesson.id;

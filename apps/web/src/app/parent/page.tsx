@@ -4,7 +4,14 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { QRCodeSVG } from 'qrcode.react';
-import { ALL_LESSONS, AVATARS, ISLANDS, isIslandUnlocked } from '@/lib/curriculum';
+import {
+  ALL_LESSONS,
+  AVATARS,
+  ISLANDS,
+  getDefaultIslandIdForAge,
+  getEffectiveStartingIslandNumber,
+  isIslandUnlocked,
+} from '@/lib/curriculum';
 import { sound } from '@/lib/audio';
 import { primaryLang } from '@/lib/i18n';
 import {
@@ -29,6 +36,7 @@ export default function ParentZonePage() {
     apiOnline,
     setScreenTimeLimit,
     setActiveIsland,
+    setStartingIslandOverride,
     switchProfile,
     deleteChildProfile,
     resetAllData,
@@ -473,61 +481,110 @@ export default function ParentZonePage() {
             </button>
           </section>
 
-          {/* Step-by-step Island Progression Status */}
+          {/* Age-Adaptive Starting Island & Step-by-step Progression */}
           <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h2 className="font-display text-lg font-bold text-slate-800">
-              🧭 Progres Bertahap per Pulau
-            </h2>
-            <p className="mt-1 text-sm font-semibold text-slate-500">
-              Bab terbuka bertahap (step by step) setelah bab sebelumnya selesai:
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-display text-lg font-bold text-slate-800">
+                🧭 Pulau Awal &amp; Progres per Pulau
+              </h2>
+              {state.startingIslandId && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    sound.playTap();
+                    setStartingIslandOverride(undefined);
+                    showToast(
+                      `Pulau awal dikembalikan ke otomatis usia (${state.profile.ageRange} Thn)`
+                    );
+                  }}
+                  className="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-extrabold text-sky-800 hover:bg-sky-100"
+                >
+                  ↺ Otomatis Usia
+                </button>
+              )}
+            </div>
+            <p className="mt-1 text-xs font-semibold text-slate-500 md:text-sm">
+              {(() => {
+                const unlockOpts = {
+                  ageRange: state.profileSet ? state.profile.ageRange : undefined,
+                  startingIslandId: state.profileSet ? state.startingIslandId : undefined,
+                };
+                const startNum = getEffectiveStartingIslandNumber(unlockOpts);
+                const defaultIsland = getDefaultIslandIdForAge(state.profile.ageRange);
+                const defaultNum =
+                  ISLANDS.find((i) => i.id === defaultIsland)?.number || 1;
+                return state.startingIslandId
+                  ? `Diatur Orang Tua: mulai dari Pulau ${startNum} (pulau sebelumnya terbuka untuk review). Pilih pulau mana saja untuk mengubah titik mulai anak:`
+                  : `Otomatis usia ${state.profile.ageRange} Thn: mulai dari Pulau ${defaultNum} (pulau sebelumnya terbuka untuk review). Orang tua bebas memilih pulau awal sesuai kemampuan riil anak:`;
+              })()}
             </p>
             <div className="mt-4 flex flex-col gap-2.5">
               {ISLANDS.map((isl) => {
-                const unlocked = isIslandUnlocked(isl.id, state.completedLessons);
+                const unlockOpts = {
+                  ageRange: state.profileSet ? state.profile.ageRange : undefined,
+                  startingIslandId: state.profileSet ? state.startingIslandId : undefined,
+                };
+                const startNum = getEffectiveStartingIslandNumber(unlockOpts);
+                const unlocked = isIslandUnlocked(isl.id, state.completedLessons, unlockOpts);
+                const isStartIsland = isl.number === startNum;
                 const doneInIsland = isl.lessons.filter(
                   (l) => state.completedLessons[l.id]
                 ).length;
                 return (
-                  <button
+                  <div
                     key={isl.id}
-                    type="button"
-                    disabled={!unlocked}
-                    onClick={() => {
-                      if (!unlocked) return;
-                      sound.stopSpeech();
-                      sound.playTap();
-                      setActiveIsland(isl.id);
-                      showToast(`Membuka ${isl.title}`);
-                      router.push('/');
-                    }}
-                    className={`flex items-center justify-between rounded-2xl border-2 px-4 py-3 text-left transition ${
-                      !unlocked
-                        ? 'cursor-not-allowed border-slate-200 bg-slate-50 opacity-70'
-                        : state.activeIslandId === isl.id
+                    className={`flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 px-4 py-3 transition ${
+                      isStartIsland
                         ? 'border-emerald-400 bg-emerald-50'
-                        : 'border-slate-200 bg-white hover:border-sky-300'
+                        : unlocked
+                        ? 'border-slate-200 bg-white'
+                        : 'border-slate-200 bg-slate-50/70'
                     }`}
                   >
                     <div>
                       <div className="font-extrabold text-slate-800">
                         {unlocked ? '🏝️' : '🔒'} {isl.title}
+                        {isStartIsland && (
+                          <span className="ml-2 rounded-full bg-emerald-200 px-2 py-0.5 text-[10px] font-extrabold text-emerald-900">
+                            Pulau Awal
+                          </span>
+                        )}
                       </div>
                       <div className="text-xs font-bold text-slate-500">
-                        {doneInIsland} / {isl.lessons.length} Bab selesai
+                        {doneInIsland} / {isl.lessons.length} Bab selesai • Rekomendasi {isl.ageRange} Thn
                       </div>
                     </div>
-                    <span
-                      className={`text-sm font-extrabold ${
-                        unlocked ? 'text-emerald-700' : 'text-slate-400'
-                      }`}
-                    >
-                      {!unlocked
-                        ? 'Terkunci'
-                        : state.activeIslandId === isl.id
-                        ? '✓ Aktif'
-                        : 'Lihat ▶'}
-                    </span>
-                  </button>
+                    <div className="flex items-center gap-2">
+                      {!isStartIsland && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            sound.playTap();
+                            setStartingIslandOverride(isl.id);
+                            showToast(`Titik mulai anak diatur ke ${isl.title}`);
+                          }}
+                          className="rounded-full border border-sky-200 bg-sky-50 px-3 py-1.5 text-xs font-extrabold text-sky-800 hover:bg-sky-100"
+                        >
+                          Jadikan Pulau Awal
+                        </button>
+                      )}
+                      {unlocked && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            sound.stopSpeech();
+                            sound.playTap();
+                            setActiveIsland(isl.id);
+                            showToast(`Membuka ${isl.title}`);
+                            router.push('/');
+                          }}
+                          className="rounded-full bg-emerald-500 px-3.5 py-1.5 text-xs font-extrabold text-white shadow-[0_2px_0_#15803d] hover:brightness-105"
+                        >
+                          Lihat ▶
+                        </button>
+                      )}
+                    </div>
+                  </div>
                 );
               })}
             </div>
