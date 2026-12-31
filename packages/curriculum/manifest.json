@@ -4,7 +4,7 @@
   "mascot": "tutu",
   "totalLessons": 24,
   "storiesFile": "stories.json",
-  "storiesCount": 4,
+  "storiesCount": 5,
   "islands": [
     {
       "id": "pulau-1",

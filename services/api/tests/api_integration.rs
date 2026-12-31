@@ -120,7 +120,7 @@ async fn curriculum_manifest_and_islands_endpoints() {
         .await
         .unwrap();
     assert_eq!(stories_res.status(), StatusCode::OK);
-    assert_eq!(json_body(stories_res).await.as_array().unwrap().len(), 4);
+    assert_eq!(json_body(stories_res).await.as_array().unwrap().len(), 5);
 
     let missing_res = app
         .oneshot(

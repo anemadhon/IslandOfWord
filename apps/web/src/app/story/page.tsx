@@ -1,24 +1,27 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { STICKER_CATALOG, STORY_BOOKS, StoryBook } from '@/lib/curriculum';
-import { fetchStoriesFromApi } from '@/lib/storage';
+import { AudioMode, fetchStoriesFromApi } from '@/lib/storage';
 import { sound } from '@/lib/audio';
 import { useAppState } from '@/context/AppStateContext';
 import { TutuExpression, TutuMascot } from '@/components/mascot/TutuMascot';
 import { HomeButton } from '@/components/ui/HomeButton';
+import { LanguageModeSwitch } from '@/components/ui/LanguageModeSwitch';
 import { ProfileGuard } from '@/components/onboarding/ProfileGuard';
 
 function StoryContent() {
   const router = useRouter();
-  const { unlockSticker, showToast, burstConfetti } = useAppState();
+  const { state, unlockSticker, showToast, burstConfetti } = useAppState();
+  const langMode: AudioMode = state.profile.audioMode || 'id';
 
   const [books, setBooks] = useState<StoryBook[]>(STORY_BOOKS);
   const [selectedBookIdx, setSelectedBookIdx] = useState(0);
   const [mode, setMode] = useState<'auto' | 'self'>('auto');
   const [pageIdx, setPageIdx] = useState(0);
   const [highlightedWordIdx, setHighlightedWordIdx] = useState<number | null>(null);
+  const [isReadingSentence, setIsReadingSentence] = useState(false);
   const [bouncedSceneIdx, setBouncedSceneIdx] = useState<number | null>(null);
   const [quizDone, setQuizDone] = useState(false);
   const [wiggleOpt, setWiggleOpt] = useState<string | null>(null);
@@ -41,6 +44,32 @@ function StoryContent() {
   const page = !isQuiz ? activeBook.pages[pageIdx] : null;
   const rewardInfo = STICKER_CATALOG[activeBook.rewardSticker] || STICKER_CATALOG.kue;
 
+  const fullSentenceId = page ? page.words.map((w) => w.text).join(' ') : '';
+  const fullSentenceEn = page?.sentenceEn || '';
+
+  const readFullSentence = useCallback(() => {
+    if (!page || !fullSentenceId) return;
+    setHighlightedWordIdx(null);
+    setIsReadingSentence(true);
+    sound.speakBilingual(fullSentenceId, fullSentenceEn, langMode, {
+      rate: 0.9,
+      onEnd: () => {
+        if (!cancelledRef.current) {
+          setIsReadingSentence(false);
+        }
+      },
+    });
+  }, [page, fullSentenceId, fullSentenceEn, langMode]);
+
+  const readQuizPrompt = useCallback(() => {
+    sound.speakBilingual(
+      activeBook.quiz.spoken,
+      activeBook.quiz.spokenEn || activeBook.quiz.spoken,
+      langMode,
+      { rate: 0.92 }
+    );
+  }, [activeBook.quiz.spoken, activeBook.quiz.spokenEn, langMode]);
+
   const selectBook = (idx: number) => {
     if (idx === selectedBookIdx) return;
     sound.playTap();
@@ -49,6 +78,7 @@ function StoryContent() {
     setPageIdx(0);
     setQuizDone(false);
     setHighlightedWordIdx(null);
+    setIsReadingSentence(false);
     setWiggleOpt(null);
     setTutuMood('happy');
   };
@@ -57,14 +87,15 @@ function StoryContent() {
     cancelledRef.current = false;
     if (autoTimerRef.current) clearTimeout(autoTimerRef.current);
     setHighlightedWordIdx(null);
+    setIsReadingSentence(false);
 
     if (isQuiz) {
       setTutuMood(quizDone ? 'celebrate' : 'curious');
       if (!quizDone) {
         autoTimerRef.current = setTimeout(() => {
           if (cancelledRef.current) return;
-          sound.speak(activeBook.quiz.spoken);
-        }, 120);
+          readQuizPrompt();
+        }, 140);
       }
       return () => {
         cancelledRef.current = true;
@@ -73,23 +104,18 @@ function StoryContent() {
       };
     }
 
-    if (page) {
-      page.words.forEach((w) => sound.prefetchText(w.text, 'id'));
+    if (page && fullSentenceId) {
+      sound.prefetchText(fullSentenceId, 'id');
+      if (langMode !== 'id' && fullSentenceEn) {
+        sound.prefetchText(fullSentenceEn, 'en');
+      }
     }
 
-    if (mode === 'auto' && page) {
-      const readNext = (idx: number) => {
-        if (cancelledRef.current || idx >= page.words.length) return;
-        setHighlightedWordIdx(idx);
-        sound.speak(page.words[idx].text, {
-          rate: 0.86,
-          onEnd: () => {
-            if (cancelledRef.current) return;
-            autoTimerRef.current = setTimeout(() => readNext(idx + 1), 180);
-          },
-        });
-      };
-      autoTimerRef.current = setTimeout(() => readNext(0), 280);
+    if (mode === 'auto' && page && fullSentenceId) {
+      autoTimerRef.current = setTimeout(() => {
+        if (cancelledRef.current) return;
+        readFullSentence();
+      }, 180);
     }
 
     return () => {
@@ -97,7 +123,28 @@ function StoryContent() {
       if (autoTimerRef.current) clearTimeout(autoTimerRef.current);
       sound.stopSpeech();
     };
-  }, [selectedBookIdx, pageIdx, mode, isQuiz, quizDone, page, activeBook.quiz.spoken]);
+  }, [
+    selectedBookIdx,
+    pageIdx,
+    mode,
+    isQuiz,
+    quizDone,
+    page,
+    fullSentenceId,
+    fullSentenceEn,
+    langMode,
+    readFullSentence,
+    readQuizPrompt,
+  ]);
+
+  const displayTitle =
+    langMode === 'en' && activeBook.titleEn ? activeBook.titleEn : activeBook.title;
+  const displaySubtitle =
+    langMode === 'en' && activeBook.subtitleEn ? activeBook.subtitleEn : activeBook.subtitle;
+  const displayQuizQuestion =
+    langMode === 'en' && activeBook.quiz.questionEn
+      ? activeBook.quiz.questionEn
+      : activeBook.quiz.question;
 
   return (
     <main className="tv-safe-area flex min-h-screen flex-col p-4 md:p-6">
@@ -108,41 +155,48 @@ function StoryContent() {
 
           <div className="text-center">
             <h1 className="font-display text-lg font-bold text-slate-800 md:text-2xl">
-              📖 {activeBook.title}
+              📖 {displayTitle}
             </h1>
-            <p className="text-[11px] font-bold text-amber-800">{activeBook.subtitle}</p>
+            {langMode === 'bilingual' && activeBook.titleEn && (
+              <p className="text-xs font-extrabold text-sky-700">{activeBook.titleEn}</p>
+            )}
+            <p className="text-[11px] font-bold text-amber-800">{displaySubtitle}</p>
           </div>
 
-          <div className="flex gap-1.5">
-            <button
-              type="button"
-              onClick={() => {
-                sound.playTap();
-                setMode('auto');
-              }}
-              className={`rounded-full px-3.5 py-2 text-xs font-extrabold transition md:text-sm ${
-                mode === 'auto'
-                  ? 'bg-violet-500 text-white shadow-[0_3px_0_#6d28d9]'
-                  : 'border border-slate-200 bg-white text-slate-600'
-              }`}
-            >
-              🔊 Bacakan Cerita
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                sound.playTap();
-                sound.stopSpeech();
-                setMode('self');
-              }}
-              className={`rounded-full px-3.5 py-2 text-xs font-extrabold transition md:text-sm ${
-                mode === 'self'
-                  ? 'bg-violet-500 text-white shadow-[0_3px_0_#6d28d9]'
-                  : 'border border-slate-200 bg-white text-slate-600'
-              }`}
-            >
-              📖 Baca Sendiri
-            </button>
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <LanguageModeSwitch compact />
+            <div className="flex gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  sound.playTap();
+                  setMode('auto');
+                }}
+                className={`rounded-full px-3.5 py-2 text-xs font-extrabold transition md:text-sm ${
+                  mode === 'auto'
+                    ? 'bg-violet-500 text-white shadow-[0_3px_0_#6d28d9]'
+                    : 'border border-slate-200 bg-white text-slate-600'
+                }`}
+              >
+                🔊 Bacakan Cerita
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  sound.playTap();
+                  sound.stopSpeech();
+                  setIsReadingSentence(false);
+                  setMode('self');
+                }}
+                className={`rounded-full px-3.5 py-2 text-xs font-extrabold transition md:text-sm ${
+                  mode === 'self'
+                    ? 'bg-violet-500 text-white shadow-[0_3px_0_#6d28d9]'
+                    : 'border border-slate-200 bg-white text-slate-600'
+                }`}
+              >
+                📖 Baca Sendiri
+              </button>
+            </div>
           </div>
         </header>
 
@@ -153,6 +207,7 @@ function StoryContent() {
         >
           {books.map((book, idx) => {
             const selected = idx === selectedBookIdx;
+            const shelfTitle = langMode === 'en' && book.titleEn ? book.titleEn : book.title;
             return (
               <button
                 key={book.id}
@@ -166,7 +221,7 @@ function StoryContent() {
               >
                 <span className="text-2xl">{book.coverEmoji || '📖'}</span>
                 <div>
-                  <div className="text-xs font-extrabold text-slate-800">{book.title}</div>
+                  <div className="text-xs font-extrabold text-slate-800">{shelfTitle}</div>
                   <div className="text-[10px] font-bold text-slate-500">
                     {book.islandNumber ? `Pulau ${book.islandNumber}` : 'Cerita'} • Hadiah{' '}
                     {(STICKER_CATALOG[book.rewardSticker] || STICKER_CATALOG.kue).emoji}
@@ -195,6 +250,7 @@ function StoryContent() {
                   type="button"
                   onClick={() => {
                     sound.playPop();
+                    setIsReadingSentence(false);
                     setBouncedSceneIdx(idx);
                     showToast(`${item.emoji} ${item.label}`);
                     sound.speak(item.label);
@@ -215,7 +271,13 @@ function StoryContent() {
             </div>
 
             {/* Interactive Text Strip */}
-            <div className="flex items-center justify-between gap-3 rounded-[28px] border-3 border-amber-200 bg-white p-4 shadow-md">
+            <div
+              className={`flex items-center justify-between gap-2 rounded-[28px] border-3 p-3 shadow-md transition-colors md:gap-3 md:p-4 ${
+                isReadingSentence
+                  ? 'border-violet-400 bg-violet-50/70'
+                  : 'border-amber-200 bg-white'
+              }`}
+            >
               <button
                 type="button"
                 disabled={pageIdx === 0}
@@ -223,35 +285,66 @@ function StoryContent() {
                   sound.playTap();
                   setPageIdx((p) => Math.max(0, p - 1));
                 }}
-                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xl font-black text-slate-700 transition hover:bg-slate-200 disabled:opacity-35"
+                aria-label="Halaman Sebelumnya"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-100 text-lg font-black text-slate-700 transition hover:bg-slate-200 disabled:opacity-35 md:h-12 md:w-12 md:text-xl"
               >
                 ◀
               </button>
 
-              <div className="flex flex-wrap items-center justify-center gap-2 md:gap-3">
-                {page.words.map((w, idx) => {
-                  const isHighlighted = highlightedWordIdx === idx;
-                  return (
-                    <button
-                      key={`${activeBook.id}-${pageIdx}-${idx}`}
-                      type="button"
-                      onClick={() => {
-                        setHighlightedWordIdx(idx);
-                        sound.playTap();
-                        showToast(`Suku kata: ${w.syllables}`);
-                        sound.speak(`${w.syllables.replace(/-/g, ', ')} ... ${w.text}`);
-                      }}
-                      title="Ketuk untuk mendengarkan suku kata"
-                      className={`font-display rounded-2xl px-3.5 py-1.5 text-2xl font-bold transition-all md:text-3xl ${
-                        isHighlighted
-                          ? 'scale-110 bg-amber-300 text-slate-900 shadow-sm'
-                          : 'bg-transparent text-slate-800 hover:bg-sky-50'
-                      }`}
-                    >
-                      {w.text}
-                    </button>
-                  );
-                })}
+              <div className="flex min-w-0 flex-1 flex-col items-center gap-2">
+                <div className="flex flex-wrap items-center justify-center gap-1 md:gap-2.5">
+                  {page.words.map((w, idx) => {
+                    const isHighlighted = highlightedWordIdx === idx;
+                    return (
+                      <button
+                        key={`${activeBook.id}-${pageIdx}-${idx}`}
+                        type="button"
+                        onClick={() => {
+                          setIsReadingSentence(false);
+                          setHighlightedWordIdx(idx);
+                          sound.playTap();
+                          showToast(`Suku kata: ${w.syllables}`);
+                          sound.speak(`${w.syllables.replace(/-/g, ', ')} ... ${w.text}`);
+                        }}
+                        title="Ketuk untuk mendengarkan suku kata"
+                        className={`font-display rounded-2xl px-2.5 py-1 text-2xl font-bold transition-all md:px-3.5 md:py-1.5 md:text-3xl ${
+                          isHighlighted
+                            ? 'scale-110 bg-amber-300 text-slate-900 shadow-sm'
+                            : isReadingSentence
+                            ? 'bg-white/80 text-violet-900 shadow-xs'
+                            : 'bg-transparent text-slate-800 hover:bg-sky-50'
+                        }`}
+                      >
+                        {w.text}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {langMode !== 'id' && fullSentenceEn && (
+                  <p className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-sky-50 px-3 py-1 text-center text-xs font-extrabold text-sky-800 md:px-3.5 md:text-base">
+                    <span className="shrink-0 rounded-full bg-sky-500 px-2 py-0.5 text-[10px] font-black text-white">
+                      EN
+                    </span>
+                    <span>{fullSentenceEn}</span>
+                  </p>
+                )}
+
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sound.playTap();
+                      readFullSentence();
+                    }}
+                    className="rounded-full border-2 border-violet-200 bg-violet-50 px-3.5 py-1 text-xs font-extrabold text-violet-700 transition hover:bg-violet-100 active:scale-95"
+                  >
+                    🔊 Ulangi Suara
+                  </button>
+                  <span className="text-center text-[11px] font-bold text-slate-400">
+                    Ketuk kata untuk ejaan suku kata
+                  </span>
+                </div>
               </div>
 
               <button
@@ -260,7 +353,8 @@ function StoryContent() {
                   sound.playTap();
                   setPageIdx((p) => p + 1);
                 }}
-                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-xl font-black text-white shadow-[0_4px_0_#15803d] active:translate-y-0.5"
+                aria-label="Halaman Berikutnya"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-lg font-black text-white shadow-[0_4px_0_#15803d] active:translate-y-0.5 md:h-12 md:w-12 md:text-xl"
               >
                 ▶
               </button>
@@ -270,43 +364,71 @@ function StoryContent() {
           /* Comprehension Quiz */
           <div className="pop-in flex flex-1 flex-col items-center justify-center gap-5 py-6 text-center">
             <TutuMascot size={112} expression={tutuMood} />
-            <div className="rounded-3xl border-2 border-violet-200 bg-white px-6 py-3.5 text-lg font-extrabold text-slate-800 shadow-sm md:text-xl">
-              {activeBook.quiz.question}
+            <div className="flex flex-col items-center gap-2 rounded-3xl border-2 border-violet-200 bg-white px-6 py-3.5 shadow-sm">
+              <div className="text-lg font-extrabold text-slate-800 md:text-xl">
+                {displayQuizQuestion}
+              </div>
+              {langMode === 'bilingual' && activeBook.quiz.questionEn && (
+                <div className="text-sm font-bold text-sky-700">{activeBook.quiz.questionEn}</div>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  sound.playTap();
+                  readQuizPrompt();
+                }}
+                className="mt-1 rounded-full border-2 border-violet-200 bg-violet-50 px-3.5 py-1 text-xs font-extrabold text-violet-700 transition hover:bg-violet-100"
+              >
+                🔊 Ulangi Suara
+              </button>
             </div>
 
             <div className="flex flex-wrap justify-center gap-4">
-              {activeBook.quiz.options.map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => {
-                    if (opt.id === activeBook.quiz.correct) {
-                      sound.playSuccess();
-                      burstConfetti(36);
-                      unlockSticker(activeBook.rewardSticker);
-                      setQuizDone(true);
-                      setTutuMood('celebrate');
-                      sound.speak(
-                        `Benar sekali! Kamu dapat stiker ${rewardInfo.word} untuk Pulaumu!`
-                      );
-                    } else {
-                      sound.playGentleOops();
-                      setTutuMood('encourage');
-                      setWiggleOpt(opt.id);
-                      sound.speak('Hampir benar! Yuk coba ingat lagi cerita tadi ya!');
-                      setTimeout(() => setWiggleOpt(null), 400);
-                    }
-                  }}
-                  className={`flex w-36 flex-col items-center rounded-3xl border-4 bg-white p-5 shadow-md transition hover:-translate-y-1 ${
-                    quizDone && opt.id === activeBook.quiz.correct
-                      ? 'border-emerald-400 bg-emerald-50'
-                      : 'border-amber-200 hover:border-amber-400'
-                  } ${wiggleOpt === opt.id ? 'wiggle' : ''}`}
-                >
-                  <span className="text-6xl">{opt.emoji}</span>
-                  <span className="mt-2 text-lg font-extrabold text-slate-800">{opt.label}</span>
-                </button>
-              ))}
+              {activeBook.quiz.options.map((opt) => {
+                const optLabel =
+                  langMode === 'en' && opt.labelEn ? opt.labelEn : opt.label;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => {
+                      if (opt.id === activeBook.quiz.correct) {
+                        sound.playSuccess();
+                        burstConfetti(36);
+                        unlockSticker(activeBook.rewardSticker);
+                        setQuizDone(true);
+                        setTutuMood('celebrate');
+                        sound.speakBilingual(
+                          `Benar sekali! Kamu dapat stiker ${rewardInfo.word} untuk Pulaumu!`,
+                          `Awesome! You earned the ${opt.labelEn || rewardInfo.word} sticker for your Island!`,
+                          langMode
+                        );
+                      } else {
+                        sound.playGentleOops();
+                        setTutuMood('encourage');
+                        setWiggleOpt(opt.id);
+                        sound.speakBilingual(
+                          'Hampir benar! Yuk coba ingat lagi cerita tadi ya!',
+                          "Almost! Let's think back to the story!",
+                          langMode
+                        );
+                        setTimeout(() => setWiggleOpt(null), 400);
+                      }
+                    }}
+                    className={`flex w-36 flex-col items-center rounded-3xl border-4 bg-white p-5 shadow-md transition hover:-translate-y-1 ${
+                      quizDone && opt.id === activeBook.quiz.correct
+                        ? 'border-emerald-400 bg-emerald-50'
+                        : 'border-amber-200 hover:border-amber-400'
+                    } ${wiggleOpt === opt.id ? 'wiggle' : ''}`}
+                  >
+                    <span className="text-6xl">{opt.emoji}</span>
+                    <span className="mt-2 text-lg font-extrabold text-slate-800">{optLabel}</span>
+                    {langMode === 'bilingual' && opt.labelEn && (
+                      <span className="text-xs font-bold text-sky-600">{opt.labelEn}</span>
+                    )}
+                  </button>
+                );
+              })}
             </div>
 
             {quizDone && (

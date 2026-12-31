@@ -56,7 +56,7 @@ mod tests {
         let repo = EmbeddedCurriculumRepository::load_embedded();
         assert_eq!(repo.backend_name(), "embedded-curriculum");
         assert_eq!(repo.island_count(), 4);
-        assert_eq!(repo.stories_count(), 4);
+        assert_eq!(repo.stories_count(), 5);
         assert_eq!(repo.manifest()["mascot"], "tutu");
         assert_eq!(repo.manifest()["totalLessons"], 24);
         assert!(repo.find_island("pulau-1").is_some());

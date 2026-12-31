@@ -119,6 +119,7 @@ export interface StoryPage {
   bg: string;
   sceneItems: StorySceneItem[];
   words: { text: string; syllables: string }[];
+  sentenceEn?: string;
 }
 
 export interface StoryBook {
@@ -126,14 +127,18 @@ export interface StoryBook {
   islandNumber?: number;
   coverEmoji?: string;
   title: string;
+  titleEn?: string;
   subtitle: string;
+  subtitleEn?: string;
   rewardSticker: string;
   pages: StoryPage[];
   quiz: {
     question: string;
+    questionEn?: string;
     spoken: string;
+    spokenEn?: string;
     correct: string;
-    options: { id: string; emoji: string; label: string }[];
+    options: { id: string; emoji: string; label: string; labelEn?: string }[];
   };
 }
 
@@ -2028,11 +2033,76 @@ export const PLACEMENT_QUESTIONS: PlacementQuestion[] = [
  */
 export const STORY_BOOKS: StoryBook[] = [
   {
+    id: 'cerita-tutu-pulau-1',
+    islandNumber: 1,
+    coverEmoji: '🍎',
+    title: 'Teman Tutu di Pulau 1',
+    titleEn: "Tutu's Friends on Island 1",
+    subtitle: 'Cerita Interaktif • Pulau 1 (2 Kata Sederhana)',
+    subtitleEn: 'Interactive Story • Island 1 (2 Simple Words)',
+    rewardSticker: 'apel',
+    pages: [
+      {
+        bg: 'linear-gradient(180deg, #FEF9C3 0%, #DCFCE7 100%)',
+        sceneItems: [
+          { emoji: '☀️', label: 'Matahari pagi tersenyum cerah di Pulau 1!', x: 18, y: 32, size: 56 },
+          { emoji: '🐢', label: 'Halo! Aku Tutu! Ayo lihat buah manis di Pulau 1!', x: 46, y: 56, size: 78 },
+          { emoji: '🍎', label: 'Apel merah ini renyah dan manis sekali!', x: 76, y: 54, size: 66 },
+        ],
+        words: [
+          { text: 'Ini', syllables: 'i - ni' },
+          { text: 'apel.', syllables: 'a - pel' },
+        ],
+        sentenceEn: 'This is an apple.',
+      },
+      {
+        bg: 'linear-gradient(180deg, #BAE6FD 0%, #E0F2FE 100%)',
+        sceneItems: [
+          { emoji: '💧', label: 'Air laut di Pulau 1 bersih dan sejuk!', x: 22, y: 30, size: 54 },
+          { emoji: '🐠', label: 'Blub blub! Ikan warna-warni berenang riang di air!', x: 54, y: 52, size: 78 },
+          { emoji: '🐢', label: 'Tutu senang sekali menyapa ikan kecil!', x: 78, y: 56, size: 68 },
+        ],
+        words: [
+          { text: 'Ini', syllables: 'i - ni' },
+          { text: 'ikan.', syllables: 'i - kan' },
+        ],
+        sentenceEn: 'This is a fish.',
+      },
+      {
+        bg: 'linear-gradient(180deg, #FDE68A 0%, #BBF7D0 100%)',
+        sceneItems: [
+          { emoji: '🐢', label: 'Ayo main bola bersama Tutu di taman!', x: 32, y: 54, size: 76 },
+          { emoji: '⚽', label: 'Boing! Bola bulat memantul tinggi di rumput!', x: 60, y: 58, size: 64 },
+          { emoji: '⭐', label: 'Hore! Kamu hebat sudah membaca buku Pulau 1!', x: 78, y: 26, size: 58 },
+        ],
+        words: [
+          { text: 'Ini', syllables: 'i - ni' },
+          { text: 'bola!', syllables: 'bo - la' },
+        ],
+        sentenceEn: 'This is a ball!',
+      },
+    ],
+    quiz: {
+      question: 'Hewan apa yang berenang di air tadi?',
+      questionEn: 'Which animal was swimming in the water?',
+      spoken: 'Hebat! Hewan apa yang berenang di air tadi?',
+      spokenEn: 'Awesome! Which animal was swimming in the water?',
+      correct: 'ikan',
+      options: [
+        { id: 'ikan', emoji: '🐠', label: 'Ikan', labelEn: 'Fish' },
+        { id: 'apel', emoji: '🍎', label: 'Apel', labelEn: 'Apple' },
+        { id: 'bola', emoji: '⚽', label: 'Bola', labelEn: 'Ball' },
+      ],
+    },
+  },
+  {
     id: 'cerita-tutu-susu',
     islandNumber: 2,
     coverEmoji: '🥛',
     title: 'Tutu Berbagi Susu & Kue',
+    titleEn: 'Tutu Shares Milk & Cupcakes',
     subtitle: 'Cerita Interaktif • Pulau 2 (Suku Kata Terbuka)',
+    subtitleEn: 'Interactive Story • Island 2 (Open Syllables)',
     rewardSticker: 'kue',
     pages: [
       {
@@ -2049,6 +2119,7 @@ export const STORY_BOOKS: StoryBook[] = [
           { text: 'bawa', syllables: 'ba - wa' },
           { text: 'susu.', syllables: 'su - su' },
         ],
+        sentenceEn: 'This morning Tutu brings fresh milk.',
       },
       {
         bg: 'linear-gradient(180deg, #BAE6FD 0%, #BBF7D0 100%)',
@@ -2065,6 +2136,7 @@ export const STORY_BOOKS: StoryBook[] = [
           { text: 'dan', syllables: 'dan' },
           { text: 'kue.', syllables: 'ku - e' },
         ],
+        sentenceEn: 'Cow likes to play ball and eat cupcakes.',
       },
       {
         bg: 'linear-gradient(180deg, #FBCFE8 0%, #DCFCE7 100%)',
@@ -2080,16 +2152,19 @@ export const STORY_BOOKS: StoryBook[] = [
           { text: 'hati', syllables: 'ha - ti' },
           { text: 'ceria!', syllables: 'ce - ri - a' },
         ],
+        sentenceEn: 'Tutu and Cow feel so happy!',
       },
     ],
     quiz: {
       question: 'Tadi Tutu membawa minuman apa untuk Sapi?',
+      questionEn: 'What drink did Tutu bring for Cow?',
       spoken: 'Hebat! Sekarang tebak ya: tadi Tutu membawa minuman apa untuk Sapi?',
+      spokenEn: 'Great job! What drink did Tutu bring for Cow?',
       correct: 'susu',
       options: [
-        { id: 'susu', emoji: '🥛', label: 'Susu' },
-        { id: 'bola', emoji: '⚽', label: 'Bola' },
-        { id: 'topi', emoji: '👒', label: 'Topi' },
+        { id: 'susu', emoji: '🥛', label: 'Susu', labelEn: 'Milk' },
+        { id: 'bola', emoji: '⚽', label: 'Bola', labelEn: 'Ball' },
+        { id: 'topi', emoji: '👒', label: 'Topi', labelEn: 'Hat' },
       ],
     },
   },
@@ -2098,7 +2173,9 @@ export const STORY_BOOKS: StoryBook[] = [
     islandNumber: 3,
     coverEmoji: '🧼',
     title: 'Ayo Cuci Tangan!',
+    titleEn: "Let's Wash Our Hands!",
     subtitle: 'Cerita Interaktif • Pulau 3 (Kebersihan & Kebiasaan Baik)',
+    subtitleEn: 'Interactive Story • Island 3 (Clean & Healthy Habits)',
     rewardSticker: 'roti',
     pages: [
       {
@@ -2115,6 +2192,7 @@ export const STORY_BOOKS: StoryBook[] = [
           { text: 'tangan', syllables: 'ta - ngan' },
           { text: 'kotor.', syllables: 'ko - tor' },
         ],
+        sentenceEn: 'After playing ball, our hands get dirty.',
       },
       {
         bg: 'linear-gradient(180deg, #BAE6FD 0%, #E0F2FE 100%)',
@@ -2130,6 +2208,7 @@ export const STORY_BOOKS: StoryBook[] = [
           { text: 'pakai', syllables: 'pa - kai' },
           { text: 'sabun.', syllables: 'sa - bun' },
         ],
+        sentenceEn: 'Tutu washes hands with soap.',
       },
       {
         bg: 'linear-gradient(180deg, #FEF3C7 0%, #DCFCE7 100%)',
@@ -2145,16 +2224,19 @@ export const STORY_BOOKS: StoryBook[] = [
           { text: 'makan', syllables: 'ma - kan' },
           { text: 'roti!', syllables: 'ro - ti' },
         ],
+        sentenceEn: "Clean hands! Let's eat bread!",
       },
     ],
     quiz: {
       question: 'Sebelum makan roti, apa yang dipakai Tutu untuk mencuci tangan?',
+      questionEn: 'Before eating bread, what did Tutu use to wash hands?',
       spoken: 'Hebat! Sebelum makan roti, apa yang dipakai Tutu untuk mencuci tangan?',
+      spokenEn: 'Awesome! Before eating bread, what did Tutu use to wash hands?',
       correct: 'sabun',
       options: [
-        { id: 'sabun', emoji: '🧼', label: 'Sabun' },
-        { id: 'sepeda', emoji: '🚲', label: 'Sepeda' },
-        { id: 'buku', emoji: '📘', label: 'Buku' },
+        { id: 'sabun', emoji: '🧼', label: 'Sabun', labelEn: 'Soap' },
+        { id: 'sepeda', emoji: '🚲', label: 'Sepeda', labelEn: 'Bicycle' },
+        { id: 'buku', emoji: '📘', label: 'Buku', labelEn: 'Book' },
       ],
     },
   },
@@ -2163,7 +2245,9 @@ export const STORY_BOOKS: StoryBook[] = [
     islandNumber: 3,
     coverEmoji: '🌈',
     title: 'Pelangi di Pantai Pulau Kata',
+    titleEn: 'Rainbow at the Island Beach',
     subtitle: 'Cerita Interaktif • Pulau 3 (Sengau ng & Diftong)',
+    subtitleEn: 'Interactive Story • Island 3 (Nasal ng & Diphthongs)',
     rewardSticker: 'pelangi',
     pages: [
       {
@@ -2180,6 +2264,7 @@ export const STORY_BOOKS: StoryBook[] = [
           { text: 'pantai', syllables: 'pan - tai' },
           { text: 'pulau.', syllables: 'pu - lau' },
         ],
+        sentenceEn: 'Rain falls on the island beach.',
       },
       {
         bg: 'linear-gradient(180deg, #BAE6FD 0%, #FEF08A 100%)',
@@ -2195,6 +2280,7 @@ export const STORY_BOOKS: StoryBook[] = [
           { text: 'sangat', syllables: 'sa - ngat' },
           { text: 'indah!', syllables: 'in - dah' },
         ],
+        sentenceEn: 'Wow, a beautiful rainbow appears!',
       },
       {
         bg: 'linear-gradient(180deg, #E0F2FE 0%, #DCFCE7 100%)',
@@ -2210,16 +2296,19 @@ export const STORY_BOOKS: StoryBook[] = [
           { text: 'sangat', syllables: 'sa - ngat' },
           { text: 'senang!', syllables: 'se - nang' },
         ],
+        sentenceEn: 'Tutu and Frog feel very happy!',
       },
     ],
     quiz: {
       question: 'Apa yang muncul indah di langit pantai setelah hujan reda?',
+      questionEn: 'What appeared in the beach sky after the rain stopped?',
       spoken: 'Keren! Apa yang muncul indah di langit pantai setelah hujan reda?',
+      spokenEn: 'Amazing! What appeared in the beach sky after the rain stopped?',
       correct: 'pelangi',
       options: [
-        { id: 'pelangi', emoji: '🌈', label: 'Pelangi' },
-        { id: 'ember', emoji: '🪣', label: 'Ember' },
-        { id: 'lampu', emoji: '💡', label: 'Lampu' },
+        { id: 'pelangi', emoji: '🌈', label: 'Pelangi', labelEn: 'Rainbow' },
+        { id: 'ember', emoji: '🪣', label: 'Ember', labelEn: 'Bucket' },
+        { id: 'lampu', emoji: '💡', label: 'Lampu', labelEn: 'Lamp' },
       ],
     },
   },
@@ -2228,7 +2317,9 @@ export const STORY_BOOKS: StoryBook[] = [
     islandNumber: 4,
     coverEmoji: '🐘',
     title: 'Petualangan ke Kebun Gajah',
+    titleEn: "Adventure to Elephant's Garden",
     subtitle: 'Cerita Interaktif • Pulau 4 (Kalimat & Tanda Baca)',
+    subtitleEn: 'Interactive Story • Island 4 (Sentences & Punctuation)',
     rewardSticker: 'bintang',
     pages: [
       {
@@ -2245,6 +2336,7 @@ export const STORY_BOOKS: StoryBook[] = [
           { text: 'kebun', syllables: 'ke - bun' },
           { text: 'apel.', syllables: 'a - pel' },
         ],
+        sentenceEn: 'Big Elephant waters the apple garden.',
       },
       {
         bg: 'linear-gradient(180deg, #BAE6FD 0%, #DCFCE7 100%)',
@@ -2259,6 +2351,7 @@ export const STORY_BOOKS: StoryBook[] = [
           { text: 'merah', syllables: 'me - rah' },
           { text: 'itu?', syllables: 'i - tu' },
         ],
+        sentenceEn: 'Where is that basket of red apples?',
       },
       {
         bg: 'linear-gradient(180deg, #FDE68A 0%, #BBF7D0 100%)',
@@ -2274,16 +2367,19 @@ export const STORY_BOOKS: StoryBook[] = [
           { text: 'sungguh', syllables: 'sung - guh' },
           { text: 'seru!', syllables: 'se - ru' },
         ],
+        sentenceEn: 'Wow, working together is so much fun!',
       },
     ],
     quiz: {
       question: 'Siapa yang menyiram kebun apel dengan belalainya?',
+      questionEn: 'Who watered the apple garden with a trunk?',
       spoken: 'Luar biasa! Siapa yang menyiram kebun apel dengan belalainya?',
+      spokenEn: 'Wonderful! Who watered the apple garden with a trunk?',
       correct: 'gajah',
       options: [
-        { id: 'gajah', emoji: '🐘', label: 'Gajah' },
-        { id: 'ikan', emoji: '🐠', label: 'Ikan' },
-        { id: 'kuda', emoji: '🐴', label: 'Kuda' },
+        { id: 'gajah', emoji: '🐘', label: 'Gajah', labelEn: 'Elephant' },
+        { id: 'ikan', emoji: '🐠', label: 'Ikan', labelEn: 'Fish' },
+        { id: 'kuda', emoji: '🐴', label: 'Kuda', labelEn: 'Horse' },
       ],
     },
   },
