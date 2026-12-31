@@ -1,7 +1,12 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { AVATARS } from '@/lib/curriculum';
+import {
+  AVATARS,
+  ISLANDS,
+  PLACEMENT_QUESTIONS,
+  getDefaultIslandIdForAge,
+} from '@/lib/curriculum';
 import { sound } from '@/lib/audio';
 import { ChildGender, ChildProfile, linkProfileAppInApi } from '@/lib/storage';
 import { useAppState } from '@/context/AppStateContext';
@@ -17,11 +22,11 @@ interface ProfileSetupModalProps {
   willNavigateOnSave?: boolean;
 }
 
-const AGE_OPTIONS: { id: ChildProfile['ageRange']; label: string }[] = [
-  { id: '3-4', label: '3–4 Thn' },
-  { id: '4-5', label: '4–5 Thn' },
-  { id: '5-6', label: '5–6 Thn' },
-  { id: '6-7', label: '6–7 Thn' },
+const AGE_OPTIONS: { id: ChildProfile['ageRange']; label: string; rec: string }[] = [
+  { id: '3-4', label: '3–4 Thn', rec: 'Pulau 1 (Huruf)' },
+  { id: '4-5', label: '4–5 Thn', rec: 'Pulau 2 (Suku Kata)' },
+  { id: '5-6', label: '5–6 Thn', rec: 'Pulau 3 (Kata)' },
+  { id: '6-7', label: '6–7 Thn', rec: 'Pulau 4 (Kalimat)' },
 ];
 
 const GENDER_OPTIONS: { id: ChildGender; emoji: string; label: string; voiceHint: string }[] = [
@@ -38,9 +43,13 @@ export function ProfileSetupModal({
   canClose = true,
   willNavigateOnSave = false,
 }: ProfileSetupModalProps) {
-  const { state, allProfiles, completeOnboarding, switchProfile } = useAppState();
+  const { state, allProfiles, completeOnboarding, switchProfile, showToast, burstConfetti } =
+    useAppState();
 
   const [mode, setMode] = useState<'edit' | 'create'>('edit');
+  const [step, setStep] = useState<'form' | 'placement'>('form');
+  const [placementIdx, setPlacementIdx] = useState(0);
+  const [placementScore, setPlacementScore] = useState(0);
   const [name, setName] = useState('');
   const [avatarId, setAvatarId] = useState('turtle');
   const [ageRange, setAgeRange] = useState<ChildProfile['ageRange']>('4-5');
@@ -54,6 +63,9 @@ export function ProfileSetupModal({
     if (!open) return;
     const isEditingExisting = state.profileSet;
     setMode(isEditingExisting ? 'edit' : 'create');
+    setStep('form');
+    setPlacementIdx(0);
+    setPlacementScore(0);
     setName(state.profile.name === 'Penjelajah' ? '' : state.profile.name || '');
     setAvatarId(state.profile.avatarId || 'turtle');
     setAgeRange(state.profile.ageRange || '4-5');
@@ -86,6 +98,24 @@ export function ProfileSetupModal({
     state.profileSet,
     allProfiles.length,
   ]);
+
+  // StrictMode-safe voice prompt during optional 3-question placement quiz
+  useEffect(() => {
+    if (!open || step !== 'placement') return;
+    const q = PLACEMENT_QUESTIONS[placementIdx];
+    if (!q) return;
+    setTutuMood('curious');
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      if (cancelled) return;
+      sound.speak(q.spoken);
+    }, 120);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+      sound.stopSpeech();
+    };
+  }, [open, step, placementIdx]);
 
   if (!open) return null;
 
@@ -128,7 +158,7 @@ export function ProfileSetupModal({
     setNameError(false);
   };
 
-  const handleSave = () => {
+  const handleSave = (overrideStartingIslandId?: string) => {
     const clean = name.trim();
     if (!clean) {
       setNameError(true);
@@ -137,18 +167,71 @@ export function ProfileSetupModal({
       sound.speak('Isi nama panggilan anak dulu ya supaya Tutu bisa menyapa!');
       return;
     }
+    const targetIsland = overrideStartingIslandId || getDefaultIslandIdForAge(ageRange);
     sound.stopSpeech();
     sound.playSuccess();
     sound.setVoiceProfile({ gender, ageRange });
     completeOnboarding(
       { name: clean, avatarId, ageRange, gender },
-      state.activeIslandId || 'pulau-1',
-      { createNew: mode === 'create' }
+      targetIsland,
+      { createNew: mode === 'create', startingIslandId: overrideStartingIslandId }
     );
     if (!willNavigateOnSave) {
       sound.speak(`Halo ${clean}! Yuk kita mulai petualangan selangkah demi selangkah bersama Tutu!`);
     }
     onSaved?.();
+  };
+
+  const handleStartPlacement = () => {
+    const clean = name.trim();
+    if (!clean) {
+      setNameError(true);
+      setTutuMood('curious');
+      sound.playGentleOops();
+      sound.speak('Isi nama panggilan anak dulu ya sebelum mulai tes cepat!');
+      return;
+    }
+    sound.stopSpeech();
+    sound.playTap();
+    sound.setVoiceProfile({ gender, ageRange });
+    setPlacementIdx(0);
+    setPlacementScore(0);
+    setStep('placement');
+  };
+
+  const handleAnswerPlacement = (value: string) => {
+    const q = PLACEMENT_QUESTIONS[placementIdx];
+    if (!q) return;
+    const isCorrect = value === q.target;
+    const nextScore = placementScore + (isCorrect ? 1 : 0);
+    if (isCorrect) {
+      setTutuMood('celebrate');
+      sound.playSuccess();
+    } else {
+      setTutuMood('encourage');
+      sound.playTap();
+    }
+
+    window.setTimeout(() => {
+      if (placementIdx + 1 < PLACEMENT_QUESTIONS.length) {
+        setPlacementScore(nextScore);
+        setPlacementIdx((i) => i + 1);
+      } else {
+        const recIslandId =
+          nextScore >= 3
+            ? 'pulau-4'
+            : nextScore === 2
+            ? 'pulau-3'
+            : nextScore === 1
+            ? 'pulau-2'
+            : 'pulau-1';
+        const isl = ISLANDS.find((i) => i.id === recIslandId) || ISLANDS[0];
+        sound.playFanfare();
+        burstConfetti(28);
+        showToast(`Rekomendasi Tutu: ${isl.title}`);
+        handleSave(recIslandId);
+      }
+    }, 360);
   };
 
   return (
@@ -187,7 +270,7 @@ export function ProfileSetupModal({
         </div>
 
         {/* Cross-App Profile Discovery Notification */}
-        {unlinkedFromOtherApps.length > 0 && (
+        {step === 'form' && unlinkedFromOtherApps.length > 0 && (
           <div className="mt-4 rounded-2xl border-3 border-amber-300 bg-amber-50 p-4 shadow-xs">
             <div className="text-sm font-extrabold text-amber-900">
               ✨ Data anak ditemukan dari {discoveredSourceApp}!
@@ -219,7 +302,7 @@ export function ProfileSetupModal({
         )}
 
         {/* Multi-Child Switcher (synced via edtech-identity-service :8786) */}
-        {allProfiles.length > 0 && (
+        {step === 'form' && allProfiles.length > 0 && (
           <div className="mt-4 rounded-2xl border-2 border-sky-100 bg-sky-50/70 p-3.5">
             <div className="mb-2 flex items-center justify-between gap-2">
               <span className="text-xs font-extrabold tracking-wide text-sky-900 uppercase">
@@ -276,6 +359,53 @@ export function ProfileSetupModal({
           </div>
         )}
 
+        {step === 'placement' ? (() => {
+          const q = PLACEMENT_QUESTIONS[placementIdx];
+          return (
+            <div className="mt-5 flex flex-col items-center gap-4 text-center">
+              <span className="rounded-full bg-sky-100 px-3.5 py-1 text-xs font-extrabold text-sky-800">
+                🎯 Tes Cepat {placementIdx + 1} / {PLACEMENT_QUESTIONS.length}
+              </span>
+              <div className="flex items-center gap-3">
+                <div className="rounded-3xl border-2 border-sky-200 bg-sky-50 px-5 py-3 text-base font-extrabold text-slate-800 md:text-lg">
+                  {q.prompt}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => sound.speak(q.spoken)}
+                  title="Ulangi Suara"
+                  aria-label="Ulangi Suara"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-amber-400 text-lg shadow-[0_3px_0_#d97706] active:translate-y-0.5"
+                >
+                  🔊
+                </button>
+              </div>
+              <div className="mt-1 flex flex-wrap justify-center gap-3">
+                {q.options.map((opt) => (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => handleAnswerPlacement(opt.value)}
+                    className="font-display min-w-[118px] rounded-3xl border-4 border-amber-300 bg-gradient-to-b from-white to-amber-50 px-5 py-4 text-2xl font-bold text-slate-800 shadow-[0_5px_0_#f59e0b] transition-transform hover:-translate-y-0.5 active:translate-y-0.5"
+                  >
+                    {opt.display}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  sound.stopSpeech();
+                  sound.playTap();
+                  setStep('form');
+                }}
+                className="mt-2 rounded-full border-2 border-slate-200 bg-white px-4 py-2 text-xs font-extrabold text-slate-600 hover:bg-slate-50"
+              >
+                ← Kembali ke Form Profil
+              </button>
+            </div>
+          );
+        })() : (
         <div className="mt-5 space-y-4">
           <div>
             <label
@@ -395,45 +525,57 @@ export function ProfileSetupModal({
                       sound.playTap();
                       setAgeRange(ag.id);
                     }}
-                    className={`flex items-center justify-center rounded-2xl border-3 px-2.5 py-2.5 transition-all ${
+                    className={`flex flex-col items-center justify-center rounded-2xl border-3 px-2 py-2.5 text-center transition-all ${
                       selected
                         ? 'scale-105 border-emerald-500 bg-emerald-50 shadow-md'
                         : 'border-slate-200 bg-white hover:border-sky-300'
                     }`}
                   >
                     <span className="text-sm font-extrabold text-slate-800">{ag.label}</span>
+                    <span className="text-[10px] font-bold text-slate-500">{ag.rec}</span>
                   </button>
                 );
               })}
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-end gap-2 pt-2">
-            {mode === 'create' && state.profileSet && (
-              <button
-                type="button"
-                onClick={() => {
-                  sound.playTap();
-                  setMode('edit');
-                  setName(state.profile.name || '');
-                  setAvatarId(state.profile.avatarId || 'turtle');
-                  setAgeRange(state.profile.ageRange || '4-5');
-                  setGender(state.profile.gender || 'girl');
-                }}
-                className="rounded-full border-2 border-slate-200 bg-white px-4 py-3 text-sm font-extrabold text-slate-600 hover:bg-slate-50"
-              >
-                Batal Tambah
-              </button>
-            )}
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
             <button
               type="button"
-              onClick={handleSave}
-              className="w-full rounded-full bg-emerald-500 px-6 py-3.5 text-base font-extrabold text-white shadow-[0_5px_0_#15803d] transition hover:brightness-105 active:translate-y-0.5 sm:w-auto"
+              onClick={handleStartPlacement}
+              className="rounded-full border-2 border-sky-200 bg-sky-50 px-4 py-3 text-xs font-extrabold text-sky-800 transition hover:bg-sky-100 md:text-sm"
             >
-              {mode === 'create' && state.profileSet ? 'Simpan Anak Baru ✓' : submitLabel}
+              🎯 Tes Cepat 3 Soal
             </button>
+
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              {mode === 'create' && state.profileSet && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    sound.playTap();
+                    setMode('edit');
+                    setName(state.profile.name || '');
+                    setAvatarId(state.profile.avatarId || 'turtle');
+                    setAgeRange(state.profile.ageRange || '4-5');
+                    setGender(state.profile.gender || 'girl');
+                  }}
+                  className="rounded-full border-2 border-slate-200 bg-white px-4 py-3 text-sm font-extrabold text-slate-600 hover:bg-slate-50"
+                >
+                  Batal Tambah
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => handleSave()}
+                className="w-full rounded-full bg-emerald-500 px-6 py-3.5 text-base font-extrabold text-white shadow-[0_5px_0_#15803d] transition hover:brightness-105 active:translate-y-0.5 sm:w-auto"
+              >
+                {mode === 'create' && state.profileSet ? 'Simpan Anak Baru ✓' : submitLabel}
+              </button>
+            </div>
           </div>
         </div>
+        )}
       </div>
     </div>
   );
