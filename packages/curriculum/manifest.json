@@ -1,10 +1,10 @@
 {
-  "version": "2.0.0",
+  "version": "2.1.0",
   "locale": "id-ID",
   "mascot": "tutu",
-  "totalLessons": 21,
+  "totalLessons": 24,
   "storiesFile": "stories.json",
-  "storiesCount": 4,
+  "storiesCount": 5,
   "islands": [
     {
       "id": "pulau-1",
@@ -20,7 +20,7 @@
       "title": "Pulau 2: Suku Kata Terbuka",
       "ageRange": "4-5",
       "file": "pulau-2.json",
-      "lessonsCount": 5
+      "lessonsCount": 7
     },
     {
       "id": "pulau-3",
@@ -28,7 +28,7 @@
       "title": "Pulau 3: Kata Lengkap & Bunyi Gabungan",
       "ageRange": "5-6",
       "file": "pulau-3.json",
-      "lessonsCount": 5
+      "lessonsCount": 6
     },
     {
       "id": "pulau-4",

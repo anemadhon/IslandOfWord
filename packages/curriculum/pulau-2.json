@@ -2,47 +2,71 @@
   "id": "pulau-2",
   "number": 2,
   "title": "Pulau 2: Suku Kata Terbuka",
-  "subtitle": "Usia 4–5 Tahun • Rakit Suku Kata Jadi Kata Nyata",
+  "subtitle": "Usia 4–5 Tahun • Rakit Suku Kata Jadi Kata Nyata (100% Decodable)",
   "lessons": [
     {
       "id": "2.1",
-      "title": "Peternakan Susu",
-      "shortLabel": "sa-si-su & bu-ku",
-      "rewardSticker": "sapi",
-      "offlineTip": "Tulis suku kata SA, PI, SU, BU, KU di kertas kecil lalu ajak anak merakitnya di meja makan sambil melafalkannya.",
+      "title": "Suku Kata m & s",
+      "shortLabel": "ma-mi-mu & sa-si-su",
+      "rewardSticker": "susu",
+      "offlineTip": "Tulis suku kata MA, SA, SI, SU di kertas kecil lalu ajak anak menyusun MA-MA dan SU-SU sambil bertepuk tangan.",
       "words": [
-        { "word": "susu", "syllables": ["su", "su"], "fact": "Minum susu membantu tulang dan gigi tumbuh kuat!" },
-        { "word": "sapi", "syllables": ["sa", "pi"], "fact": "Moo! Sapi makan rumput hijau di padang rumput luas!" },
-        { "word": "buku", "syllables": ["bu", "ku"], "fact": "Buku membuka jendela dunia penuh cerita seru!" }
+        { "word": "mama", "syllables": ["ma", "ma"], "fact": "Mama selalu menyayangi dan menemani kita belajar setiap hari!" },
+        { "word": "susu", "syllables": ["su", "su"], "fact": "Minum susu membantu tulang dan gigi tumbuh kuat dan sehat!" },
+        { "word": "sama", "syllables": ["sa", "ma"], "fact": "Bermain bersama teman membuat suasana jadi rukun dan gembira!" }
       ]
     },
     {
       "id": "2.2",
-      "title": "Taman Bola & Kuda",
+      "title": "Suku Kata b, p & k",
+      "shortLabel": "sa-pi, bu-ku, sa-ku",
+      "rewardSticker": "buku",
+      "offlineTip": "Tunjuk benda nyata di sekitar rumah lalu eja pelan dua ketukan: BU-KU, SA-PI, SA-KU!",
+      "words": [
+        { "word": "sapi", "syllables": ["sa", "pi"], "fact": "Moo! Sapi makan rumput hijau di padang rumput luas!" },
+        { "word": "buku", "syllables": ["bu", "ku"], "fact": "Buku membuka jendela dunia penuh cerita petualangan seru!" },
+        { "word": "saku", "syllables": ["sa", "ku"], "fact": "Saku di baju atau tas berguna untuk menyimpan benda kecil dengan rapi!" }
+      ]
+    },
+    {
+      "id": "2.3",
+      "title": "Suku Kata l, t & d",
       "shortLabel": "bo-la, ku-da, to-pi",
       "rewardSticker": "bola",
       "offlineTip": "Sebutkan benda sambil bertepuk tangan per suku kata: BO (tepuk) - LA (tepuk)!",
       "words": [
-        { "word": "bola", "syllables": ["bo", "la"], "fact": "Bola bulat mudah menggelinding dan memantul!" },
+        { "word": "bola", "syllables": ["bo", "la"], "fact": "Bola berbentuk bulat sehingga mudah menggelinding dan memantul!" },
         { "word": "kuda", "syllables": ["ku", "da"], "fact": "Hiii! Kuda punya kaki kuat dan bisa berlari kencang!" },
         { "word": "topi", "syllables": ["to", "pi"], "fact": "Topi melindungi kepala dan wajah dari panas matahari!" }
       ]
     },
     {
-      "id": "2.3",
-      "title": "Dapur & Kebersihan",
-      "shortLabel": "gi-gi, ro-ti, ke-ju",
-      "rewardSticker": "roti",
-      "offlineTip": "Saat menyikat gigi malam, ajak anak membaca pelan: GI-GI dan CU-CI!",
+      "id": "2.4",
+      "title": "Suku Kata n & g",
+      "shortLabel": "na-si, gi-gi, na-ga",
+      "rewardSticker": "sapi",
+      "offlineTip": "Saat makan dan menyikat gigi, ajak anak mengeja pelan: NA-SI dan GI-GI!",
       "words": [
-        { "word": "gigi", "syllables": ["gi", "gi"], "fact": "Menyikat gigi dua kali sehari menjaga senyum tetap sehat!" },
-        { "word": "roti", "syllables": ["ro", "ti"], "fact": "Roti terbuat dari gandum yang memberi tenaga untuk belajar!" },
-        { "word": "keju", "syllables": ["ke", "ju"], "fact": "Keju dibuat dari susu yang gurih dan kaya kalsium!" }
+        { "word": "nasi", "syllables": ["na", "si"], "fact": "Nasi berasal dari beras yang memberi tenaga untuk belajar dan bermain!" },
+        { "word": "gigi", "syllables": ["gi", "gi"], "fact": "Menyikat gigi pagi dan malam menjaga senyum kita tetap sehat!" },
+        { "word": "naga", "syllables": ["na", "ga"], "fact": "Naga adalah tokoh dongeng seru yang sering muncul di buku cerita petualangan!" }
       ]
     },
     {
-      "id": "2.4",
-      "title": "Kebun & Rumah Ceria",
+      "id": "2.5",
+      "title": "Suku Kata r, c & j",
+      "shortLabel": "ro-ti, ke-ju, cu-ci",
+      "rewardSticker": "roti",
+      "offlineTip": "Saat menyiapkan sarapan, ajak anak membaca pelan: RO-TI, KE-JU, dan CU-CI!",
+      "words": [
+        { "word": "roti", "syllables": ["ro", "ti"], "fact": "Roti terbuat dari gandum yang memberi tenaga untuk belajar!" },
+        { "word": "keju", "syllables": ["ke", "ju"], "fact": "Keju dibuat dari susu yang gurih dan kaya kalsium!" },
+        { "word": "cuci", "syllables": ["cu", "ci"], "fact": "Mencuci tangan pakai sabun membuat kuman pergi dan tubuh tetap sehat!" }
+      ]
+    },
+    {
+      "id": "2.6",
+      "title": "Suku Kata h & y",
       "shortLabel": "ha-ti, ka-yu, yo-yo",
       "rewardSticker": "yoyo",
       "offlineTip": "Ajak anak mencari benda dari kayu di rumah lalu mengeja suku katanya: KA-YU!",
@@ -53,7 +77,7 @@
       ]
     },
     {
-      "id": "2.5",
+      "id": "2.7",
       "title": "Kata 3 Suku Kata",
       "shortLabel": "se-pe-da, ke-la-pa, pe-ra-hu",
       "rewardSticker": "sepeda",
