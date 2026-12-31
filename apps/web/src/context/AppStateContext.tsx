@@ -1,7 +1,7 @@
 'use client';
 
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { AVATARS, STICKER_CATALOG } from '@/lib/curriculum';
+import { AVATARS, STICKER_CATALOG, getDefaultIslandIdForAge } from '@/lib/curriculum';
 import { sound } from '@/lib/audio';
 import {
   ApiProfileResponse,
@@ -45,8 +45,8 @@ interface AppStateContextValue {
   toggleSound: () => void;
   completeOnboarding: (
     profile: ChildProfile,
-    activeIslandId: string,
-    options?: { createNew?: boolean }
+    activeIslandId?: string,
+    options?: { createNew?: boolean; startingIslandId?: string }
   ) => void;
   switchProfile: (childId: string) => Promise<void>;
   deleteChildProfile: (childId: string) => Promise<void>;
@@ -54,6 +54,7 @@ interface AppStateContextValue {
   updateProfile: (patch: Partial<ChildProfile>) => void;
   setLanguageMode: (mode: AudioMode) => void;
   setActiveIsland: (islandId: string) => void;
+  setStartingIslandOverride: (islandId?: string) => void;
   recordMastery: (symbol: string, wasCorrect: boolean) => void;
   unlockSticker: (stickerId: string) => void;
   completeLesson: (params: {
@@ -124,7 +125,15 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       if (loaded.profile.remoteId) {
         const remote = await fetchProfileFromApi(loaded.profile.remoteId);
         if (remote) {
-          updateState((prev) => apiProfileToAppState(remote, prev));
+          updateState((prev) => {
+          const next = apiProfileToAppState(remote, prev);
+          const childOverride = prev.startingIslandByChild?.[remote.id];
+          return {
+            ...next,
+            startingIslandId: childOverride,
+            startingIslandByChild: prev.startingIslandByChild,
+          };
+        });
           return;
         }
       }
@@ -186,7 +195,15 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
           gender: normalizeGender(remote.gender),
           ageRange: remote.age_range,
         });
-        updateState((prev) => apiProfileToAppState(remote, prev));
+        updateState((prev) => {
+          const next = apiProfileToAppState(remote, prev);
+          const childOverride = prev.startingIslandByChild?.[remote.id];
+          return {
+            ...next,
+            startingIslandId: childOverride,
+            startingIslandByChild: prev.startingIslandByChild,
+          };
+        });
         setAllProfiles((prev) => {
           const exists = prev.some((p) => p.id === remote.id);
           return exists ? prev.map((p) => (p.id === remote.id ? remote : p)) : [...prev, remote];
@@ -199,14 +216,26 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
           gender: normalizeGender(fallback.gender),
           ageRange: fallback.age_range,
         });
-        updateState((prev) => apiProfileToAppState(fallback, prev));
+        updateState((prev) => {
+          const next = apiProfileToAppState(fallback, prev);
+          const childOverride = prev.startingIslandByChild?.[fallback.id];
+          return {
+            ...next,
+            startingIslandId: childOverride,
+            startingIslandByChild: prev.startingIslandByChild,
+          };
+        });
       }
     },
     [allProfiles, updateState]
   );
 
   const completeOnboarding = useCallback(
-    (profile: ChildProfile, activeIslandId: string, options?: { createNew?: boolean }) => {
+    (
+      profile: ChildProfile,
+      activeIslandId?: string,
+      options?: { createNew?: boolean; startingIslandId?: string }
+    ) => {
       const createNew = Boolean(options?.createNew);
       const existingRemoteId = createNew ? undefined : stateRef.current.profile.remoteId;
       const cleanProfile: ChildProfile = {
@@ -215,6 +244,10 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         name: profile.name.trim() || 'Penjelajah',
         gender: normalizeGender(profile.gender),
       };
+      const resolvedStartIsland =
+        options?.startingIslandId ||
+        activeIslandId ||
+        getDefaultIslandIdForAge(cleanProfile.ageRange);
 
       sound.setVoiceProfile({
         gender: cleanProfile.gender,
@@ -223,14 +256,33 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
 
       updateState((prev) => {
         const base = createNew
-          ? { ...createDefaultState(), soundEnabled: prev.soundEnabled }
+          ? {
+              ...createDefaultState(),
+              soundEnabled: prev.soundEnabled,
+              startingIslandByChild: prev.startingIslandByChild || {},
+            }
           : prev;
+        const overrides = { ...(base.startingIslandByChild || {}) };
+        if (existingRemoteId) {
+          if (options?.startingIslandId) {
+            overrides[existingRemoteId] = options.startingIslandId;
+          } else if (prev.profile.ageRange !== cleanProfile.ageRange) {
+            delete overrides[existingRemoteId];
+          }
+        }
+        const nextOverride = options?.startingIslandId
+          ? options.startingIslandId
+          : createNew || prev.profile.ageRange !== cleanProfile.ageRange
+          ? undefined
+          : prev.startingIslandId;
         return {
           ...base,
           onboarded: true,
           profileSet: true,
           profile: cleanProfile,
-          activeIslandId: createNew ? 'pulau-1' : activeIslandId,
+          activeIslandId: resolvedStartIsland,
+          startingIslandId: nextOverride,
+          startingIslandByChild: overrides,
         };
       });
 
@@ -240,7 +292,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
           avatar_id: cleanProfile.avatarId,
           age_range: cleanProfile.ageRange,
           gender: cleanProfile.gender,
-          active_island: activeIslandId,
+          active_island: resolvedStartIsland,
         }).then(async (updated) => {
           if (updated) {
             setApiOnline(true);
@@ -251,7 +303,22 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         createProfileInApi(cleanProfile).then(async (created) => {
           if (created) {
             setApiOnline(true);
-            updateState((prev) => apiProfileToAppState(created, prev));
+            await updateProfileInApi(created.id, { active_island: resolvedStartIsland });
+            updateState((prev) => {
+              const next = apiProfileToAppState(
+                { ...created, active_island: resolvedStartIsland },
+                prev
+              );
+              const overrides = { ...(prev.startingIslandByChild || {}) };
+              if (options?.startingIslandId) {
+                overrides[created.id] = options.startingIslandId;
+              }
+              return {
+                ...next,
+                startingIslandId: options?.startingIslandId,
+                startingIslandByChild: overrides,
+              };
+            });
             await refreshProfiles();
           }
         });
@@ -324,6 +391,32 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       const remoteId = stateRef.current.profile.remoteId;
       if (remoteId) {
         updateProfileInApi(remoteId, { active_island: islandId });
+      }
+    },
+    [updateState]
+  );
+
+  const setStartingIslandOverride = useCallback(
+    (islandId?: string) => {
+      const targetActive =
+        islandId || getDefaultIslandIdForAge(stateRef.current.profile.ageRange);
+      updateState((prev) => {
+        const overrides = { ...(prev.startingIslandByChild || {}) };
+        const childId = prev.profile.remoteId;
+        if (childId) {
+          if (islandId) overrides[childId] = islandId;
+          else delete overrides[childId];
+        }
+        return {
+          ...prev,
+          startingIslandId: islandId,
+          startingIslandByChild: overrides,
+          activeIslandId: targetActive,
+        };
+      });
+      const remoteId = stateRef.current.profile.remoteId;
+      if (remoteId) {
+        updateProfileInApi(remoteId, { active_island: targetActive });
       }
     },
     [updateState]
@@ -531,6 +624,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         updateProfile,
         setLanguageMode,
         setActiveIsland,
+        setStartingIslandOverride,
         recordMastery,
         unlockSticker,
         completeLesson,

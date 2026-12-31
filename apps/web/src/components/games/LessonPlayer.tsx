@@ -8,6 +8,7 @@ import {
   Lesson,
   MatchWordItem,
   STICKER_CATALOG,
+  UnlockOptions,
   getCurrentActiveLesson,
   getNextLesson,
   getPrerequisiteLesson,
@@ -192,10 +193,18 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
     [lesson, sessionMatchWords, sessionBuildWords]
   );
 
-  const unlocked = isLessonUnlocked(lesson.id, state.completedLessons);
+  const unlockOptions: UnlockOptions = useMemo(
+    () => ({
+      ageRange: state.profileSet ? state.profile.ageRange : undefined,
+      startingIslandId: state.profileSet ? state.startingIslandId : undefined,
+    }),
+    [state.profileSet, state.profile.ageRange, state.startingIslandId]
+  );
+
+  const unlocked = isLessonUnlocked(lesson.id, state.completedLessons, unlockOptions);
   const prereqLesson = getPrerequisiteLesson(lesson.id);
   const nextLesson = getNextLesson(lesson.id);
-  const currentActive = getCurrentActiveLesson(state.completedLessons);
+  const currentActive = getCurrentActiveLesson(state.completedLessons, unlockOptions);
   const langMode = state.profile.audioMode || 'id';
 
   // Trigger voice narration when entering each phase/round (wait until child profile is set & lesson is unlocked)
