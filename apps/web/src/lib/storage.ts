@@ -45,6 +45,10 @@ export interface AppState {
   profileSet: boolean;
   profile: ChildProfile;
   activeIslandId: string;
+  /** Optional explicit starting island override set by Parent Zone or Placement Test */
+  startingIslandId?: string;
+  /** Per-child starting island overrides persisted locally by child remoteId */
+  startingIslandByChild?: Record<string, string>;
   completedLessons: Record<string, { stars: number }>;
   mastery: {
     good: string[];
@@ -129,6 +133,8 @@ export function createDefaultState(): AppState {
       audioMode: 'id',
     },
     activeIslandId: 'pulau-1',
+    startingIslandId: undefined,
+    startingIslandByChild: {},
     completedLessons: {},
     mastery: {
       good: [],
@@ -227,6 +233,7 @@ export function apiProfileToAppState(remote: ApiProfileResponse, current: AppSta
           : 'id',
     },
     activeIslandId: remote.active_island || 'pulau-1',
+    startingIslandId: current.startingIslandByChild?.[remote.id],
     screenTimeLimit: remote.screen_time_limit_min || 15,
     completedLessons,
     unlockedStickers: remote.unlocked_stickers?.length ? remote.unlocked_stickers : ['apel'],

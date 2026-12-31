@@ -1696,31 +1696,101 @@ export function getNextLesson(lessonId: string): Lesson | undefined {
   return ALL_LESSONS[idx + 1];
 }
 
+export interface UnlockOptions {
+  /** Active child age range (`3-4` -> Pulau 1, `4-5` -> Pulau 2, `5-6` -> Pulau 3, `6-7` -> Pulau 4) */
+  ageRange?: '3-4' | '4-5' | '5-6' | '6-7';
+  /** Explicit starting island override set by Parent Zone or Placement Test (`pulau-1`..`pulau-4`) */
+  startingIslandId?: string;
+}
+
+export function getIslandNumber(islandId?: string): number {
+  const found = ISLANDS.find((isl) => isl.id === islandId);
+  return found ? found.number : 1;
+}
+
+export function getDefaultIslandIdForAge(ageRange?: '3-4' | '4-5' | '5-6' | '6-7'): string {
+  switch (ageRange) {
+    case '4-5':
+      return 'pulau-2';
+    case '5-6':
+      return 'pulau-3';
+    case '6-7':
+      return 'pulau-4';
+    case '3-4':
+    default:
+      return 'pulau-1';
+  }
+}
+
+export function getEffectiveStartingIslandNumber(options?: UnlockOptions): number {
+  if (options?.startingIslandId) {
+    return getIslandNumber(options.startingIslandId);
+  }
+  if (options?.ageRange) {
+    return getIslandNumber(getDefaultIslandIdForAge(options.ageRange));
+  }
+  return 1;
+}
+
 export function isLessonUnlocked(
   lessonId: string,
-  completedLessons: Record<string, { stars: number }>
+  completedLessons: Record<string, { stars: number }>,
+  options?: UnlockOptions
 ): boolean {
   const idx = getLessonIndex(lessonId);
-  if (idx <= 0) return idx === 0;
+  if (idx < 0) return false;
+  if (idx === 0) return true;
+
+  const lesson = ALL_LESSONS[idx];
+  const startIslandNum = getEffectiveStartingIslandNumber(options);
+
+  // All islands below the child's starting island are open for optional review
+  if (lesson.islandNumber < startIslandNum) {
+    return true;
+  }
+
+  // First lesson of the child's starting island is immediately open
+  if (lesson.islandNumber === startIslandNum) {
+    const island = ISLANDS.find((isl) => isl.number === startIslandNum);
+    if (island && island.lessons[0]?.id === lesson.id) {
+      return true;
+    }
+  }
+
   const prev = ALL_LESSONS[idx - 1];
   return Boolean(completedLessons[prev.id]);
 }
 
 export function isIslandUnlocked(
   islandId: string,
-  completedLessons: Record<string, { stars: number }>
+  completedLessons: Record<string, { stars: number }>,
+  options?: UnlockOptions
 ): boolean {
   const firstLesson = ALL_LESSONS.find((l) => l.islandId === islandId);
   if (!firstLesson) return false;
-  return isLessonUnlocked(firstLesson.id, completedLessons);
+  return isLessonUnlocked(firstLesson.id, completedLessons, options);
 }
 
 export function getCurrentActiveLesson(
-  completedLessons: Record<string, { stars: number }>
+  completedLessons: Record<string, { stars: number }>,
+  options?: UnlockOptions
 ): Lesson {
+  const startIslandNum = getEffectiveStartingIslandNumber(options);
+
+  // Prefer the first uncompleted unlocked lesson at or above the child's starting island
+  const primary = ALL_LESSONS.find(
+    (l) =>
+      l.islandNumber >= startIslandNum &&
+      !completedLessons[l.id] &&
+      isLessonUnlocked(l.id, completedLessons, options)
+  );
+  if (primary) return primary;
+
+  // Fallback to any remaining uncompleted review lesson, or the final lesson
   return (
-    ALL_LESSONS.find((l) => !completedLessons[l.id] && isLessonUnlocked(l.id, completedLessons)) ||
-    ALL_LESSONS[ALL_LESSONS.length - 1]
+    ALL_LESSONS.find(
+      (l) => !completedLessons[l.id] && isLessonUnlocked(l.id, completedLessons, options)
+    ) || ALL_LESSONS[ALL_LESSONS.length - 1]
   );
 }
 
